@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {chooseResearchTask} from '../helpers/research-task.mjs';
 import {exportNifti} from '../../src/lib/nifti.js';
 
 // Authoring only: execution requires an explicitly permitted isolated CI browser.
@@ -14,17 +15,17 @@ async function openImport(page){
 test('Import image consumes delayed mount readiness and also focuses a warm visit',async({page})=>{
  let release,requested;const requestSeen=new Promise(resolve=>{requested=resolve;}),gate=new Promise(resolve=>{release=resolve;});
  await page.route('**/src/components/ROICompare.jsx*',async route=>{requested();await gate;await route.continue();});
- await page.goto('/?lang=en');await page.getByRole('button',{name:'Import image',exact:true}).click();await requestSeen;
+ await page.goto('/?lang=en');await chooseResearchTask(page,'Import image');await requestSeen;
  await expect(page.getByLabel('Import NIfTI file',{exact:true})).toHaveCount(0);release();
  const input=page.getByLabel('Import NIfTI file',{exact:true});await expect(input).toBeFocused();await expect(page.locator('.roi-import')).toHaveAttribute('open','');
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Anatomy',exact:true}).click();
- await page.getByRole('button',{name:'Import image',exact:true}).click();await expect(input).toBeFocused();await expect(page.locator('.roi-import')).toHaveAttribute('open','');
+ await chooseResearchTask(page,'Import image');await expect(input).toBeFocused();await expect(page.locator('.roi-import')).toHaveAttribute('open','');
 });
 
 test('leaving the import task before its lazy panel resolves cancels late open and focus',async({page})=>{
  let release,requested;const requestSeen=new Promise(resolve=>{requested=resolve;}),gate=new Promise(resolve=>{release=resolve;});
  await page.route('**/src/components/ROICompare.jsx*',async route=>{requested();await gate;await route.continue();});
- await page.goto('/?lang=en');await page.getByRole('button',{name:'Import image',exact:true}).click();await requestSeen;
+ await page.goto('/?lang=en');await chooseResearchTask(page,'Import image');await requestSeen;
  const anatomy=page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Anatomy',exact:true});await anatomy.click();
  const response=page.waitForResponse('**/src/components/ROICompare.jsx*');release();await response;
  await expect(page.getByLabel('Import NIfTI file',{exact:true})).toHaveCount(0);await expect(anatomy).toBeFocused();

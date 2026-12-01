@@ -68,7 +68,7 @@ test('temporal labels stay independent and deep native labels do not trigger a c
 // Supplementary component interaction. The App/project container integration
 // still belongs to W6; this mounts the real ROICompare against the real atlases.
 test('unresolved A reference survives grid, B and threshold edits until explicit A reselection',async({page})=>{
-  await page.route('**/src/App.jsx', route => route.fulfill({
+  await page.route(url => url.pathname === '/src/App.jsx', route => route.fulfill({
     contentType:'application/javascript',
     body:"export {UnresolvedROIFixture as default} from '/tests/fixtures/roi-browser.jsx';"
   }));

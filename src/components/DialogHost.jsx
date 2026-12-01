@@ -24,6 +24,16 @@ function DialogLayer({dialog, active, index, register}) {
     if (active && !root.current.contains(document.activeElement)) focusFirst(root.current);
   }, [active]);
   useLayoutEffect(() => {
+    if (!active || !dialog.modal) return;
+    const scope = root.current;
+    // Suspense can replace a focused loading action inside this persistent dialog.
+    const observer = new MutationObserver(() => {
+      if (scope.isConnected && !scope.closest('[inert]') && !scope.contains(document.activeElement)) focusFirst(scope);
+    });
+    observer.observe(scope, {childList:true});
+    return () => observer.disconnect();
+  }, [active, dialog.modal]);
+  useLayoutEffect(() => {
     // Replacing content can remove the focused action without firing focusin
     // (Help -> Data). Keep this layer/opener mounted and repair only escaped
     // modal focus; a nonmodal panel must still permit Return to workspace.

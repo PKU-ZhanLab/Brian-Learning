@@ -194,6 +194,7 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
   const stateRef = useRef(null);
   const propsRef = useRef(props);
   const [error, setError] = useState('');
+  const [rendererUnavailable, setRendererUnavailable] = useState(false);
   const [selectionBox, setSelectionBox] = useState(null);
   const [loading, setLoading] = useState(true);
   propsRef.current = props;
@@ -215,7 +216,14 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
     const container = containerRef.current;
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); }
-    catch { setError(sceneText('当前浏览器未能开启 WebGL。请启用硬件加速后重新打开。', 'WebGL is unavailable. Enable hardware acceleration and reopen the viewer.')); setLoading(false); return; }
+    catch {
+      setRendererUnavailable(true);
+      setLoading(false);
+      propsRef.current.onReady?.({loaded:false, rendererUnavailable:true});
+      return;
+    }
+    setRendererUnavailable(false);
+    propsRef.current.onReady?.({loaded:false, rendererUnavailable:false});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor('#f3f5f2', 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -307,7 +315,17 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
       camera.top = status.frameExtent; camera.bottom = -status.frameExtent;
       camera.updateProjectionMatrix(); status.invalidate();
     }
-    const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(container); resize();
+    let resizeFrame=null;
+    const resizeObserver = new ResizeObserver(()=>{
+      // Updating the canvas during observer delivery can invalidate the parent
+      // layout again in WebKit. Measure the final bounds in the next frame.
+      if(destroyed || resizeFrame!==null)return;
+      resizeFrame=requestAnimationFrame(()=>{
+        resizeFrame=null;
+        if(!destroyed)resize();
+      });
+    });
+    resizeObserver.observe(container); resize();
 
     function reset() {
       const preset = propsRef.current.preset;
@@ -931,7 +949,9 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
     }).catch(error => { if (!destroyed) { setError(error.message); propsRef.current.onReady?.({ loaded: status.loaded, anatomyFailures: ['manifest'], message: error.message }); } });
 
     return () => {
-      destroyed = true; cancelAnimationFrame(animation); resizeObserver.disconnect(); controls.dispose(); status.remotePAMLoader?.terminate();
+      destroyed = true; cancelAnimationFrame(animation); resizeObserver.disconnect();
+      if(resizeFrame!==null)cancelAnimationFrame(resizeFrame);
+      controls.dispose(); status.remotePAMLoader?.terminate();
       renderer.domElement.removeEventListener('pointerdown', pointerDown); renderer.domElement.removeEventListener('pointermove', pointerMove); renderer.domElement.removeEventListener('pointerup', pointerUp); renderer.domElement.removeEventListener('pointercancel', cancelPointer);
       renderer.domElement.removeEventListener('contextmenu', suppressContext);
       renderer.domElement.removeEventListener('keydown', keyboardView);
@@ -968,7 +988,7 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
   return <div className="brain-scene" style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
     <p id="brain-keyboard-help" className="visually-hidden">{sceneText('画布聚焦时：1 三维，2 矢状，3 冠状，4 轴位；加号或减号缩放，Home 重置。也可 Tab 到标准视角按钮。', 'With the canvas focused: 1 oblique, 2 lateral, 3 anterior, 4 superior; plus or minus to zoom, Home to reset. Tab also reaches the standard view buttons.')}</p>
     <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
-    <div ref={overlayRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+    <div ref={overlayRef} hidden={rendererUnavailable} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       <div style={{ position: 'absolute', left: 20, bottom: 76, color: '#6c7f75', fontSize: 10 }}>
         <div data-ruler style={{ borderBottom: '1px solid #87978e', borderLeft: '1px solid #87978e', borderRight: '1px solid #87978e', height: 6, width: 72, position: 'relative' }}><span style={{ position: 'absolute', bottom: 10, left: 0, whiteSpace: 'nowrap' }}>20 mm</span></div>
       </div>
@@ -977,7 +997,9 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
     </div>
     {selectionBox && <div style={{ position: 'absolute', ...selectionBox, border: '1px solid #3d8067', background: '#4c8f7020', pointerEvents: 'none' }} />}
     {loading && <div role="status" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', background: '#ffffffdf', color: '#496457', padding: '12px 18px', border: '1px solid #dce5dc', borderRadius: 8, fontSize: 12 }}>{sceneText('正在加载 MNI152NLin6Asym 皮层表面…', 'Loading MNI152NLin6Asym cortical surfaces…')}</div>}
-    {error && <div role="alert" style={{ position: 'absolute', left: 24, right: 24, bottom: 62, color: '#996536', background: '#fff7ecf2', padding: '12px 16px', borderRadius: 8, fontSize: 12 }}>{error}</div>}
+    {(rendererUnavailable || error) && <div role="alert" style={{ position: 'absolute', left: 24, right: 24, bottom: 62, color: '#714d23', background: '#fff7ecf2', padding: '12px 16px', borderRadius: 8, fontSize: 14 }}>
+      {rendererUnavailable ? sceneText('WebGL 不可用。可继续使用切片、ROI 计算和文献工作台。启用浏览器硬件加速后可重新打开三维视图。', 'WebGL is unavailable. Slices, ROI calculations and the evidence library are available. Enable hardware acceleration and reopen the app for the 3D view.') : error}
+    </div>}
   </div>;
 });
 

@@ -8,7 +8,7 @@ import WorkspaceStatus from './WorkspaceStatus.jsx';
 import {selectionLabel} from '../lib/workspace-status.js';
 import {atlasResourceKeyFor} from '../lib/volume.js';
 import {getResourceState,subscribe,retry} from '../lib/atlas-resource.js';
-import {serializableVolume} from '../lib/roi.js';
+import {createAtlasWorkerSession} from '../lib/atlas-worker-session.js';
 import {atlasLabelColor,nativeDisplayVolume} from '../lib/atlas-explorer.js';
 import './AtlasExplorer.css';
 
@@ -25,11 +25,47 @@ export default function AtlasExplorer({manifest,language='zh',initialState,onSta
   const selectionSource=useRef(null);
   const hasSlices=['aal','aal3'].includes(atlas)||manifest?.atlases?.[atlas]?.canOverlayOnTarget===true;
   const callback=useRef(onStateChange);callback.current=onStateChange;const seq=useRef(0),worker=useRef(null),first=useRef(true),loaded=useRef(false);
+  if(!worker.current)worker.current=createAtlasWorkerSession(()=>new Worker(new URL('../lib/atlas-explorer.worker.js',import.meta.url),{type:'module'}));
   useEffect(()=>{callback.current?.({atlas,query,selected,picked,opacity,camera,threshold,tail,display,slicePoint,sliceOpacity});},[atlas,query,selected,picked,opacity,camera,threshold,tail,display,slicePoint,sliceOpacity]);
-  useEffect(()=>{let alive=true;setVolume(null);setGeometry(null);setLabels([]);setError('');setBusy(true);loaded.current=false;const id=++seq.current;worker.current?.terminate();
-    loadAtlas(atlas).then(raw=>{if(!alive)return;if(!raw)throw Error(t('没有可读的数据文件','No volume data available'));const v=nativeDisplayVolume(raw,{threshold,tail});setVolume(v);const w=new Worker(new URL('../lib/atlas-explorer.worker.js',import.meta.url),{type:'module'});worker.current=w;w.onmessage=({data})=>{if(!alive||data.requestId!==id)return;setBusy(false);w.terminate();if(data.error){setError(data.error);return;}setLabels(data.result);loaded.current=true;const ids=new Set(data.result.map(l=>l.id));const preserveSelection=(first.current&&Array.isArray(initialState?.selected))||selectionSource.current===atlas;setSelected(previous=>preserveSelection?previous.filter(v=>ids.has(v)):data.result.map(v=>v.id));selectionSource.current=atlas;first.current=false;};w.onerror=()=>{if(alive){setBusy(false);setError(t('图谱处理失败','Atlas processing failed'));}};w.postMessage({requestId:id,action:'summary',volume:serializableVolume(v)});}).catch(e=>{if(alive){setError(e.message);setBusy(false);}});return()=>{alive=false;worker.current?.terminate();};
+  useEffect(()=>{
+    let alive=true;
+    const session=worker.current;
+    const id=++seq.current;
+    setVolume(null);setGeometry(null);setLabels([]);setError('');setBusy(true);loaded.current=false;
+    loadAtlas(atlas).then(raw=>{
+      if(!alive)return;
+      if(!raw)throw Error(t('没有可读的数据文件','No volume data available'));
+      const v=nativeDisplayVolume(raw,{threshold,tail});
+      setVolume(v);
+      session.request(v,{requestId:id,action:'summary'},data=>{
+        if(!alive)return;
+        setBusy(false);
+        if(data.error){setError(data.error);return;}
+        setLabels(data.result);
+        loaded.current=true;
+        const ids=new Set(data.result.map(l=>l.id));
+        const preserveSelection=(first.current&&Array.isArray(initialState?.selected))||selectionSource.current===atlas;
+        setSelected(previous=>preserveSelection?previous.filter(label=>ids.has(label)):data.result.map(label=>label.id));
+        selectionSource.current=atlas;first.current=false;
+      },()=>{if(alive){setBusy(false);setError(t('图谱处理失败','Atlas processing failed'));}});
+    }).catch(e=>{if(alive){setError(e.message);setBusy(false);}});
+    return ()=>{alive=false;session.dispose();};
   },[atlas,threshold,tail,resourceGeneration]);
-  useEffect(()=>{if(!volume||!loaded.current||display==='slices')return;const id=++seq.current;worker.current?.terminate();if(!selected.length){setGeometry(null);setBusy(false);return;}setBusy(true);setError('');const w=new Worker(new URL('../lib/atlas-explorer.worker.js',import.meta.url),{type:'module'});worker.current=w;w.onmessage=({data})=>{if(data.requestId!==seq.current)return;setBusy(false);w.terminate();if(data.error){setError(data.error);return;}setGeometry(data.result);};w.onerror=()=>{setBusy(false);setError(t('三维边界生成失败，请减少所选区域','Surface generation failed. Select fewer regions.'));};w.postMessage({requestId:id,action:'surfaces',volume:serializableVolume(volume),ids:selected,options:{overview:selected.length>4}});return()=>w.terminate();},[volume,selected,display]);
+  useEffect(()=>{
+    if(!volume||!loaded.current)return;
+    const session=worker.current;
+    if(display==='slices'||!selected.length){
+      session.dispose();setGeometry(null);setBusy(false);
+      return;
+    }
+    setBusy(true);setError('');
+    const request={requestId:++seq.current,action:'surfaces',ids:selected,options:{overview:selected.length>4}};
+    return session.request(volume,request,data=>{
+      setBusy(false);
+      if(data.error){setError(data.error);return;}
+      setGeometry(data.result);
+    },()=>{setBusy(false);setError(t('三维边界生成失败，请减少所选区域','Surface generation failed. Select fewer regions.'));});
+  },[volume,selected,display]);
   const matches=useMemo(()=>labels.filter(l=>[l.id,l.name,l.zh].join(' ').toLowerCase().includes(query.toLowerCase())),[labels,query]);
   const detail=labels.find(l=>l.id===picked)||labels.find(l=>selected.includes(l.id));
   const restoredScroll=useRef(false);

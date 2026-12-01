@@ -1,5 +1,7 @@
 // Authored for permitted isolated CI only. G1 discovered these tests; no browser run occurred.
 import {test,expect} from '@playwright/test';
+import {APP_VERSION} from '../../src/lib/app-version.js';
+import {chooseResearchTask} from '../helpers/research-task.mjs';
 import {serializeProject,parseProject} from '../../src/lib/workspace-project.js';
 import {validateEvidencePackageClosure} from '../../src/lib/evidence-package.js';
 import {exportNifti} from '../../src/lib/nifti.js';
@@ -43,7 +45,7 @@ async function calculate(page){
 }
 
 test('source coordinate keeps unknown space blocked; explicit template probe, paper export and fresh project restore remain explainable',async({page,browser,baseURL})=>{
- await page.goto('/?lang=en');await page.getByRole('navigation',{name:'Research tasks',exact:true}).getByRole('button',{name:'Enter coordinates',exact:true}).click();
+ await page.goto('/?lang=en');await chooseResearchTask(page,'Enter coordinates');
  const coordinate=page.getByRole('group',{name:'Main coordinate navigation',exact:true});
  await coordinate.getByLabel('Reference space',{exact:true}).fill('MNI-unspecified');
  await coordinate.getByLabel('Coordinates (mm)',{exact:true}).fill('39,-52,-16');await coordinate.getByRole('button',{name:'Go to coordinate',exact:true}).click();
@@ -61,7 +63,7 @@ test('two atlas label groups compare, export full provenance, reopen without rec
  for(const [side,atlas,labels] of [['A','dk',['1','2']],['B','aal3-registered',['133','134']]]){await page.getByLabel(`ROI ${side} atlas`,{exact:true}).selectOption(atlas);await expect(page.getByLabel(`ROI ${side} label`,{exact:true}).locator('option')).not.toHaveCount(0);await page.getByLabel(`ROI ${side} label`,{exact:true}).selectOption(labels);}
  await page.getByLabel('ROI shared grid spacing',{exact:true}).selectOption('1');await calculate(page);
  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export ROI provenance JSON',exact:true}).click();const independent=JSON.parse(await downloaded(await pending));expect(JSON.stringify(independent)).toContain('sha256');expect(JSON.stringify(independent)).toContain('targetGrid');
- const saved=await project(page);assertJourneyManifestInputs(saved.value.roiSnapshot.manifest);expect(saved.value.roiSnapshot.manifest.appVersion).toBe('4.2.0');
+ const saved=await project(page);assertJourneyManifestInputs(saved.value.roiSnapshot.manifest);expect(saved.value.roiSnapshot.manifest.appVersion).toBe(APP_VERSION);
  await reopenInFreshStorage(browser,baseURL,saved.text,async next=>{await expect(next.getByLabel('ROI A label',{exact:true})).toHaveValues(['1','2']);await expect(next.getByLabel('ROI B label',{exact:true})).toHaveValues(['133','134']);await expect(next.getByRole('region',{name:'Saved computation',exact:true})).toBeVisible();await expect(next.getByRole('button',{name:'Open source comparison',exact:true})).toBeVisible();const again=await project(next);expect(again.value.roiSnapshot).toEqual(saved.value.roiSnapshot);});
 });
 

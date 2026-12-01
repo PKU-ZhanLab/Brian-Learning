@@ -137,3 +137,29 @@ test('language changes retain mounted research input, unsaved editor and scene c
     expect(await originalCanvas.evaluate(node => node.isConnected && node === document.querySelector('.brain-scene > div canvas'))).toBe(true);
   }
 });
+test('a delayed save dialog shows a centered cancellable loading state and retains focus on reveal',async({page})=>{
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  await page.route('**/src/components/WorkspaceFiles.jsx*',async route=>{await gate;await route.continue();});
+  try {
+    await page.setViewportSize({width:320,height:730});
+    await page.goto('/?lang=en');
+    const opener=page.getByRole('button',{name:'Projects & views',exact:true});
+    const dialog=page.getByRole('dialog',{name:'Save and share',exact:true});
+    await opener.click();
+    const card=dialog.locator('.workspace-load-state');
+    await expect(card.getByRole('status')).toHaveText('Loading…');
+    const rect=await card.boundingBox();
+    expect(Math.abs(rect.x+rect.width/2-160)).toBeLessThan(2);
+    expect(Math.abs(rect.y+rect.height/2-365)).toBeLessThan(2);
+    await card.getByRole('button',{name:'Close',exact:true}).click();
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await card.getByRole('button',{name:'Close',exact:true}).focus();
+    release();
+    await expect(dialog.getByRole('button',{name:'Close save dialog',exact:true})).toBeVisible();
+    await expect.poll(()=>dialog.evaluate(node=>node.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  } finally {release();}
+});

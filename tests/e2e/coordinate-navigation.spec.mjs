@@ -1,10 +1,11 @@
 // Authored for an isolated permitted CI runner. Desktop verification belongs to root CUA.
 import {test,expect} from '@playwright/test';
+import {chooseResearchTask} from '../helpers/research-task.mjs';
 import {serializeProject,decodeView} from '../../src/lib/workspace-project.js';
 
 const navigator=page=>page.getByRole('group',{name:'Main coordinate navigation',exact:true});
 async function navigate(page,text,{space,convention}={}) {
-  if(await page.locator('.coordinate-navigation-disclosure').getAttribute('open')===null)await page.getByRole('navigation',{name:'Research tasks',exact:true}).getByRole('button',{name:'Enter coordinates',exact:true}).click();
+  if(await page.locator('.coordinate-navigation-disclosure').getAttribute('open')===null)await chooseResearchTask(page,'Enter coordinates');
   const nav=navigator(page);
   if(space!==undefined)await nav.getByLabel('Reference space',{exact:true}).fill(space);
   if(convention)await nav.getByLabel('Input convention',{exact:true}).selectOption(convention);
@@ -145,14 +146,25 @@ test('ROI slice navigation preserves computed selections and does not trigger an
 });
 test('task entries focus existing flows, and the example can be skipped',async({page})=>{
   const tasks=page.getByRole('navigation',{name:'Research tasks',exact:true});
-  await tasks.getByRole('button',{name:'Enter coordinates',exact:true}).click();
+  const trigger=tasks.getByRole('button',{name:'Research tasks',exact:true});
+  await expect(trigger).toHaveAttribute('aria-expanded','false');
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(tasks.getByRole('button',{name:'Enter coordinates',exact:true})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded','false');
+  await chooseResearchTask(page,'Enter coordinates');
   await expect(navigator(page).getByLabel('Coordinates (mm)',{exact:true})).toBeFocused();
-  await tasks.getByRole('button',{name:'Search regions',exact:true}).click();
+  await chooseResearchTask(page,'Search regions');
   await expect(page.getByLabel('Search regions, functions or conditions',{exact:true})).toBeFocused();
-  await tasks.getByRole('button',{name:'Import image',exact:true}).click();
+  await chooseResearchTask(page,'Import image');
   await expect(page.getByLabel('Import NIfTI file',{exact:true})).toBeFocused();
-  await tasks.getByRole('button',{name:'Find papers',exact:true}).click();
+  await chooseResearchTask(page,'Find papers');
+  await expect(page.getByRole('complementary',{name:'Research details',exact:true})).toBeFocused();
   await expect(page.getByLabel('Search papers, authors or regions',{exact:true})).toBeVisible();
-  await tasks.getByRole('button',{name:'Skip example',exact:true}).click();
+  await chooseResearchTask(page,'Skip example');
+  await trigger.click();
   await expect(tasks.getByRole('button',{name:'Try coordinate example',exact:true})).toHaveCount(0);
 });

@@ -54,6 +54,6 @@
       ]
     }
   ],
-  "releaseStatus": "prepared-local-not-deployed",
-  "policy": "Canonical immutable built-in snapshots prepared locally. Dates in dataVersion identify preparation versions, never historical public deployment."
+  "releaseStatus": "published",
+  "policy": "The registered snapshots were published with NeuroAtlas 4.2.0 on 2026-11-20. Dates in dataVersion identify snapshot preparation versions."
 }

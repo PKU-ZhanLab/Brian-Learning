@@ -137,6 +137,7 @@ test('settings and grouped save controls retain a pending research draft',async(
   await page.getByRole('button',{name:'Projects & views',exact:true}).click();
   await page.keyboard.press('Escape');
   await expect(draft).toHaveValue('X7 unfinished source interpretation');
+  await page.locator('.layout-disclosure > summary').click();
   await expect(page.getByRole('button',{name:'Model first',exact:true})).toBeDisabled();
 });
 

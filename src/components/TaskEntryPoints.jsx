@@ -1,10 +1,57 @@
-import React,{useState} from 'react';
+import React, {useEffect, useId, useRef, useState} from 'react';
+import {ChevronDown, Crosshair, FileInput, FlaskConical, ListChecks, Search, BookOpen} from 'lucide-react';
 import {taskEntryUI} from '../i18n/ui.js';
+import './TaskEntryPoints.css';
 
 export default function TaskEntryPoints({language='zh',onCoordinates,onSearch,onImport,onPapers,onExample}) {
-  const t=taskEntryUI[language==='en'?'en':'zh'],[showExample,setShowExample]=useState(true);
-  return <nav className="task-entry-points" aria-label={t.tasks}>
-    <button onClick={onCoordinates}>{t.coordinates}</button><button onClick={onSearch}>{t.search}</button><button onClick={onImport}>{t.import}</button><button onClick={onPapers}>{t.papers}</button>
-    {showExample&&<span className="task-example"><button onClick={onExample}>{t.example}</button><button onClick={()=>setShowExample(false)}>{t.skip}</button></span>}
+  const t = taskEntryUI[language === 'en' ? 'en' : 'zh'];
+  const [open, setOpen] = useState(false);
+  const [showExample, setShowExample] = useState(true);
+  const host = useRef(null);
+  const trigger = useRef(null);
+  const listId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function dismissOutside(event) {
+      if (!host.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', dismissOutside, true);
+    return () => document.removeEventListener('pointerdown', dismissOutside, true);
+  }, [open]);
+
+  function close() {
+    trigger.current?.focus({preventScroll:true});
+    setOpen(false);
+  }
+
+  function run(action) {
+    close();
+    action?.();
+  }
+
+  return <nav ref={host} className="task-launcher" aria-label={t.tasks}
+    onBlur={event => {if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);}}
+    onKeyDown={event => {
+      if (open && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }
+    }}>
+    <button type="button" className="task-launcher-trigger" ref={trigger}
+      aria-expanded={open} aria-controls={listId} onClick={() => setOpen(value => !value)}>
+      <ListChecks size={16} aria-hidden="true"/><span>{t.tasks}</span><ChevronDown size={14} aria-hidden="true"/>
+    </button>
+    <div className="task-launcher-list" id={listId} hidden={!open}>
+      <button type="button" onClick={() => run(onCoordinates)}><Crosshair aria-hidden="true"/>{t.coordinates}</button>
+      <button type="button" onClick={() => run(onSearch)}><Search aria-hidden="true"/>{t.search}</button>
+      <button type="button" onClick={() => run(onImport)}><FileInput aria-hidden="true"/>{t.import}</button>
+      <button type="button" onClick={() => run(onPapers)}><BookOpen aria-hidden="true"/>{t.papers}</button>
+      {showExample && <div className="task-launcher-example">
+        <button type="button" onClick={() => run(onExample)}><FlaskConical aria-hidden="true"/>{t.example}</button>
+        <button type="button" onClick={() => run(() => setShowExample(false))}>{t.skip}</button>
+      </div>}
+    </div>
   </nav>;
 }

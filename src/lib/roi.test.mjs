@@ -169,7 +169,7 @@ test('worker preflight blocks absent source, waits for loss confirmation, and ig
   } finally { delete globalThis.self; }
 });
 
-test('worker round trip retains independent A/B file identities, ordered transform hashes, grids, tails, label sets and loss warnings',async()=>{
+test('worker round trip retains independent A/B file identities, ordered transform hashes, grids, tails, label sets and loss warnings',async t=>{
   const a=await prepareLocalVolumeProvenance(volume([0],134),new Uint8Array([1,2]),{id:'A.nii.gz'});
   const b=await prepareLocalVolumeProvenance({...volume([]),kind:'statistic',data:Float32Array.from({length:24},(_,i)=>i===0?-3:0)},new Uint8Array([3,4]),{id:'B.nii'});
   a.transforms=[{id:'A-field',sha256:'a'.repeat(64)}];b.transforms=[{id:'B-field',sha256:'b'.repeat(64)}];
@@ -180,7 +180,14 @@ test('worker round trip retains independent A/B file identities, ordered transfo
   try{
     await import(`./roi.worker.js?provenance=${Date.now()}`);
     const input={requestId:11,volumeA:serializableVolume(a),volumeB:serializableVolume(b),selectionA:sa,selectionB:sb,target,manifest};
-    self.onmessage({data:input});assert.equal(messages.at(-1).requiresConfirmation,true);
+    // postMessage has already copied these volumes into the worker's realm.
+    const delivered=structuredClone(input);
+    const clone=globalThis.structuredClone;
+    t.mock.method(globalThis,'structuredClone',(value,...options)=>{
+      assert.notEqual(value?.volumeA,delivered.volumeA,'worker must reuse the delivered voxel buffers');
+      return clone(value,...options);
+    });
+    self.onmessage({data:delivered});assert.equal(messages.at(-1).requiresConfirmation,true);
     input.manifest={...manifest,inputs:[]};
     self.onmessage({data:{requestId:11,action:'confirm'}});
     const result=messages.at(-1).comparison;

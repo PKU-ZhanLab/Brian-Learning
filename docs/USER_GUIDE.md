@@ -1,8 +1,8 @@
-# 使用指南 / User guide · 4.2.0
+# 使用指南 / User guide · 4.3.0
 
-选择界面语言后，从任务入口进入坐标、脑区、影像或论文。主脑、原生切片和 ROI 使用各自坐标上下文；输入保留小数，LPS 明确转换为 RAS。批量粘贴后逐点切换，复制时保留空间身份。不同空间之间不自动移交位置。
+选择界面语言后，打开「研究任务」，进入坐标、脑区、影像或论文。主脑、原生切片和 ROI 使用各自坐标上下文；输入保留小数，LPS 明确转换为 RAS。批量粘贴后逐点切换，复制时保留空间身份。不同空间之间不自动移交位置。
 
-Use the task entries to enter coordinates, select atlas labels, import images or find papers. Decimal coordinates and their reference space stay together. Main-template, native and ROI navigation are separate contexts; LPS input is explicitly converted to RAS.
+Open **Research tasks** to enter coordinates, select atlas labels, import images or find papers. Decimal coordinates and their reference space stay together. Main-template, native and ROI navigation are separate contexts; LPS input is explicitly converted to RAS.
 
 图谱标签以图谱、版本、标签号、半球和空间识别。选择篮可以把完整多选设为 A 或 B，另一侧与阈值保留。原生或未知空间标签可浏览，但无共同空间依据时不能交给模板比较。可选择 1/2 mm 共同网格；计算前查看逐标签采样损失。1 mm 是采样间距，不是定位精度。
 

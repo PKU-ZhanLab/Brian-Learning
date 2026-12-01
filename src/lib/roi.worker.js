@@ -10,7 +10,7 @@ function complete(input) {
   self.postMessage({ requestId, phase:'complete', comparison }, transfer);
 }
 self.onmessage = event => {
-  const input = structuredClone(event.data), { requestId, action } = input;
+  const { requestId, action } = event.data;
   try {
     if (action === 'cancel') { if (pending?.requestId === requestId) pending = null; return; }
     if (action === 'confirm') {
@@ -18,7 +18,7 @@ self.onmessage = event => {
       const accepted = pending; pending = null; complete(accepted); return;
     }
     pending = null;
-    input.manifest=makeComputationManifest(input.manifest);
+    const input = { ...event.data, manifest: makeComputationManifest(event.data.manifest) };
     const expected=makeComparisonManifest(input.volumeA,normalizeROISelection(input.volumeA,input.selectionA??input.labelA),input.volumeB,normalizeROISelection(input.volumeB,input.selectionB??input.labelB),input.target);
     if(!compareComputationManifest(input.manifest,expected).matches)throw Error('result-manifest-mismatch');
     const sampling = { A:inspectROISampling(input.volumeA, input.selectionA ?? input.labelA, input.target), B:inspectROISampling(input.volumeB, input.selectionB ?? input.labelB, input.target) };

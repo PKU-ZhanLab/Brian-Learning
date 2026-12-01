@@ -7,3 +7,29 @@
 .dialog-layer[inert]{pointer-events:none}
 .dialog-layer[inert] *{pointer-events:none!important}
 .dialog-host .workspace-files-backdrop,.dialog-host .modal-backdrop{background:transparent}
+.workspace-load-dismiss {display:none}
+.dialog-layer-modal .dialog-focus-scope > .workspace-load-state {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%, -50%);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  width:min(310px, calc(100% - 32px));
+  padding:16px 20px;
+  background:var(--paper, #fcfdfb);
+  color:var(--text-primary, #263d32);
+  border:1px solid var(--line, #d4ded6);
+  border-radius:10px;
+  box-shadow:0 10px 32px #193b2d25;
+}
+.dialog-focus-scope > .workspace-load-state p {margin:0}
+.dialog-focus-scope > .workspace-load-state button {
+  display:inline-flex;
+  min-height:40px;
+  padding:4px 12px;
+  border:1px solid var(--line, #d4ded6);
+  border-radius:6px;
+}

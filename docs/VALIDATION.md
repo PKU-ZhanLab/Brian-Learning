@@ -1,6 +1,6 @@
-# 当前验收入口 / Current acceptance · 4.2.0
+# 验收入口 / Validation
 
-当前为本地候选，未上线。[完整矩阵](acceptance/STATUS.md)逐项记录 50 个 R 与 31 个任务；软件 pass、实际浏览器 not-run 和人工 pending-review 分开。历史记录只证明其固定版本的行为。新 S6/E6/X10/X11 不能借用早期截图声称运行通过。
+4.3.0 的发布状态、4.2.0 的 CI 与上线收据见[发布与验收](acceptance/STATUS.md)。此前的矩阵按当时的软件版本记录 50 个需求与 31 个任务。科学资料的核验范围见各自的来源记录。
 
 See the [three workflows](acceptance/RESEARCH_WORKFLOWS.md), [accessibility scope](acceptance/ACCESSIBILITY.md) and [release/rollback procedure](acceptance/RELEASE_CHECKLIST.md). Software integrity and build success do not establish independent anatomical accuracy, researcher task success or public deployment.
 
