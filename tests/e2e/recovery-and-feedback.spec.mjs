@@ -27,7 +27,7 @@ test('mounted ROI consumers recover from first manifest failure when resource id
   // Isolated component fixture: the actual ROICompare stays mounted with the
   // same selected A/B props while manifest metadata changes from null to ready.
   // This deliberately avoids App's later project-restore remount masking I1.
-  await page.route('**/src/App.jsx',route=>route.fulfill({contentType:'application/javascript',
+  await page.route(url=>url.pathname==='/src/App.jsx',route=>route.fulfill({contentType:'application/javascript',
     body:"export {RetryManifestFixture as default} from '/tests/fixtures/roi-browser.jsx';"}));
   await page.goto('/?lang=en&mode=roi');
   await expect.poll(()=>page.evaluate(()=>window.__x8MountedROI?.aLabels)).toEqual([2,3]);
