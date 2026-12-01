@@ -3,7 +3,7 @@ import React from 'react';
 const destinations = [
   ['anatomy', '解剖探索', 'Anatomy', '解剖', 'Anatomy'],
   ['slices', '切片工作台', 'Slices', '切片', 'Slices'],
-  ['research', '文献工作台', 'Evidence library', '文献', 'Papers'],
+  ['research', '文献工作台', 'Evidence library', '文献', 'Evidence'],
   ['roi', 'ROI 对比', 'ROI comparison', 'ROI', 'ROI'],
   ['atlas', '图谱分区', 'Atlas labels', '图谱', 'Atlas'],
 ];

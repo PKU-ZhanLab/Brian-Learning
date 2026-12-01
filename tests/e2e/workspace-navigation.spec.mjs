@@ -6,6 +6,9 @@ test('all workspaces fit at 320px and reopening Slices keeps the active workspac
   const navigation=page.getByRole('navigation',{name:'Main navigation'});
   await expect(navigation.getByRole('button')).toHaveCount(5);
   for (const button of await navigation.getByRole('button').all()) {
+    const visibleLabel = (await button.innerText()).trim();
+    expect(visibleLabel.length).toBeGreaterThan(0);
+    expect(await button.getAttribute('aria-label')).toContain(visibleLabel);
     const box=await button.boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x+box.width).toBeLessThanOrEqual(320);
