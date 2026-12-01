@@ -1,9 +1,9 @@
 {
   "schema": "neuroatlas-build-source-v1",
-  "originCommit": "2402e965e476ef6ba13c7fd981d19dbef5ece3fd",
+  "originCommit": "03c129ce3675e7442d4f3d9df48ee0c384d9f3e3",
   "sourceKind": "git-worktree",
-  "sourceTreeSha256": "b05e635a5898ecfe36691c23b2e9706da7d9490b5338bbcd472325bad8308a0e",
-  "version": "4.2.0",
+  "sourceTreeSha256": "61e00b04fac80fbedd4ef6e74b39af2e901f5c7db4ad1e5c980dab1d6efd785a",
+  "version": "4.3.0",
   "clean": true,
   "exactCommit": true
 }

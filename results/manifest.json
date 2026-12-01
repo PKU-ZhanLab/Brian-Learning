@@ -1,7 +1,7 @@
 {
   "schema": "public-result-pages-v1",
   "base": "/Brian-Learning/",
-  "releaseStatus": "prepared-local-not-deployed",
+  "releaseStatus": "published",
   "records": [
     {
       "resultId": "schaum2021-meg-stop",

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-20T08:32:14.109Z",
+  "generated": "2026-12-01T20:58:00.122Z",
   "algorithm": "SHA-256",
   "files": {
     "aal-v3/aal-fsl1mm.bin": "2e0da6dcc27fcf60a10835ae53053cb96362bd4b5881360e8bac4803e8f0830a",
@@ -157,8 +157,8 @@
     "licenses/MNI152NLin6Asym-template-license-metadata.json": "4ae55cb140b6f3c38f5e48d50931d599c3bec49750173d8e2a589104e15acb07",
     "licenses/Neuroparc-LICENSE.md": "85e3db4a482cf530c46a7eee14a094584f37aff2f6a2b11945b5fd6b51cb315d",
     "licenses/NOTICE-DATA.md": "863474f62955709e11a6d2414fa2be9a16c68e362f1f6aff27e20e6ab6e8447c",
-    "manifest.json": "7a6cef6f826be936b8405987cebdb355d1e89025c0fd52826db874c8ea759668",
-    "public-edition.json": "28d8c5f13fe3ee3ca6891c330f9426a4c54651452ce781ec74b0d016d89f26fb",
+    "manifest.json": "41d26d0cbe275a405f08f65e8eef2c6d0fcafd89255d4f023e4ba3da5cff7583",
+    "public-edition.json": "5c966a183a3e1a345e288fdcb8405d193dd838a80e8dc5a6ddca0f4dd8b50369",
     "space/alignment.json": "34e8965a4e64bf6c420c39a253bdaaba5db11374c714a4400e7d81e74d37fa28",
     "space/hcp1065-registration-qc.png": "0694e5985cc8928f923c01f80bb7ad8d3ff07174d6bdb9ddc874ba13830b2a71",
     "space/hcp1065-registration.json": "c64ce6c03589c3e9d2ce22fc7ac3273692f15faafe57768d52b7cd4c7180cb64",

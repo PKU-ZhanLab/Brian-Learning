@@ -1,7 +1,7 @@
 {
   "edition": "brain-evidence",
-  "version": "4.2.0",
-  "generatedAt": "2026-11-20T08:32:13.978Z",
+  "version": "4.3.0",
+  "generatedAt": "2026-12-01T20:58:00.022Z",
   "excludedBundledFiles": [
     "aal.bin",
     "aal3.bin",
