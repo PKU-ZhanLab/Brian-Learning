@@ -21,7 +21,9 @@ class StartupBoundary extends React.Component {
   render() {
     if (!this.state.failed) return this.props.children;
     return <main className="startup-state" role="alert">
-      <h1>{en ? 'Unable to open NeuroAtlas' : 'NeuroAtlas 未能载入'}</h1>
+      <h1>{isPublicResult
+        ? (en ? 'Research result could not load' : '研究结果未能载入')
+        : (en ? 'Workspace could not load' : '工作区未能载入')}</h1>
       <button onClick={()=>window.location.reload()}>{en ? 'Reload' : '重新载入'}</button>
       <a href={import.meta.env.BASE_URL+(en?'results/index.en.html':'results/')}>{en?'Public research results':'查看公开研究结果'}</a>
     </main>;

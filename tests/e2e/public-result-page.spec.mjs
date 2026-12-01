@@ -52,7 +52,7 @@ test('failed workspace bootstrap offers reload and retains saved storage',async(
   await expect(page.getByRole('alert')).toContainText('Workspace could not load');
   expect(await page.evaluate(()=>localStorage.getItem('x11-startup-sentinel'))).toBe('retained');
   await page.unroute(appChunk);
-  await page.getByRole('button',{name:'重新载入 / Reload',exact:true}).click();
+  await page.getByRole('button',{name:'Reload',exact:true}).click();
   await expect(page.locator('.app-shell')).toBeVisible();
   expect(await page.evaluate(()=>localStorage.getItem('x11-startup-sentinel'))).toBe('retained');
 });

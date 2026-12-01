@@ -45,7 +45,9 @@ export default function StructureSearch({inputRef, language, query, setQuery, op
 
   function handleKey(event) {
     if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-    if (event.key === 'Escape' && expanded) {
+    if (event.key === 'Tab' && expanded) {
+      close();
+    } else if (event.key === 'Escape' && expanded) {
       event.preventDefault();
       close();
     } else if (event.key === 'Enter' && expanded && keys.length) {
