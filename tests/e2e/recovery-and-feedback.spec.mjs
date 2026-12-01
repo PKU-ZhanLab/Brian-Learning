@@ -1,5 +1,6 @@
 // Authored for isolated CI only. X8 does not execute a browser or claim desktop acceptance.
 import {test,expect} from '@playwright/test';
+import {chooseResearchTask} from '../helpers/research-task.mjs';
 import {readFile} from 'node:fs/promises';
 import {serializeProject} from '../../src/lib/workspace-project.js';
 import {buildEvidencePackage,getBuiltinEvidenceBundle} from '../../src/lib/evidence-package.js';
@@ -75,7 +76,7 @@ test('first manifest failure and single atlas failure recover using Retry while 
   await page.locator('.slice-error').getByRole('button',{name:'Retry data loading',exact:true}).first().click();
   await expect(page.getByLabel('Choose an atlas',{exact:true})).toBeEnabled();
   const dialog=await localProject(page);await dialog.getByRole('button',{name:'Close save dialog',exact:true}).click();
-  await page.getByRole('navigation',{name:'Research tasks',exact:true}).getByRole('button',{name:'Enter coordinates',exact:true}).click();const nav=page.getByRole('group',{name:'Main coordinate navigation',exact:true});await nav.getByLabel('Reference space',{exact:true}).fill('MNI152NLin6Asym');await nav.getByLabel('Coordinates (mm)',{exact:true}).fill('1.25,2.5,3.75');await nav.getByRole('button',{name:'Go to coordinate',exact:true}).click();
+  await chooseResearchTask(page,'Enter coordinates');const nav=page.getByRole('group',{name:'Main coordinate navigation',exact:true});await nav.getByLabel('Reference space',{exact:true}).fill('MNI152NLin6Asym');await nav.getByLabel('Coordinates (mm)',{exact:true}).fill('1.25,2.5,3.75');await nav.getByRole('button',{name:'Go to coordinate',exact:true}).click();
   await page.getByLabel('Choose an atlas',{exact:true}).selectOption('ba-histology');
   const retryButton=page.locator('.slice-error').getByRole('button',{name:'Retry data loading',exact:true}).first();await expect(retryButton).toBeVisible();await retryButton.click();
   await expect(page.locator('.voxel-info')).toHaveAttribute('data-query-status','ready');expect(atlases).toBe(2);
@@ -125,7 +126,7 @@ test('computation cancellation retains chosen labels and durable project while l
 });
 
 test('overlong escaped reference is rejected before navigation and input remains editable',async({page})=>{
-  await page.goto('/?lang=en');await page.getByRole('navigation',{name:'Research tasks',exact:true}).getByRole('button',{name:'Enter coordinates',exact:true}).click();
+  await page.goto('/?lang=en');await chooseResearchTask(page,'Enter coordinates');
   const nav=page.getByRole('group',{name:'Main coordinate navigation',exact:true}),reference='independent:'+'"'.repeat(480),before=await nav.locator('output.coordinate-current').innerText();
   await nav.getByLabel('Reference space',{exact:true}).fill(reference);await nav.getByLabel('Coordinates (mm)',{exact:true}).fill('1.25,2.5,3.75');await nav.getByRole('button',{name:'Go to coordinate',exact:true}).click();
   await expect(nav.getByRole('alert')).toContainText('too long to save completely');await expect(nav.getByLabel('Reference space',{exact:true})).toHaveValue(reference);await expect(nav.locator('output.coordinate-current')).toHaveText(before);

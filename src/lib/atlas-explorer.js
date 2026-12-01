@@ -66,20 +66,54 @@ export function buildAtlasSurfaces(volume,selectedIds,{overview=false,maxFaces=1
   const xfast=volume.order!=='z-fastest',at=(i,j,k)=>i<0||j<0||k<0||i>=sx||j>=sy||k>=sz?0:volume.data[xfast?(i*stride)+nx*((j*stride)+ny*(k*stride)):((i*stride)*ny+j*stride)*nz+k*stride];
   const inverseTranspose=matrix.clone().invert().transpose().elements;
   const triangles=matrix.determinant()<0?[0,2,1,0,3,2]:[0,1,2,0,2,3];
-  const groups=new Map(),bounds=[[Infinity,Infinity,Infinity],[-Infinity,-Infinity,-Infinity]];
-  let faces=0;
-  for(let k=0;k<sz;k++)for(let j=0;j<sy;j++)for(let i=0;i<sx;i++){
-    const id=at(i,j,k);if(!selected.has(id))continue;
-    let group=groups.get(id);if(!group){group={id,positions:[],normals:[]};groups.set(id,group);}
-    for(let f=0;f<6;f++){
-      const [dx,dy,dz]=DIRECTIONS[f];if(at(i+dx,j+dy,k+dz)===id)continue;
-      if(++faces>maxFaces)throw Error('Surface is too large; display fewer labels.');
-      const normal=[inverseTranspose[0]*dx+inverseTranspose[4]*dy+inverseTranspose[8]*dz,inverseTranspose[1]*dx+inverseTranspose[5]*dy+inverseTranspose[9]*dz,inverseTranspose[2]*dx+inverseTranspose[6]*dy+inverseTranspose[10]*dz],len=Math.hypot(...normal);
-      for(const corner of triangles){const c=CORNERS[f][corner],x=(i+c[0]-.5)*stride,y=(j+c[1]-.5)*stride,z=(k+c[2]-.5)*stride;
-        const p=[a[0]*x+a[1]*y+a[2]*z+a[3],a[4]*x+a[5]*y+a[6]*z+a[7],a[8]*x+a[9]*y+a[10]*z+a[11]];
-        group.positions.push(...p);group.normals.push(...normal.map(v=>v/len));for(let q=0;q<3;q++){bounds[0][q]=Math.min(bounds[0][q],p[q]);bounds[1][q]=Math.max(bounds[1][q],p[q]);}
+  const normalsByFace = DIRECTIONS.map(([dx,dy,dz])=>{
+    const normal = [0,1,2].map(axis=>inverseTranspose[axis]*dx+inverseTranspose[4+axis]*dy+inverseTranspose[8+axis]*dz);
+    const length = Math.hypot(...normal);
+    return normal.map(value=>value/length);
+  });
+  const groups = new Map(), bounds = [[Infinity,Infinity,Infinity],[-Infinity,-Infinity,-Infinity]];
+  function visitFaces(min,max,visit) {
+    for(let k=min[2];k<max[2];k++)for(let j=min[1];j<max[1];j++)for(let i=min[0];i<max[0];i++){
+      const id=at(i,j,k);
+      if(!selected.has(id))continue;
+      let group=groups.get(id);
+      if(!group){group={id,count:0,offset:0};groups.set(id,group);}
+      for(let face=0;face<DIRECTIONS.length;face++){
+        const [dx,dy,dz]=DIRECTIONS[face];
+        if(at(i+dx,j+dy,k+dz)!==id)visit(group,face,i,j,k);
       }
     }
   }
-  return {meshes:[...groups.values()].map(v=>({...v,positions:new Float32Array(v.positions),normals:new Float32Array(v.normals)})),bounds:faces?bounds:null,stride,faces,missingIds:[...selected].filter(id=>!groups.has(id)),space:volume.space};
+  // Count before allocating. Growing per-label JS arrays and then converting
+  // them to transfer buffers kept two copies of all mesh attributes alive.
+  let faces=0;
+  const minCell=[sx,sy,sz], endCell=[0,0,0];
+  visitFaces([0,0,0],shape,(group,face,i,j,k)=>{
+    if(++faces>maxFaces)throw Error('Surface is too large; display fewer labels.');
+    group.count++;
+    minCell[0]=Math.min(minCell[0],i);endCell[0]=Math.max(endCell[0],i+1);
+    minCell[1]=Math.min(minCell[1],j);endCell[1]=Math.max(endCell[1],j+1);
+    minCell[2]=Math.min(minCell[2],k);endCell[2]=Math.max(endCell[2],k+1);
+  });
+  const meshes=Array.from(groups.values(),group=>{
+    group.positions=new Float32Array(group.count*18);
+    group.normals=new Float32Array(group.count*18);
+    return {id:group.id,positions:group.positions,normals:group.normals};
+  });
+  if(faces)visitFaces(minCell,endCell,(group,face,i,j,k)=>{
+    const normal=normalsByFace[face];
+    for(const corner of triangles){
+      const c=CORNERS[face][corner],x=(i+c[0]-.5)*stride,y=(j+c[1]-.5)*stride,z=(k+c[2]-.5)*stride;
+      for(let axis=0;axis<3;axis++){
+        const row=axis*4;
+        const world=a[row]*x+a[row+1]*y+a[row+2]*z+a[row+3];
+        group.positions[group.offset]=world;
+        group.normals[group.offset]=normal[axis];
+        group.offset++;
+        bounds[0][axis]=Math.min(bounds[0][axis],world);
+        bounds[1][axis]=Math.max(bounds[1][axis],world);
+      }
+    }
+  });
+  return {meshes,bounds:faces?bounds:null,stride,faces,missingIds:[...selected].filter(id=>!groups.has(id)),space:volume.space};
 }

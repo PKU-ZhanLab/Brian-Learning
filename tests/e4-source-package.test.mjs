@@ -14,7 +14,8 @@ test('source release preserves the exact minimal artifact inputs and audits with
   const expected=JSON.parse(await readFile(path.join(root,source,'index.json'),'utf8'));
   for(const name of ['index.json',...expected.artifacts.map(row=>row.file)])assert.deepEqual(await readFile(path.join(target,source,name)),await readFile(path.join(root,source,name)),name);
   const {curatedEvidence}=await import(pathToFileURL(path.join(target,'src/data/results.js')));
-  assert.equal(curatedEvidence.sourceArtifacts.length,3);
+  const packagedIds=curatedEvidence.sourceArtifacts.map(artifact=>artifact.id).sort();
+  assert.deepEqual(packagedIds,expected.artifacts.map(artifact=>artifact.id).sort());
   const {auditFromDisk}=await import(pathToFileURL(path.join(target,'scripts/evidence-audit.mjs')));
   const old=globalThis.fetch;globalThis.fetch=()=>{throw Error('network disabled');};
   try{assert.equal((await auditFromDisk()).valid,true);}finally{globalThis.fetch=old;}

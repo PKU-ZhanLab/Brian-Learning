@@ -1,4 +1,16 @@
-# 当前验收 / Current acceptance · 4.2.0
+# 发布与验收 / Releases and acceptance
+
+## 4.3.0 工作区更新 / Workspace update
+
+本版涉及紧凑导航、键盘搜索、ROI 工作流、2D 恢复和固定论文结果页入口。候选版本的 CI 记录对应各自的提交。上线版本以[正式站点构建标识](https://pku-zhanlab.github.io/Brian-Learning/build-source.json)为准。
+
+## 4.2.0 发布记录 / Release record
+
+4.2.0 已于 2026-11-20 发布。合并提交 `2402e965` 通过 453 项 Node 测试、145 项主应用浏览器测试和 13 项公开版浏览器测试。科研来源与人工解剖审阅的范围见下方分项记录。[正式站点](https://pku-zhanlab.github.io/Brian-Learning/) · [主分支回归](https://github.com/PKU-ZhanLab/Brian-Learning/actions/runs/44703296584) · [部署记录](https://github.com/PKU-ZhanLab/Brian-Learning/actions/runs/44705722541)
+
+Version 4.2.0 went live on 20 November 2026. The pre-release findings below are retained with the commits and checks they describe.
+
+## 发布前记录 / Pre-release record
 
 当前软件代码 **aa20e40f2e6261492f4ef8d63ba4f89204fca386** 的归属/合并/恢复/验证与旅程修正及450/450整合检查，见[当前软件状态](FINAL_SOFTWARE_STATUS.md)。最后两项残留由ROOT直接关闭；此前独立范围复审仍是WITH FIXES，不能改称后来的独立全分支通过。cdeb6ed的归档/全新构建保持WITHHELD中间产物。本页记录代码aa20e40；实际文档后继提交、全新安装/构建/恢复结果与文件哈希，另见交付产物的build-source、不可变清单及分发核验报告。4.2.0未发布。
 

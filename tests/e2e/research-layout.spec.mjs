@@ -105,18 +105,26 @@ test('the explicit Back to comparison restores outer and matrix scroll while kee
   await expect(matrix.locator('thead')).toContainText(editedTitle);
 });
 
-for(const width of [390,650,768])test(`evidence, editing and model controls stay reachable at ${width}px`,async({page})=>{
+for(const width of [320,390,650,768])test(`evidence, editing and model controls stay reachable at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await expect(workspace(page)).toBeVisible();
   await workspace(page).locator('.paper-open').first().click();
   await workspace(page).getByRole('button',{name:'Add finding',exact:true}).click();
   await expect(workspace(page).locator('.evidence-editor')).toBeVisible();
+  const layoutMenu=page.locator('.layout-disclosure > summary');
+  await expect(page.locator('.workspace-layout-controls')).toBeVisible();
+  expect((await page.locator('.workspace-layout-controls').boundingBox()).height).toBeLessThanOrEqual(64);
+  await layoutMenu.click();
   await expect(page.getByRole('button',{name:'Model first',exact:true})).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(layoutMenu).toBeFocused();
   await expect(workspace(page).locator('.evidence-editor textarea').first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await workspace(page).getByRole('button',{name:'Cancel editing',exact:true}).click();
   await page.getByRole('group',{name:'Visible panel',exact:true}).getByRole('button',{name:'Model',exact:true}).click();
   await expect(page.locator('.center-panel')).toBeVisible();
+  await layoutMenu.click();
   await page.getByRole('button',{name:'Anatomy controls',exact:true}).click();
+  await expect(layoutMenu).toBeFocused();
   await expect(page.locator('.left-panel')).toBeVisible();
 });

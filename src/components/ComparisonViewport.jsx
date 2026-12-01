@@ -37,7 +37,7 @@ function SourcePanel({side,value,manifest,language,onSource,onUpdate,onChoose,re
     if(data.result.meshes){setGeometry(data.result);setBusy(false);w.terminate();return;}
     const ids=value.labels.length?value.labels:data.result.slice(0,1).map(l=>l.id),bounds=comparisonVolumeBounds(raw);
     sourceReady=true;setVolume({...raw,display});callbacks.current.onSource(side,raw,{...value,identity:raw.identity,labels:ids,point:value.identity?value.point:['x','y','z'].map(a=>(bounds[a][0]+bounds[a][1])/2)});
-    w.postMessage({requestId:generation,action:'surfaces',volume:serializableVolume(display),ids,options:{overview:false}});
+    w.postMessage({requestId:generation,action:'surfaces',ids,options:{overview:false}});
    };
    w.onerror=()=>{if(alive&&generation===seq.current)fail(en?'Surface generation failed.':'边界生成失败。');};
    w.postMessage({requestId:generation,action:'summary',volume:serializableVolume(display)});

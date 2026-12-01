@@ -1,6 +1,6 @@
 # 本地候选、发布与回退 / Release and rollback
 
-应用版本4.2.0，当前未发布。软件/构建通过不等于运行/科学验收。先完成全分支独立审查并由根负责人提交，再在干净源码上构建最终候选；G1工作区构建只证明当时脏树，不声称精确提交产物。完整状态见[矩阵](STATUS.md)和[命令结果](VALIDATION_RESULTS.md)。
+使用待发布提交中的 `package.json` 确定应用版本，在干净检出中构建并校验源码、发布文件和版本标识。各版本的发布与审查记录见[验收矩阵](STATUS.md)。
 
 ## 可复现检查
 
@@ -46,7 +46,8 @@ SOURCE_ORIGIN.json记录originCommit、原工作区状态与变换后树哈希�
 ```powershell
 $releaseCommit = git rev-parse HEAD
 npm run build:public
-node scripts/verify-release.mjs --create-manifest dist-public output/release-candidate/REPLACE_WITH_NEW_ID/expected.json $releaseCommit 4.2.0 .
+$releaseVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+node scripts/verify-release.mjs --create-manifest dist-public output/release-candidate/REPLACE_WITH_NEW_ID/expected.json $releaseCommit $releaseVersion .
 node scripts/verify-release.mjs --verify dist-public output/release-candidate/REPLACE_WITH_NEW_ID/expected.json $releaseCommit .
 ```
 
@@ -70,6 +71,6 @@ Gitarchive与经过许可变换的sourcepackage分别保留，不互相冒充。
 - [ ] 用户已批准可审查候选及所需workflow发布权限；当前待批准，不重试推送或绕过凭据。
 - [ ] 发布后读取实际Pages构建提交/状态、版本、全部清单文件hash和关键浏览器流程；metadata200不能代替全部线上验收。
 
-当前只读线上public-edition.json仍是4.1.0；main基线ca00c0928b0c7b62c662636cddf3a8d1da374a15、gh-pages基线88ebe3a3ac56976c0fe3a70df34da8efeec70841的收据在evidence。4.2.0未上线。
+截至 2026-10-30，只读线上public-edition.json仍是4.1.0；main基线ca00c0928b0c7b62c662636cddf3a8d1da374a15、gh-pages基线88ebe3a3ac56976c0fe3a70df34da8efeec70841的收据在evidence。此记录属于 4.2.0 发布前检查。
 
 回退准备：保留已部署4.1.0完整site/expectedmanifest和对应源提交，另保留完整项目v1/v2原文件及当前研究导出。回退时由根负责人在新候选目录从已保存提交/包重新构建并验证，按有效授权发布先前已验证site，复核Pages实际提交和全部哈希。不要reset用户工作区、镜像删除资料或用程序降级覆盖研究文件；若旧版不能读取新字段，使用保留的新版本导出和原文件恢复。应用回退不重写历史证据dataVersion或计算身份。

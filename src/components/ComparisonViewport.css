@@ -57,7 +57,7 @@
 .comparison-source button, .comparison-source select { min-height: 36px; }
 .comparison-source summary { cursor: pointer; }
 .comparison-source-slices header { font-size: 13px; overflow-wrap: anywhere; }
-.comparison-source-slices .orientation { position: static; font-size: 12px; display: inline-block; margin-right: 8px; }
+.comparison-source-slices .orientation { position: static; font-size: 12px; display: inline-block; margin-right: 8px; color: #40594b; }
 @media (max-width: 850px) {
   .comparison-panels { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .comparison-viewport { padding: 12px; }

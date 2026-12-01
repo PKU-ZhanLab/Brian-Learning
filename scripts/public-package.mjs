@@ -16,7 +16,7 @@ async function files(root){const result=[];for(const entry of await fs.readdir(r
 function inside(root,file){const absolute=path.resolve(file),relative=path.relative(path.resolve(root),absolute);if(!relative||relative.startsWith('..')||path.isAbsolute(relative))throw Error(`Unsafe output path: ${absolute}`);return absolute;}
 async function removeFile(root,file){const absolute=inside(root,file);const stat=await fs.stat(absolute).catch(error=>error.code==='ENOENT'?null:Promise.reject(error));if(stat?.isDirectory())throw Error('Only individual generated files may be removed');if(stat)await fs.unlink(absolute);}
 
-export async function preparePublicData(source,target){
+export async function preparePublicData(source,target,{preserveSourceManifestVersion=false}={}){
   source=path.resolve(source);target=path.resolve(target);
   if(source===target)throw Error('Public packaging must preserve its source tree');
   await fs.mkdir(target,{recursive:true});await fs.cp(source,target,{recursive:true});
@@ -45,7 +45,10 @@ export async function preparePublicData(source,target){
     if(!id.endsWith('-registered')&&entry.canOverlayOnTarget!==false)throw Error(`Native AAL must retain its own space: ${id}`);
     if(id.endsWith('-registered')&&(entry.alignmentStatus!=='registered-estimate'||!entry.canOverlayOnTarget||!entry.limitations?.length))throw Error(`Missing registration status or limits: ${id}`);
   }
-  manifest.edition='brain-evidence';manifest.version=APP_VERSION;
+  manifest.edition='brain-evidence';
+  // The source package includes this manifest as a byte-pinned spatial QC input.
+  // The deployed copy instead identifies the application that built the website.
+  if(!preserveSourceManifestVersion)manifest.version=APP_VERSION;
   manifest.dataLicenseNotice='/data/licenses/NOTICE-DATA.md';
   anatomy.edition='brain-evidence';anatomy.datasets.PAM50.distribution='on-demand-official-source';
   anatomy.datasets.PAM50.bundledGeometryCount=0;anatomy.datasets.PAM50.remoteGeometryCount=remoteCount;
@@ -96,7 +99,7 @@ export async function prepareSourceRelease(target){
   for(const folder of ['src','scripts','docs','tests','.github','experiments/viewer-comparison'])for(const file of await files(path.join(projectRoot,folder))){const relative=slash(path.relative(projectRoot,file));if(/(?:^|\/)(?:node_modules|dist|dist-public|output|browserprofiles|playwright-report|test-results)(?:\/|$)/.test(relative)||relative==='scripts/integrate-workspace.mjs'||relative==='src/i18n/ui-strings.json'||/(?:^|\/)__pycache__\/|\.pyc$/.test(relative))continue;await copy(relative);}
   for(const name of ['package.json','package-lock.json','vite.config.js','playwright.config.mjs','index.html','README.md','README.en.md','LICENSE','LICENSE-MIT','.gitattributes','启动教学模型.cmd'])await copy(name);
   for(const file of await files(path.join(projectRoot,'public'))){const relative=slash(path.relative(path.join(projectRoot,'public'),file));if(relative.startsWith('data/'))continue;await copy('public/'+relative);}
-  const report=await preparePublicData(path.join(projectRoot,'public/data'),path.join(target,'public/data'));
+  const report=await preparePublicData(path.join(projectRoot,'public/data'),path.join(target,'public/data'),{preserveSourceManifestVersion:true});
   const allowedSourceFiles=sourceInputPaths();
   const dk=await json(path.join(projectRoot,'data-sources/dk/sources.json'));
   for(const name of ['sources.json','CBIG-commit.txt',...dk.files.map(f=>f.file)])allowedSourceFiles.add('data-sources/dk/'+name);

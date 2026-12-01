@@ -1,4 +1,4 @@
-# 结果与证据 / Results and evidence · 4.2.0
+# 结果与证据 / Results and evidence · 4.3.0
 
 按脑区、双语功能别名、论文方法或已记录结果模态检索。论文方法筛选与结果模态分别表达；论文数、发现数、坐标数和匹配数使用各自分母。比较篮最多三篇；返回研究历史时恢复筛选、阅读、比较和滚动位置。
 
@@ -12,7 +12,7 @@ A result retains experiment/contrast, sample levels, statistics/correction, loca
 
 Export one paper or a filtered set as a standalone evidence JSON with bibliography, readings, claims, mappings, results, coordinates, minimal source cells/hashes and limitations. CSV, NIfTI, PNG and BibTeX serve narrower purposes; use a project to restore the entire study. Public views omit private content.
 
-固定结果地址携带 result 与 version；省略版本可跳到明确的最新地址，显式未知/空版本显示不可获取。静态 results/ 目录有中英文页面，包含引用、内容摘要、来源版本与补充勘误；旧快照保持不变。应用版本 4.2.0 与证据 dataVersion（如 2026-10-30.1）是不同身份。
+固定结果地址携带 result 与 version；省略版本可跳到明确的最新地址，显式未知/空版本显示不可获取。静态 results/ 目录有中英文页面，包含引用、内容摘要、来源版本与补充勘误；旧快照保持不变。应用版本 4.3.0 与证据 dataVersion（如 2026-10-30.1）是不同身份。
 
 Fixed result addresses retain result and version. An omitted version may redirect to an explicit latest version; an unknown or empty explicit version is unavailable. Static bilingual result pages carry citations, content hashes, source versions and additive corrections. Application and evidence versions are separate.
 
