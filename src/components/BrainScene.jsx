@@ -1008,7 +1008,7 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
         <div data-ruler style={{ borderBottom: '1px solid #87978e', borderLeft: '1px solid #87978e', borderRight: '1px solid #87978e', height: 6, width: 72, position: 'relative' }}><span style={{ position: 'absolute', bottom: 10, left: 0, whiteSpace: 'nowrap' }}>20 mm</span></div>
       </div>
       <div style={{ position: 'absolute', right: 93, bottom: 50, fontSize: 10, color: '#799084', letterSpacing: 1.4 }}>RAS <span style={{ marginLeft: 7, color: '#a5afa9' }}>mm</span></div>
-      <canvas ref={compassRef} width="160" height="160" aria-label="Camera-linked R L A P S I orientation compass" style={{ position: 'absolute', right: 75, bottom: 60, width: 80, height: 80 }} />
+      <canvas ref={compassRef} width="160" height="160" aria-label={sceneText('随视角旋转的方向标：右、左、前、后、上、下','Camera-linked R L A P S I orientation compass')} style={{ position: 'absolute', right: 75, bottom: 60, width: 80, height: 80 }} />
     </div>
     {selectionBox && <div style={{ position: 'absolute', ...selectionBox, border: '1px solid #3d8067', background: '#4c8f7020', pointerEvents: 'none' }} />}
     {loading && <div role="status" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', background: '#ffffffdf', color: '#496457', padding: '12px 18px', border: '1px solid #dce5dc', borderRadius: 8, fontSize: 12 }}>{sceneText('正在加载 MNI152NLin6Asym 皮层表面…', 'Loading MNI152NLin6Asym cortical surfaces…')}</div>}
