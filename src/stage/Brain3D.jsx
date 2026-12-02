@@ -65,6 +65,7 @@ export default function Brain3D() {
   const glass = useStore(state => state.glass);
   const fly = useStore(state => state.fly);
   const lang = useStore(state => state.lang);
+  const activeAtlas = useStore(state => state.activeAtlas);
   const langRef = useLatest(lang);
   const roi = useFocusRoi();
 
@@ -117,6 +118,7 @@ export default function Brain3D() {
   useEffect(() => {
     if (status === 'ready') sceneRef.current?.setLayers(layers);
   }, [layers, tick, status]);
+  useEffect(() => sceneRef.current?.setActiveAtlas(activeAtlas), [activeAtlas, layers, tick, status]);
   useEffect(() => sceneRef.current?.setHover(hover), [hover, layers, tick, status]);
   useEffect(() => {
     if (status !== 'ready') return;

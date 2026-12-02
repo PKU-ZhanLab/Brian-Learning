@@ -133,10 +133,16 @@ export default function SliceView({view}) {
     };
   }, [view, size.width, size.height]);
 
+  // One pending frame at most. A burst of state changes (atlases arriving one
+  // after another) must not keep cancelling the draw it is waiting for.
+  const drawRef = useRef(null);
+  const pending = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(pending.current), []);
+
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !geometry) return undefined;
-    const handle = requestAnimationFrame(() => {
+    drawRef.current = () => {
+      const canvas = canvasRef.current;
+      if (!canvas || !geometry) return;
       const theme = THEME[themeName];
       const frame = makeFrame(view, cursor, geometry.imageScale, convention);
       frameRef.current = frame;
@@ -200,8 +206,13 @@ export default function SliceView({view}) {
       ctx.drawImage(store.canvas, 0, 0, geometry.width, geometry.height);
       const pointLayers = layers.filter(layer => layer.visible && layer.kind === 'points');
       drawOverlay(ctx, frame, cursor, geometry.width, geometry.height, geometry.dpr, theme, pointLayers);
-    });
-    return () => cancelAnimationFrame(handle);
+    };
+    if (!pending.current) {
+      pending.current = requestAnimationFrame(() => {
+        pending.current = 0;
+        drawRef.current?.();
+      });
+    }
   }, [view, w, cursor, layers, themeName, convention, hover, pins, tick, template, roi, geometry]);
 
   const pointFromEvent = event => {

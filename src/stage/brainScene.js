@@ -18,6 +18,8 @@ const CENTRE = new THREE.Vector3(0, -18, 8);
 const HOME = new THREE.Vector3(-0.82, 0.36, 0.38).normalize();
 const DISTANCE = 470;
 const DEPTHS = [1, 2.5, 4];
+// Below this many surface vertices per 2 mm voxel a region counts as deep.
+const SURFACE_SHARE = 0.25;
 const VIEWS = {
   left: [-1, 0, 0],
   right: [1, 0, 0],
@@ -74,7 +76,7 @@ export class BrainScene {
     this.marker.renderOrder = 20;
     this.scene.add(this.marker);
 
-    this.focusMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x4a1028, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4});
+    this.focusMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x4a1028});
     this.pointMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x3a0c22});
     this.pointGeometry = new THREE.IcosahedronGeometry(1.9, 1);
     this.raycaster = new THREE.Raycaster();
@@ -85,6 +87,8 @@ export class BrainScene {
     this.vertexLabels = new Map();
     this.deepMeshes = new Map();
     this.deepStates = new Map();
+    this.deepShare = new Map();
+    this.activeAtlasId = null;
     this.userGlass = null;
     this.focusDeep = false;
     this.pointCount = 0;
@@ -184,13 +188,9 @@ export class BrainScene {
     });
     this.vertexTotal = vertexTotal;
     this.triangleCorners = corners;
-    // Voxels the shells can show: everything within a few millimetres under a surface vertex.
-    // The medial wall is left out: it cuts through deep structures without being their surface.
-    this.nearSurface = new Uint8Array(REF_SIZE);
-    for (let n = 0; n < this.shellSamples.length; n++) {
-      const index = this.shellSamples[n];
-      if (index >= 0 && isCortex[(n / DEPTHS.length) | 0]) this.nearSurface[index] = 1;
-    }
+    // Vertices that are real surface. The medial wall only closes each hemisphere;
+    // it cuts through deep structures without being their surface.
+    this.isCortex = isCortex;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
@@ -374,9 +374,7 @@ export class BrainScene {
       }
     }
 
-    const active = new Set(this.slotAtlases.filter(Boolean).map(atlas => atlas.id));
     for (const [id, mesh] of this.deepMeshes) {
-      mesh.visible = active.has(id);
       const layer = shown.find(item => item.atlasId === id);
       if (layer) {
         mesh.material.opacity = layer.mode === 'outline' ? Math.min(layer.opacity, 0.55) : layer.opacity;
@@ -394,20 +392,20 @@ export class BrainScene {
     whenIdle(() => {
       if (this.disposed) return;
       const labels = refLabels(atlas);
-      const touched = new Uint32Array(atlas.maxId + 1);
       const sizes = new Uint32Array(atlas.maxId + 1);
-      for (let i = 0; i < REF_SIZE; i++) {
-        const id = labels[i];
-        sizes[id]++;
-        if (this.nearSurface[i]) touched[id]++;
-      }
+      for (let i = 0; i < REF_SIZE; i++) sizes[labels[i]]++;
+      // Surface vertices that show each region (by dense id).
+      const under = this.labelsUnderSurface(atlas);
+      const shown = new Uint32Array(atlas.regions.length + 1);
+      for (let v = 0; v < this.vertexTotal; v++) if (this.isCortex[v]) shown[under[v]]++;
       const bounds = labelBounds(labels, atlas.maxId);
       const parts = [];
       let vertexTotal = 0, indexTotal = 0;
       for (const region of atlas.regions) {
         const size = sizes[region.id];
-        // Mostly out of the shells' reach: show it as a solid of its own.
-        if (!size || touched[region.id] >= 0.55 * size) continue;
+        // A surface region meets roughly 0.4 to 1.2 vertices per 2 mm voxel; one that
+        // the surface barely shows gets a solid of its own.
+        if (!size || shown[atlas.dense[region.id]] >= SURFACE_SHARE * size) continue;
         const mesh = meshFromLabels(labels, region.id, Array.from(bounds.subarray(region.id * 6, region.id * 6 + 6)));
         if (!mesh) continue;
         parts.push({mesh, region});
@@ -415,6 +413,7 @@ export class BrainScene {
         indexTotal += mesh.indices.length;
       }
       this.deepStates.set(atlas.id, 'ready');
+      this.deepShare.set(atlas.id, parts.length / Math.max(1, atlas.regions.length));
       if (!parts.length) return;
       const positions = new Float32Array(vertexTotal * 3);
       const colors = new Float32Array(vertexTotal * 3);
@@ -440,10 +439,9 @@ export class BrainScene {
       geometry.computeVertexNormals();
       geometry.computeBoundsTree();
       const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({vertexColors: true}));
-      mesh.visible = this.slotAtlases.some(item => item?.id === atlas.id);
       this.deepMeshes.set(atlas.id, mesh);
       this.deep.add(mesh);
-      this.invalidate();
+      this.updateGlass();
     });
   }
 
@@ -486,7 +484,7 @@ export class BrainScene {
       const id = roi.atlas.dense[roi.region.id];
       for (let v = 0; v < this.vertexTotal; v++) {
         data[v] = labels[v] === id ? 1 : 0;
-        touched += data[v];
+        touched += data[v] & this.isCortex[v];
       }
     } else {
       for (let v = 0; v < this.vertexTotal; v++) {
@@ -499,20 +497,16 @@ export class BrainScene {
           }
         }
         data[v] = inside;
-        touched += inside;
       }
       this.fillHoles(data.subarray(0, this.vertexTotal));
+      for (let v = 0; v < this.vertexTotal; v++) touched += data[v] & this.isCortex[v];
     }
     texture.needsUpdate = true;
     uniforms.uFocusOn.value = 1;
-    // Deep when less than about half of the ROI lies where a surface can show it.
-    let voxels = 0, reachable = 0;
-    for (let i = 0; i < mask.length; i++) {
-      if (!mask[i]) continue;
-      voxels++;
-      reachable += this.nearSurface[i];
-    }
-    this.focusDeep = touched < 12 || reachable < 0.55 * voxels;
+    // Deep when the surface shows little of it for its size.
+    let voxels = 0;
+    for (let i = 0; i < mask.length; i++) voxels += mask[i];
+    this.focusDeep = touched < Math.max(12, SURFACE_SHARE * voxels);
     const key = roi.key;
     whenIdle(() => {
       if (this.disposed || this.focusKey !== key) return;
@@ -522,8 +516,13 @@ export class BrainScene {
       geometry.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3));
       geometry.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
       geometry.computeVertexNormals();
+      // Swell by a fraction of a millimetre so it sits just outside the atlas solid of the same region.
+      const normals = geometry.attributes.normal.array;
+      for (let v = 0; v < mesh.positions.length; v++) mesh.positions[v] += normals[v] * 0.35;
+      geometry.attributes.position.needsUpdate = true;
       geometry.computeBoundsTree();
       this.focusMesh = new THREE.Mesh(geometry, this.focusMaterial);
+      this.focusMesh.visible = this.glass;
       this.scene.add(this.focusMesh);
       this.invalidate();
     });
@@ -541,9 +540,21 @@ export class BrainScene {
     this.updateGlass();
   }
 
+  setActiveAtlas(id) {
+    this.activeAtlasId = id;
+    this.updateGlass();
+  }
+
+  /**
+   * The cortex turns to glass when what matters is underneath it: a deep
+   * selection, plotted coordinates, or an active atlas made mostly of deep
+   * regions. Solids are shown only then, so they never poke through the surface.
+   */
   updateGlass() {
     if (!this.material) return;
-    const glass = this.userGlass ?? (this.focusDeep || this.pointCount > 0);
+    const onShow = new Set(this.slotAtlases.filter(Boolean).map(atlas => atlas.id));
+    const deepAtlas = onShow.has(this.activeAtlasId) && (this.deepShare.get(this.activeAtlasId) || 0) > 0.6;
+    const glass = this.userGlass ?? (this.focusDeep || this.pointCount > 0 || deepAtlas);
     if (glass !== this.glass) {
       this.glass = glass;
       this.material.uniforms.uGlass.value = glass ? 1 : 0;
@@ -552,6 +563,8 @@ export class BrainScene {
       this.material.needsUpdate = true;
       this.callbacks.onGlass?.(glass);
     }
+    if (this.focusMesh) this.focusMesh.visible = glass;
+    for (const [id, mesh] of this.deepMeshes) mesh.visible = glass && onShow.has(id);
     this.invalidate();
   }
 
