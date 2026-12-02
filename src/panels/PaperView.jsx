@@ -38,24 +38,34 @@ export default function PaperView({pmid}) {
     };
   }, [pmid, attempt]);
 
-  const atlas = registry.byId.get(activeAtlas);
+  const layers = useStore(state => state.layers);
   const located = useMemo(() => {
     if (state.status !== 'ready') return null;
-    const loaded = getLoadedAtlas(activeAtlas);
-    const peaks = [];
-    const counts = new Map();
-    let outside = 0;
-    for (let n = 0; n < state.points.length; n += 3) {
-      const point = [state.points[n], state.points[n + 1], state.points[n + 2]];
-      const id = loaded ? labelAt(loaded, point[0], point[1], point[2]) : 0;
-      const region = id ? loaded.byId.get(id) : null;
-      if (region) counts.set(region, (counts.get(region) || 0) + 1);
-      else outside++;
-      peaks.push({point, region});
+    // Of the atlases on show, read the peaks with the one that labels the most of them.
+    const candidates = [activeAtlas, ...layers.filter(layer => layer.kind === 'atlas' && layer.visible).map(layer => layer.atlasId)];
+    let best = null;
+    for (const id of new Set(candidates)) {
+      const loaded = getLoadedAtlas(id);
+      if (!loaded) continue;
+      const peaks = [];
+      const counts = new Map();
+      let outside = 0;
+      for (let n = 0; n < state.points.length; n += 3) {
+        const point = [state.points[n], state.points[n + 1], state.points[n + 2]];
+        const regionId = labelAt(loaded, point[0], point[1], point[2]);
+        const region = regionId ? loaded.byId.get(regionId) : null;
+        if (region) counts.set(region, (counts.get(region) || 0) + 1);
+        else outside++;
+        peaks.push({point, region});
+      }
+      if (!best || outside < best.outside) best = {atlas: loaded, peaks, regions: [...counts.entries()].sort((a, b) => b[1] - a[1]), outside};
     }
-    const regions = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-    return {peaks, regions, outside};
-  }, [state, activeAtlas, tick]);
+    if (best) return best;
+    const peaks = [];
+    for (let n = 0; n < state.points.length; n += 3) peaks.push({point: [state.points[n], state.points[n + 1], state.points[n + 2]], region: null});
+    return {atlas: null, peaks, regions: [], outside: peaks.length};
+  }, [state, activeAtlas, layers, tick]);
+  const atlas = located?.atlas || registry.byId.get(activeAtlas);
 
   if (state.status === 'loading') {
     return (
@@ -96,9 +106,9 @@ export default function PaperView({pmid}) {
         <table className="overlap-table" onPointerLeave={() => setHover(null)}>
           <tbody>
             {located.regions.slice(0, 10).map(([region, count]) => (
-              <tr key={region.id} onPointerEnter={() => setHover({atlasId: activeAtlas, regionId: region.id})}>
+              <tr key={region.id} onPointerEnter={() => setHover({atlasId: atlas.id, regionId: region.id})}>
                 <th scope="row">
-                  <button className="link-row" onClick={() => focusRegion(activeAtlas, region.id)}>
+                  <button className="link-row" onClick={() => focusRegion(atlas.id, region.id)}>
                     <i className="swatch" style={{background: `rgb(${region.color.join(',')})`}} />
                     <span>{regionName(region, lang)}</span>
                   </button>

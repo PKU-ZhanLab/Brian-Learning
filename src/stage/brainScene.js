@@ -74,7 +74,7 @@ export class BrainScene {
     this.marker.renderOrder = 20;
     this.scene.add(this.marker);
 
-    this.focusMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x4a1028});
+    this.focusMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x4a1028, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4});
     this.pointMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x3a0c22});
     this.pointGeometry = new THREE.IcosahedronGeometry(1.9, 1);
     this.raycaster = new THREE.Raycaster();
@@ -265,9 +265,11 @@ export class BrainScene {
   setTheme(name) {
     this.themeName = name;
     const theme = THEME[name];
+    this.renderer.setClearColor(new THREE.Color().setRGB(theme.stage[0] / 255, theme.stage[1] / 255, theme.stage[2] / 255, THREE.SRGBColorSpace), 1);
+    this.marker.material.color.setRGB(theme.golgi[0] / 255, theme.golgi[1] / 255, theme.golgi[2] / 255, THREE.SRGBColorSpace);
+    this.invalidate();
     if (!this.material) return;
     const uniforms = this.material.uniforms;
-    this.renderer.setClearColor(new THREE.Color().setRGB(theme.stage[0] / 255, theme.stage[1] / 255, theme.stage[2] / 255, THREE.SRGBColorSpace), 1);
     uniforms.uBase.value.set(...theme.cortex);
     uniforms.uSulcus.value.set(...theme.sulcus);
     uniforms.uEosin.value.set(theme.eosin[0] / 255, theme.eosin[1] / 255, theme.eosin[2] / 255);
@@ -275,7 +277,6 @@ export class BrainScene {
     const eosin = new THREE.Color().setRGB(theme.eosin[0] / 255, theme.eosin[1] / 255, theme.eosin[2] / 255, THREE.SRGBColorSpace);
     this.focusMaterial.color.copy(eosin);
     this.pointMaterial.color.copy(eosin);
-    this.marker.material.color.setRGB(theme.golgi[0] / 255, theme.golgi[1] / 255, theme.golgi[2] / 255, THREE.SRGBColorSpace);
     this.invalidate();
   }
 

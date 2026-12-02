@@ -289,7 +289,8 @@ export function syncUrlSoon() {
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
     const decoded = decodeUrl(location.hash);
-    setState({focus: null, ...decoded});
+    // A link is a whole view: anything it does not mention goes back to its default.
+    setState({focus: null, pins: [], layout: 'both', tab: 'function', ...decoded});
     for (const layer of state.layers) if (layer.kind === 'atlas') loadAtlas(layer.atlasId).catch(() => {});
   });
 }

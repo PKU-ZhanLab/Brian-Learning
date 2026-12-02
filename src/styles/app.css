@@ -5,6 +5,8 @@
   grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w);
   grid-template-rows: var(--bar-h) minmax(0, 1fr);
   height: 100%;
+  width: 100%;
+  overflow: hidden;
   background: var(--stage);
 }
 
@@ -71,7 +73,8 @@
 
 .search {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
   max-width: 620px;
   display: flex;
   align-items: center;
@@ -91,7 +94,9 @@
 
 .search input {
   flex: 1;
+  width: 0;
   min-width: 0;
+  text-overflow: ellipsis;
   height: 100%;
   border: 0;
   outline: 0;
@@ -347,6 +352,19 @@
 
   .search kbd {
     display: none;
+  }
+
+  /* Results span the screen instead of the narrow search box. */
+  .search-hint,
+  .search-list {
+    position: fixed;
+    top: calc(var(--bar-h) + 4px);
+    left: 8px;
+    right: 8px;
+  }
+
+  .bar-actions {
+    flex: none;
   }
 
   .side {

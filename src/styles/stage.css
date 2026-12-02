@@ -228,6 +228,17 @@
 }
 
 @media (max-width: 940px) {
+  /* The view switch moves under the 3D tools so both fit a phone. */
+  .stage-layout {
+    top: 46px;
+    right: auto;
+    left: 10px;
+  }
+
+  .layout-slices .stage-slices {
+    padding-top: 84px;
+  }
+
 
   .stage-slices {
     padding: 2px;

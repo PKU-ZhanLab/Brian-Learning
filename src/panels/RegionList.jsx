@@ -48,8 +48,13 @@ export default function RegionList() {
   const selectedId = focus?.type === 'region' && focus.atlasId === activeAtlas ? focus.regionId : 0;
   useEffect(() => {
     if (!selectedId) return;
-    const row = listRef.current?.querySelector('[aria-current="true"]');
-    row?.scrollIntoView({block: 'nearest'});
+    // Scroll the list itself: scrollIntoView would also move the page when the list is in a closed sheet.
+    const list = listRef.current;
+    const row = list?.querySelector('[aria-current="true"]');
+    if (!row) return;
+    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    if (top < list.scrollTop + 28) list.scrollTop = Math.max(0, top - 28);
+    else if (top + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + row.offsetHeight - list.clientHeight;
   }, [selectedId, activeAtlas]);
 
   if (!atlas) return null;

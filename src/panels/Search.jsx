@@ -167,7 +167,12 @@ export default function Search() {
   };
 
   useEffect(() => {
-    boxRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block: 'nearest'});
+    const box = boxRef.current;
+    const option = box?.querySelector('[aria-selected="true"]');
+    if (!option) return;
+    const top = option.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    if (top < box.scrollTop) box.scrollTop = top;
+    else if (top + option.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + option.offsetHeight - box.clientHeight;
   }, [active]);
 
   const showList = open && query.trim().length > 0;
