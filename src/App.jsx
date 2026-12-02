@@ -537,7 +537,10 @@ export default function App(){
     <div className="workspace-heading">
       <TaskEntryPoints language={language} onCoordinates={enterCoordinateTask} onSearch={()=>{setMode('anatomy');setQuiz(null);requestAnimationFrame(()=>searchRef.current?.focus());}} onImport={enterImageTask} onPapers={enterPapersTask} onExample={()=>{navigateCoordinate([-38.25,-20.5,54.1],'MNI152NLin6Asym');enterCoordinateTask();}}/>
       <div className="header-actions">
-      <button className="text-button project-entry" aria-label={language==='en'?'Projects & views':'项目与视图'} aria-haspopup="dialog" onClick={()=>setShowWorkspaceFiles(true)}><FolderOpen size={15}/><span>{language==='en'?'Projects & views':'项目与视图'}</span></button>
+      <button className="text-button project-entry" aria-label={language==='en'?'Projects & views':'项目与视图'} aria-haspopup="dialog" onClick={()=>setShowWorkspaceFiles(true)}>
+        <FolderOpen size={15}/><span className="action-full">{language==='en'?'Projects & views':'项目与视图'}</span>
+        <span className="action-short" aria-hidden="true">{language==='en'?'Projects':'项目'}</span>
+      </button>
       <button ref={displaySettingsTrigger} className="text-button display-entry" aria-label={language==='en'?'Display settings':'显示设置'} aria-haspopup="dialog" aria-expanded={showDisplaySettings} onClick={()=>setShowDisplaySettings(true)}><SlidersHorizontal size={15}/><span>{language==='en'?'Display settings':'显示设置'}</span></button>
       <button className="text-button share-shortcut" aria-label={language==='en'?'Share view':'分享视图'} title={language==='en'?'Share view':'分享视图'} onClick={shareView}><ExternalLink size={16}/></button>
       <details className="workspace-actions"

@@ -34,6 +34,7 @@
 .nav-short {
   display: none;
 }
+.workspace-heading .action-short { display:none; }
 .app-shell .workspace-heading {
   padding-block: 5px;
   gap: 4px 12px;
@@ -148,6 +149,8 @@
   .app-shell .scene-selection-names .selection-detail-link { min-height: 28px; }
 }
 @media (max-width:650px) {
+  .workspace-heading .action-full { display:none; }
+  .workspace-heading .action-short { display:inline; }
   .app-shell .topbar { padding-inline: 10px; }
   .app-shell .main-nav {
     display: grid;
@@ -224,7 +227,7 @@
     width: 34px;
     padding: 3px;
   }
-  .project-entry > span { display:none; }
+  .workspace-heading .project-entry > span { display:none; }
   .task-launcher-trigger > svg:first-child { display:none; }
   .app-shell .viewer-top .slice-switch > span { display:none; }
   .app-shell .viewer-top .slice-switch { width:36px; justify-content:center; padding-inline:0; }

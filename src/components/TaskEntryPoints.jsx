@@ -39,9 +39,10 @@ export default function TaskEntryPoints({language='zh',onCoordinates,onSearch,on
         close();
       }
     }}>
-    <button type="button" className="task-launcher-trigger" ref={trigger}
+    <button type="button" className="task-launcher-trigger" ref={trigger} aria-label={t.tasks}
       aria-expanded={open} aria-controls={listId} onClick={() => setOpen(value => !value)}>
-      <ListChecks size={16} aria-hidden="true"/><span>{t.tasks}</span><ChevronDown size={14} aria-hidden="true"/>
+      <ListChecks size={16} aria-hidden="true"/><span className="action-full">{t.tasks}</span>
+      <span className="action-short" aria-hidden="true">{language==='en'?'Tasks':'任务'}</span><ChevronDown size={14} aria-hidden="true"/>
     </button>
     <div className="task-launcher-list" id={listId} hidden={!open}>
       <button type="button" onClick={() => run(onCoordinates)}><Crosshair aria-hidden="true"/>{t.coordinates}</button>

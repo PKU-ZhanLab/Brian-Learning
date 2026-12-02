@@ -1,5 +1,11 @@
 # 发布与验收 / Releases and acceptance
 
+## 4.3.1 三维点选 / 3D picking
+
+轻点可以选择结构或数据点。拖动再回到起点、双指操作、系统取消手势，均应保留当前选择。主脑、图谱浏览器和论文结果坐标视图共用此规则。
+
+A tap picks a structure or a reported point. Rotating the view, using two contacts or cancelling a gesture preserves the current selection.
+
 ## 4.3.0 工作区更新 / Workspace update
 
 本版涉及紧凑导航、键盘搜索、ROI 工作流、2D 恢复和固定论文结果页入口。候选版本的 CI 记录对应各自的提交。上线版本以[正式站点构建标识](https://pku-zhanlab.github.io/Brian-Learning/build-source.json)为准。

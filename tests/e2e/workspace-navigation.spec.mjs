@@ -20,3 +20,14 @@ test('all workspaces fit at 320px and reopening Slices keeps the active workspac
   await expect(slices).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('button',{name:'Slice planes',exact:true})).toHaveAttribute('aria-pressed','true');
 });
+
+test('English task and project actions share a row on phone screens',async({page})=>{
+  await page.setViewportSize({width:412,height:851});
+  await page.goto('/?lang=en');
+  const tasks=page.getByRole('button',{name:'Research tasks',exact:true});
+  const projects=page.getByRole('button',{name:'Projects & views',exact:true});
+  await expect(tasks).toBeVisible();
+  await expect(projects).toBeVisible();
+  const a=await tasks.boundingBox(), b=await projects.boundingBox();
+  expect(Math.abs((a.y+a.height/2)-(b.y+b.height/2))).toBeLessThan(3);
+});
