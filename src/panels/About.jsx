@@ -1,0 +1,104 @@
+import {setState, useStore} from '../app/store.js';
+import {atlasName, formatCount, useT} from '../app/i18n.js';
+import {Dialog} from './AtlasLibrary.jsx';
+
+const COPY = {
+  zh: {
+    what: '这是什么',
+    whatBody: [
+      'NeuroAtlas 把多套人脑图谱放进同一个标准空间，叠在同一个大脑上。点任何位置，它回答三件事：这里在各图谱里叫什么，哪些功能词与这里关联，哪些论文在这里报告过坐标。反过来，从一篇论文或一个功能词出发，也能看到它落在大脑的哪里。',
+      '全部计算都在你的浏览器里完成。没有账户，没有服务器；你导入的影像不会离开这台设备。',
+    ],
+    space: '空间与模板',
+    spaceBody: [
+      '所有图谱都在 MNI152NLin6Asym 空间（即 FSL 的 MNI152 模板）。坐标为毫米，x 向右、y 向前、z 向上。切片默认把左脑画在左侧，可在“更多操作”里改为放射学惯例。',
+      '图谱是群体模板上的标签，不是任何一个人的解剖边界。个体差异通常有数毫米；经配准而来的图谱（AAL、AAL3）在小核团处偏差更大。',
+    ],
+    lit: '文献与功能解码',
+    litBody: [
+      '文献库是 Neurosynth 第 7 版：{studies} 篇研究、{peaks} 个坐标，由程序从论文表格中自动提取。以 Talairach 空间报告的坐标用 Lancaster 变换转到 MNI。自动提取会漏掉或误读一部分表格，也不区分激活与抑制。',
+      '“功能”标签页比较两组研究：在此 ROI 内报告过坐标的，和没有报告的。某个词在前一组的摘要里出现得越多于后一组，关联 z 值越高（2×2 列联表的卡方检验，取带符号的平方根）。',
+      '功能词的全脑图沿用 Neurosynth 的关联检验：每个坐标周围 6 mm 内的体素算作被该研究“报告”；逐体素比较用到该词的研究和其余研究，再以 FDR q < 0.01 设阈值。',
+      '这些都是统计关联。一个脑区与“记忆”关联，不等于它只做记忆，也不等于看到它激活就能推断出记忆过程。',
+    ],
+    curated: '人工整理的内容',
+    curatedBody: [
+      '“整理笔记”和论文列表里的“人工整理的证据”来自 NeuroAtlas 早期版本的编辑内容：每条陈述都附原始文献和适用范围，并标注研究方法（fMRI、MEG、EEG、颅内电极、单神经元、损伤、电刺激等）。这些条目尚未经过独立的解剖学与文献学复核。',
+    ],
+    atlases: '图谱与许可',
+    cite: '引用',
+    citeBody: '使用某个图谱或文献库的结果时，请引用其原始文献。每个图谱的引用信息在图谱库中。',
+    cols: ['图谱', '脑区', '许可'],
+    litLicence: 'Neurosynth 数据以 ODbL 1.0 发布。',
+  },
+  en: {
+    what: 'What this is',
+    whatBody: [
+      'NeuroAtlas puts many human brain atlases into one standard space and stacks them on one brain. Click anywhere and it answers three questions: what each atlas calls the place, which function terms are tied to it, and which papers report coordinates there. In the other direction, start from a paper or a function term and see where it lands on the brain.',
+      'Everything is computed in your browser. There are no accounts and no server; an image you import never leaves this device.',
+    ],
+    space: 'Space and template',
+    spaceBody: [
+      'Every atlas is in MNI152NLin6Asym space, the MNI152 template distributed with FSL. Coordinates are in millimetres: x to the right, y forwards, z up. Slices draw the left hemisphere on the left by default; switch to the radiological convention under More actions.',
+      'An atlas is a set of labels on a group template, not the anatomy of any one person. Individuals differ by several millimetres, and atlases that were registered into this space (AAL, AAL3) are less exact for small nuclei.',
+    ],
+    lit: 'Literature and function decoding',
+    litBody: [
+      'The literature database is Neurosynth version 7: {studies} studies and {peaks} coordinates, extracted automatically from the tables of published papers. Coordinates reported in Talairach space are moved to MNI with the Lancaster transform. Automated extraction misses or misreads some tables and does not separate activation from deactivation.',
+      'The Function tab compares two groups of studies: those that report a coordinate inside the ROI and those that do not. The more often a term appears in the abstracts of the first group than the second, the higher its association z (a chi-square test on the 2×2 table, signed square root).',
+      'Whole-brain maps for a term follow the Neurosynth association test. Voxels within 6 mm of a coordinate count as reported by that study; each voxel compares studies that use the term with the rest, thresholded at FDR q < 0.01.',
+      'These are statistical associations. A region tied to “memory” is not only for memory, and seeing it active does not by itself show that memory was engaged.',
+    ],
+    curated: 'Curated content',
+    curatedBody: [
+      'Curated notes, and the curated evidence shown above the paper lists, come from the editorial work of earlier NeuroAtlas versions. Each statement cites its source and its scope and is tagged with the method used (fMRI, MEG, EEG, intracranial recording, single-unit recording, lesion, stimulation and others). These entries have not yet had independent anatomical and bibliographic review.',
+    ],
+    atlases: 'Atlases and licences',
+    cite: 'Citing',
+    citeBody: 'When you use results from an atlas or the literature database, cite the original publication. Each atlas lists its citation in the atlas library.',
+    cols: ['Atlas', 'Regions', 'Licence'],
+    litLicence: 'Neurosynth data are released under ODbL 1.0.',
+  },
+};
+
+export default function About() {
+  const t = useT();
+  const lang = useStore(state => state.lang);
+  const registry = useStore(state => state.registry);
+  const copy = COPY[lang] || COPY.en;
+  const fill = text => text.replace('{studies}', formatCount(14371, lang)).replace('{peaks}', formatCount(507714, lang));
+  return (
+    <Dialog title={t('bar.about')} onClose={() => setState({panel: null})} wide>
+      <div className="about">
+        <h3>{copy.what}</h3>
+        {copy.whatBody.map((text, n) => <p key={n}>{text}</p>)}
+        <h3>{copy.space}</h3>
+        {copy.spaceBody.map((text, n) => <p key={n}>{text}</p>)}
+        <h3>{copy.lit}</h3>
+        {copy.litBody.map((text, n) => <p key={n}>{fill(text)}</p>)}
+        <p>
+          Yarkoni T, Poldrack RA, Nichols TE, Van Essen DC, Wager TD. Large-scale automated synthesis of human functional neuroimaging data. <i>Nat Methods</i>. 2011;8(8):665–670.{' '}
+          <a href="https://doi.org/10.1038/nmeth.1635" target="_blank" rel="noreferrer">doi:10.1038/nmeth.1635</a>. {copy.litLicence}
+        </p>
+        <h3>{copy.curated}</h3>
+        {copy.curatedBody.map((text, n) => <p key={n}>{text}</p>)}
+        <h3>{copy.atlases}</h3>
+        <p>{copy.citeBody}</p>
+        <table className="about-table">
+          <thead>
+            <tr>{copy.cols.map(col => <th key={col} scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {registry.atlases.filter(atlas => !atlas.custom).map(atlas => (
+              <tr key={atlas.id}>
+                <th scope="row">{atlasName(atlas, lang)}</th>
+                <td className="num">{atlas.count}</td>
+                <td>{atlas.license}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Dialog>
+  );
+}

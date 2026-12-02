@@ -1,0 +1,248 @@
+{
+  "_order": [
+    "dk", "ho-cort", "ho-sub", "aal3", "aal", "mni-lobes", "cerebellum",
+    "juelich", "brodmann",
+    "yeo7", "yeo17",
+    "schaefer100-7", "schaefer200-7", "schaefer400-7", "schaefer100-17", "schaefer200-17", "schaefer400-17",
+    "thalamus", "striatum",
+    "jhu-labels", "jhu-tracts"
+  ],
+  "dk": {
+    "name": {"en": "Desikan–Killiany", "zh": "Desikan–Killiany 皮层图谱"},
+    "short": "DK",
+    "kind": "macro",
+    "coverage": "cortex",
+    "alignment": "native",
+    "cite": "Desikan RS, Ségonne F, Fischl B, et al. An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. NeuroImage. 2006;31(3):968–980.",
+    "doi": "10.1016/j.neuroimage.2006.01.021",
+    "license": "MIT (CBIG distribution); FreeSurfer and MNI attribution retained",
+    "source": "https://github.com/ThomasYeoLab/CBIG/tree/634f676630929a71297852d01dd92a287103e861/data/templates/volume/FSL_MNI152_FS4.5.0",
+    "about": {
+      "en": "34 gyral regions per hemisphere, from the FreeSurfer reconstruction of the FSL MNI152 template itself. Boundaries follow sulci and gyri of one template brain, not of any individual.",
+      "zh": "每侧 34 个脑回分区，来自对 FSL MNI152 模板本身的 FreeSurfer 重建。边界沿该模板脑的沟回走行，不代表任一个体。"
+    }
+  },
+  "ho-cort": {
+    "name": {"en": "Harvard–Oxford cortical", "zh": "Harvard–Oxford 皮层图谱"},
+    "short": "HO cortical",
+    "kind": "macro",
+    "coverage": "cortex",
+    "alignment": "published",
+    "cite": "Desikan RS, et al. NeuroImage. 2006;31:968–980. Makris N, et al. Schizophr Res. 2006;83:155–171. Frazier JA, et al. Am J Psychiatry. 2005;162:1256–1265. Goldstein JM, et al. Biol Psychiatry. 2007;61:935–945.",
+    "doi": "10.1016/j.neuroimage.2006.01.021",
+    "license": "FSL atlas terms (Harvard Center for Morphometric Analysis); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
+    "about": {
+      "en": "48 cortical regions from 37 manually segmented brains; maximum-probability labels at a 25% threshold. The FSL 5.0.1 release is bilateral, so each region is split here at x = 0 into left and right.",
+      "zh": "基于 37 例手工分割的 48 个皮层区；25% 阈值的最大概率标签。FSL 5.0.1 发布版不分左右，这里在 x = 0 处拆分为左右两侧。"
+    }
+  },
+  "ho-sub": {
+    "name": {"en": "Harvard–Oxford subcortical", "zh": "Harvard–Oxford 皮层下图谱"},
+    "short": "HO subcortical",
+    "kind": "macro",
+    "coverage": "subcortex",
+    "alignment": "published",
+    "cite": "Frazier JA, et al. Am J Psychiatry. 2005;162:1256–1265. Makris N, et al. Schizophr Res. 2006;83:155–171. Goldstein JM, et al. Biol Psychiatry. 2007;61:935–945.",
+    "doi": "10.1016/j.schres.2005.11.020",
+    "license": "FSL atlas terms (Harvard Center for Morphometric Analysis); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
+    "about": {
+      "en": "Thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens, brainstem and lateral ventricles; maximum-probability labels at a 25% threshold. The whole-tissue cortex and white-matter masks of the original are left out.",
+      "zh": "丘脑、尾状核、壳核、苍白球、海马、杏仁核、伏隔核、脑干与侧脑室；25% 阈值的最大概率标签。原图谱中的整块皮层与白质掩膜未纳入。"
+    }
+  },
+  "aal3": {
+    "name": {"en": "AAL3", "zh": "AAL3 自动解剖标记图谱"},
+    "short": "AAL3",
+    "kind": "macro",
+    "coverage": "whole",
+    "alignment": "registered",
+    "cite": "Rolls ET, Huang CC, Lin CP, Feng J, Joliot M. Automated anatomical labelling atlas 3. NeuroImage. 2020;206:116189.",
+    "doi": "10.1016/j.neuroimage.2019.116189",
+    "license": "GNU GPL (this distribution elects GPL-3.0)",
+    "source": "https://www.gin.cnrs.fr/en/tools/aal/",
+    "about": {
+      "en": "166 regions including thalamic nuclei, anterior cingulate subdivisions and brainstem nuclei. Defined on the single-subject Colin27 brain and registered here to MNI152NLin6Asym, so small nuclei carry registration uncertainty.",
+      "zh": "166 个分区，含丘脑核团、前扣带亚区与脑干核团。原定义于 Colin27 单被试脑，这里已配准到 MNI152NLin6Asym，小核团的位置带有配准不确定性。"
+    }
+  },
+  "aal": {
+    "name": {"en": "AAL", "zh": "AAL 自动解剖标记图谱"},
+    "short": "AAL",
+    "kind": "macro",
+    "coverage": "whole",
+    "alignment": "registered",
+    "cite": "Tzourio-Mazoyer N, Landeau B, Papathanassiou D, et al. Automated anatomical labeling of activations in SPM using a macroscopic anatomical parcellation of the MNI MRI single-subject brain. NeuroImage. 2002;15(1):273–289.",
+    "doi": "10.1006/nimg.2001.0978",
+    "license": "GNU GPL (this distribution elects GPL-3.0)",
+    "source": "https://www.gin.cnrs.fr/en/tools/aal/",
+    "about": {
+      "en": "The original 116-region parcellation of the Colin27 single-subject brain, registered here to MNI152NLin6Asym.",
+      "zh": "基于 Colin27 单被试脑的 116 分区原版，这里已配准到 MNI152NLin6Asym。"
+    }
+  },
+  "mni-lobes": {
+    "name": {"en": "MNI structural lobes", "zh": "MNI 脑叶图谱"},
+    "short": "Lobes",
+    "kind": "lobar",
+    "coverage": "whole",
+    "alignment": "published",
+    "cite": "Mazziotta J, Toga A, Evans A, et al. A probabilistic atlas and reference system for the human brain: International Consortium for Brain Mapping (ICBM). Philos Trans R Soc Lond B. 2001;356:1293–1322.",
+    "doi": "10.1098/rstb.2001.0915",
+    "license": "FSL atlas terms (McConnell Brain Imaging Centre, MNI); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
+    "about": {
+      "en": "Nine lobar structures hand-segmented on 50 brains; maximum-probability labels at a 25% threshold.",
+      "zh": "基于 50 例手工分割的 9 个脑叶级结构；25% 阈值的最大概率标签。"
+    }
+  },
+  "cerebellum": {
+    "name": {"en": "Cerebellar lobules", "zh": "小脑小叶图谱"},
+    "short": "Cerebellum",
+    "kind": "macro",
+    "coverage": "cerebellum",
+    "alignment": "published",
+    "cite": "Diedrichsen J, Balsters JH, Flavell J, Cussans E, Ramnani N. A probabilistic MR atlas of the human cerebellum. NeuroImage. 2009;46(1):39–46.",
+    "doi": "10.1016/j.neuroimage.2009.01.045",
+    "license": "FSL atlas terms (J. Diedrichsen); attribution retained",
+    "source": "https://www.diedrichsenlab.org/imaging/propatlas.htm",
+    "about": {
+      "en": "28 lobules, hemispheric and vermal, from 20 brains aligned with FNIRT; maximum-probability labels at a 25% threshold.",
+      "zh": "28 个小叶（半球与蚓部），来自经 FNIRT 对齐的 20 例脑；25% 阈值的最大概率标签。"
+    }
+  },
+  "juelich": {
+    "name": {"en": "Jülich cytoarchitectonic", "zh": "Jülich 细胞构筑图谱"},
+    "short": "Jülich",
+    "kind": "cyto",
+    "coverage": "whole",
+    "alignment": "published",
+    "cite": "Eickhoff SB, Stephan KE, Mohlberg H, et al. A new SPM toolbox for combining probabilistic cytoarchitectonic maps and functional imaging data. NeuroImage. 2005;25(4):1325–1335.",
+    "doi": "10.1016/j.neuroimage.2004.12.034",
+    "license": "FSL atlas terms (Research Centre Jülich); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/julich.html",
+    "about": {
+      "en": "Areas delineated by cell architecture in ten post-mortem brains; maximum-probability labels at a 25% threshold, FSL 5.0.1 release. Only mapped areas are labelled; blank cortex means not yet charted, not absent.",
+      "zh": "依据十例尸检脑的细胞构筑划定的脑区；25% 阈值的最大概率标签，FSL 5.0.1 发布版。只有已绘制的区域有标签，空白皮层表示尚未绘制，而非不存在。"
+    }
+  },
+  "brodmann": {
+    "name": {"en": "Brodmann areas (Talairach)", "zh": "布罗德曼分区（Talairach）"},
+    "short": "Brodmann",
+    "kind": "cyto",
+    "coverage": "cortex",
+    "alignment": "affine",
+    "cite": "Lancaster JL, Woldorff MG, Parsons LM, et al. Automated Talairach atlas labels for functional brain mapping. Hum Brain Mapp. 2000;10(3):120–131.",
+    "doi": "10.1002/1097-0193(200007)10:3<120::AID-HBM30>3.0.CO;2-8",
+    "license": "FSL atlas terms (Talairach Daemon, UTHSCSA Research Imaging Institute); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/datasets.html#talairach-atlas",
+    "about": {
+      "en": "Brodmann numbers digitised from the single Talairach brain and moved to MNI space with the Lancaster affine. Historical and coarse: use the Jülich atlas where it covers the area. Left and right share one number.",
+      "zh": "由 Talairach 单脑数字化的布罗德曼编号，经 Lancaster 仿射映射到 MNI 空间。属历史性的粗略标签：Jülich 图谱已覆盖的区域请以其为准。左右两侧共用同一编号。"
+    }
+  },
+  "yeo7": {
+    "name": {"en": "Yeo 7 networks", "zh": "Yeo 7 网络"},
+    "short": "Yeo 7",
+    "kind": "func",
+    "coverage": "cortex",
+    "alignment": "published",
+    "cite": "Yeo BTT, Krienen FM, Sepulcre J, et al. The organization of the human cerebral cortex estimated by intrinsic functional connectivity. J Neurophysiol. 2011;106(3):1125–1165.",
+    "doi": "10.1152/jn.00338.2011",
+    "license": "MIT (CBIG distribution)",
+    "source": "https://github.com/ThomasYeoLab/CBIG/tree/master/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering",
+    "about": {
+      "en": "Seven cortical networks clustered from resting-state connectivity in 1,000 adults. Built here by merging the published split components of each network.",
+      "zh": "由 1000 名成人静息态功能连接聚类得到的 7 个皮层网络。这里由官方发布的分量标签按网络合并而成。"
+    }
+  },
+  "yeo17": {
+    "name": {"en": "Yeo 17 networks", "zh": "Yeo 17 网络"},
+    "short": "Yeo 17",
+    "kind": "func",
+    "coverage": "cortex",
+    "alignment": "published",
+    "cite": "Yeo BTT, Krienen FM, Sepulcre J, et al. The organization of the human cerebral cortex estimated by intrinsic functional connectivity. J Neurophysiol. 2011;106(3):1125–1165.",
+    "doi": "10.1152/jn.00338.2011",
+    "license": "MIT (CBIG distribution)",
+    "source": "https://github.com/ThomasYeoLab/CBIG/tree/master/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering",
+    "about": {
+      "en": "The finer 17-network solution from the same 1,000-subject clustering. Built here by merging the published split components of each network.",
+      "zh": "同一批 1000 人聚类的 17 网络细分方案。这里由官方发布的分量标签按网络合并而成。"
+    }
+  },
+  "schaefer": {
+    "kind": "func",
+    "coverage": "cortex",
+    "alignment": "published",
+    "cite": "Schaefer A, Kong R, Gordon EM, et al. Local-global parcellation of the human cerebral cortex from intrinsic functional connectivity MRI. Cereb Cortex. 2018;28(9):3095–3114.",
+    "doi": "10.1093/cercor/bhx179",
+    "license": "MIT (CBIG distribution)",
+    "source": "https://github.com/ThomasYeoLab/CBIG/tree/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal",
+    "about": {
+      "en": "Cortical parcels from resting-state fMRI of 1,489 adults, each assigned to a Yeo network. Colours follow the network.",
+      "zh": "由 1489 名成人静息态 fMRI 得到的皮层分区，每个分区归属一个 Yeo 网络，颜色随网络。"
+    }
+  },
+  "thalamus": {
+    "name": {"en": "Oxford thalamic connectivity", "zh": "Oxford 丘脑连接图谱"},
+    "short": "Thalamus",
+    "kind": "conn",
+    "coverage": "subcortex",
+    "alignment": "published",
+    "cite": "Behrens TEJ, Johansen-Berg H, Woolrich MW, et al. Non-invasive mapping of connections between human thalamus and cortex using diffusion imaging. Nat Neurosci. 2003;6(7):750–757.",
+    "doi": "10.1038/nn1075",
+    "license": "FSL atlas terms (FMRIB, Oxford); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
+    "about": {
+      "en": "Thalamus divided by the cortical zone each part connects to most strongly in diffusion tractography; maximum-probability labels at a 25% threshold. Names are cortical targets, not nuclei.",
+      "zh": "按弥散纤维追踪中各部分连接最强的皮层区域划分丘脑；25% 阈值的最大概率标签。名称是皮层投射靶区，不是核团名。"
+    }
+  },
+  "striatum": {
+    "name": {"en": "Oxford–GSK–Imanova striatal connectivity", "zh": "Oxford–GSK–Imanova 纹状体连接图谱"},
+    "short": "Striatum",
+    "kind": "conn",
+    "coverage": "subcortex",
+    "alignment": "published",
+    "cite": "Tziortzi AC, Haber SN, Searle GE, et al. Connectivity-based functional analysis of dopamine release in the striatum using diffusion-weighted MRI and positron emission tomography. Cereb Cortex. 2014;24(5):1165–1177.",
+    "doi": "10.1093/cercor/bhs397",
+    "license": "FSL atlas terms (Oxford–GSK–Imanova); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
+    "about": {
+      "en": "Striatum divided into seven zones by the cortical area each connects to most strongly; maximum-probability labels at a 25% threshold.",
+      "zh": "按连接最强的皮层区域把纹状体分为 7 个区；25% 阈值的最大概率标签。"
+    }
+  },
+  "jhu-labels": {
+    "name": {"en": "JHU white-matter labels", "zh": "JHU 白质标签图谱"},
+    "short": "JHU labels",
+    "kind": "wm",
+    "coverage": "white-matter",
+    "alignment": "published",
+    "cite": "Mori S, Oishi K, Jiang H, et al. Stereotaxic white matter atlas based on diffusion tensor imaging in an ICBM template. NeuroImage. 2008;40(2):570–582.",
+    "doi": "10.1016/j.neuroimage.2007.12.035",
+    "license": "FSL atlas terms (Johns Hopkins University); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
+    "about": {
+      "en": "48 white-matter regions hand-segmented on the ICBM-DTI-81 average. These are regions of white matter, not traced fibre bundles.",
+      "zh": "在 ICBM-DTI-81 平均图上手工分割的 48 个白质区域。它们是白质区域，不是追踪得到的纤维束。"
+    }
+  },
+  "jhu-tracts": {
+    "name": {"en": "JHU white-matter tracts", "zh": "JHU 白质纤维束图谱"},
+    "short": "JHU tracts",
+    "kind": "wm",
+    "coverage": "white-matter",
+    "alignment": "published",
+    "cite": "Hua K, Zhang J, Wakana S, et al. Tract probability maps in stereotaxic spaces: analyses of white matter anatomy and tract-specific quantification. NeuroImage. 2008;39(1):336–347.",
+    "doi": "10.1016/j.neuroimage.2007.07.053",
+    "license": "FSL atlas terms (Johns Hopkins University); attribution retained",
+    "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
+    "about": {
+      "en": "20 major tracts from deterministic tractography in 28 adults; maximum-probability labels at a 25% threshold, so only each tract's core is shown.",
+      "zh": "28 名成人确定性纤维追踪得到的 20 条主要纤维束；25% 阈值的最大概率标签，因此只显示各束的核心部分。"
+    }
+  }
+}

@@ -1,0 +1,703 @@
+// The 3D brain, kept outside React: a three.js scene that the Brain3D component
+// feeds with store state. MNI axes are used directly (x right, y anterior, z up).
+import * as THREE from 'three';
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+import {acceleratedRaycast, computeBoundsTree, disposeBoundsTree} from 'three-mesh-bvh';
+import {getLoadedAtlas, loadSurface, refLabels} from '../data/registry.js';
+import {REF_GRID, REF_SIZE, refIndex, sampleLinear} from '../engine/grid.js';
+import {vertexConvexity} from '../engine/curvature.js';
+import {labelBounds, meshFromLabels, signedVolume} from '../engine/surfacenets.js';
+import {THEME} from '../app/theme.js';
+import {LUT_WIDTH, MAP_SLOTS, SLOTS, createBrainMaterial} from './brainMaterial.js';
+
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
+
+const CENTRE = new THREE.Vector3(0, -18, 8);
+const HOME = new THREE.Vector3(-0.82, 0.36, 0.38).normalize();
+const DISTANCE = 470;
+const DEPTHS = [1, 2.5, 4];
+const VIEWS = {
+  left: [-1, 0, 0],
+  right: [1, 0, 0],
+  front: [0, 1, 0],
+  back: [0, -1, 0],
+  top: [0, -0.002, 1],
+  bottom: [0, 0.002, -1],
+};
+
+const whenIdle = callback => (window.requestIdleCallback ? window.requestIdleCallback(callback, {timeout: 1200}) : setTimeout(callback, 60));
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export class BrainScene {
+  constructor(host, callbacks) {
+    this.host = host;
+    this.callbacks = callbacks;
+    this.renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+    if (!this.renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is required');
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.canvas = this.renderer.domElement;
+    host.append(this.canvas);
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(26, 1, 20, 2400);
+    this.camera.up.set(0, 0, 1);
+    this.camera.position.copy(CENTRE).addScaledVector(HOME, DISTANCE);
+    this.scene.add(this.camera);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x56627a, 1.5));
+    const headlight = new THREE.DirectionalLight(0xffffff, 1.6);
+    headlight.position.set(0.25, 0.5, 1);
+    this.camera.add(headlight);
+
+    this.controls = new OrbitControls(this.camera, this.canvas);
+    this.controls.target.copy(CENTRE);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.14;
+    this.controls.rotateSpeed = 0.85;
+    this.controls.zoomSpeed = 0.9;
+    this.controls.minDistance = 110;
+    this.controls.maxDistance = 1100;
+    this.controls.addEventListener('change', () => this.invalidate());
+    this.controls.addEventListener('end', () => this.reportCamera());
+    this.controls.update();
+
+    this.material = null;
+    this.shells = new THREE.Group();
+    this.deep = new THREE.Group();
+    this.scene.add(this.shells, this.deep);
+
+    this.marker = new THREE.Mesh(
+      new THREE.SphereGeometry(1.7, 20, 14),
+      new THREE.MeshBasicMaterial({color: 0xf5b942, depthTest: false, transparent: true, opacity: 0.95}),
+    );
+    this.marker.renderOrder = 20;
+    this.scene.add(this.marker);
+
+    this.focusMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x4a1028});
+    this.pointMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x3a0c22});
+    this.pointGeometry = new THREE.IcosahedronGeometry(1.9, 1);
+    this.raycaster = new THREE.Raycaster();
+    this.raycaster.firstHitOnly = true;
+    this.slotAtlases = [];
+    this.slotKeys = [];
+    this.mapKeys = [];
+    this.vertexLabels = new Map();
+    this.deepMeshes = new Map();
+    this.deepStates = new Map();
+    this.userGlass = null;
+    this.focusDeep = false;
+    this.pointCount = 0;
+    this.glass = false;
+    this.themeName = 'lightbox';
+    this.needsRender = true;
+    this.disposed = false;
+
+    this.bindPointer();
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(host);
+    this.resize();
+    const loop = () => {
+      if (this.disposed) return;
+      this.frame = requestAnimationFrame(loop);
+      this.stepFlight();
+      if (this.controls.update() || this.needsRender) {
+        this.needsRender = false;
+        this.renderer.render(this.scene, this.camera);
+        this.callbacks.onCamera?.(this.camera);
+      }
+    };
+    loop();
+  }
+
+  invalidate() {
+    this.needsRender = true;
+  }
+
+  resize() {
+    const width = Math.max(1, this.host.clientWidth);
+    const height = Math.max(1, this.host.clientHeight);
+    this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    // Keep the brain the same apparent size when the stage is narrow.
+    this.camera.fov = width / height < 1 ? 26 / Math.max(0.55, width / height) : 26;
+    this.camera.updateProjectionMatrix();
+    this.invalidate();
+  }
+
+  async load(registry) {
+    const entries = ['left', 'right', 'cerebellum', 'brainstem'];
+    const surfaces = await Promise.all(entries.map(name => loadSurface(registry.surfaces[name].file)));
+    const vertexTotal = surfaces.reduce((sum, surface) => sum + surface.vertices, 0);
+    const triangleTotal = surfaces.reduce((sum, surface) => sum + surface.triangles, 0);
+
+    // One unindexed mesh for all shells: each triangle carries the ids of its three corners.
+    const position = new Float32Array(triangleTotal * 9);
+    const normal = new Float32Array(triangleTotal * 9);
+    const curvature = new Float32Array(triangleTotal * 3);
+    const corners = new Float32Array(triangleTotal * 9);
+    this.vertexPositions = new Float32Array(vertexTotal * 3);
+    this.vertexNormals = new Float32Array(vertexTotal * 3);
+    this.shellSamples = new Int32Array(vertexTotal * DEPTHS.length);
+    let vertexBase = 0, cornerAt = 0;
+    surfaces.forEach((surface, n) => {
+      const {positions, indices} = surface;
+      if (signedVolume(positions, indices) < 0) {
+        for (let t = 0; t < indices.length; t += 3) {
+          const swap = indices[t + 1];
+          indices[t + 1] = indices[t + 2];
+          indices[t + 2] = swap;
+        }
+      }
+      const shell = new THREE.BufferGeometry();
+      shell.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      shell.setIndex(new THREE.BufferAttribute(indices, 1));
+      shell.computeVertexNormals();
+      const normals = shell.attributes.normal.array;
+      const convexity = vertexConvexity(positions, indices, normals);
+      // The cerebellum and brainstem meshes are smooth; give them an even, lighter tone.
+      if (n >= 2) for (let v = 0; v < convexity.length; v++) convexity[v] = 0.25 + convexity[v] * 0.5;
+      shell.dispose();
+      this.vertexPositions.set(positions, vertexBase * 3);
+      this.vertexNormals.set(normals, vertexBase * 3);
+      for (let v = 0; v < positions.length / 3; v++) {
+        const o = v * 3;
+        DEPTHS.forEach((depth, d) => {
+          this.shellSamples[(vertexBase + v) * DEPTHS.length + d] = refIndex(
+            positions[o] - normals[o] * depth, positions[o + 1] - normals[o + 1] * depth, positions[o + 2] - normals[o + 2] * depth);
+        });
+      }
+      for (let t = 0; t < indices.length; t += 3) {
+        for (let c = 0; c < 3; c++, cornerAt++) {
+          const v = indices[t + c];
+          position.set(positions.subarray(v * 3, v * 3 + 3), cornerAt * 3);
+          normal.set(normals.subarray(v * 3, v * 3 + 3), cornerAt * 3);
+          curvature[cornerAt] = convexity[v];
+          corners[cornerAt * 3] = vertexBase + indices[t];
+          corners[cornerAt * 3 + 1] = vertexBase + indices[t + 1];
+          corners[cornerAt * 3 + 2] = vertexBase + indices[t + 2];
+        }
+      }
+      vertexBase += positions.length / 3;
+    });
+    this.vertexTotal = vertexTotal;
+    this.triangleCorners = corners;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    geometry.setAttribute('aCurv', new THREE.BufferAttribute(curvature, 1));
+    geometry.setAttribute('aCorners', new THREE.BufferAttribute(corners, 3));
+    geometry.computeBoundsTree({indirect: true});
+    this.material = createBrainMaterial(vertexTotal);
+    this.shell = new THREE.Mesh(geometry, this.material);
+    this.shells.add(this.shell);
+    this.setTheme(this.themeName);
+    this.invalidate();
+  }
+
+  /** Dense label id under every shell vertex: the first label met stepping inwards. */
+  labelsUnderSurface(atlas) {
+    if (this.vertexLabels.has(atlas.id)) return this.vertexLabels.get(atlas.id);
+    if (!atlas.dense) {
+      atlas.dense = new Uint16Array(atlas.maxId + 1);
+      atlas.regions.forEach((region, n) => {
+        atlas.dense[region.id] = n + 1;
+      });
+    }
+    const labels = refLabels(atlas);
+    const depths = DEPTHS.length;
+    const out = new Uint16Array(this.vertexTotal);
+    for (let v = 0; v < this.vertexTotal; v++) {
+      for (let d = 0; d < depths; d++) {
+        const index = this.shellSamples[v * depths + d];
+        const id = index >= 0 ? labels[index] : 0;
+        if (id) {
+          out[v] = atlas.dense[id];
+          break;
+        }
+      }
+    }
+    this.fillHoles(out);
+    this.vertexLabels.set(atlas.id, out);
+    return out;
+  }
+
+  /**
+   * Label single unlabelled vertices that sit inside a region. A 2 mm label
+   * volume leaves pinholes where the surface dips between voxels; region edges
+   * (vertices with unlabelled neighbours all around) are left alone.
+   */
+  fillHoles(labels) {
+    const corners = this.triangleCorners;
+    const total = new Uint8Array(labels.length);
+    const labelled = new Uint8Array(labels.length);
+    const candidate = new labels.constructor(labels.length);
+    for (let t = 0; t < corners.length; t += 9) {
+      for (let c = 0; c < 3; c++) {
+        const v = corners[t + c];
+        if (labels[v]) continue;
+        for (let k = 1; k < 3; k++) {
+          const neighbour = labels[corners[t + ((c + k) % 3)]];
+          if (total[v] < 255) total[v]++;
+          if (neighbour) {
+            labelled[v]++;
+            candidate[v] = neighbour;
+          }
+        }
+      }
+    }
+    for (let v = 0; v < labels.length; v++) {
+      if (!labels[v] && total[v] && labelled[v] >= 0.8 * total[v]) labels[v] = candidate[v];
+    }
+  }
+
+  // ---- State from the store ------------------------------------------------
+
+  setTheme(name) {
+    this.themeName = name;
+    const theme = THEME[name];
+    if (!this.material) return;
+    const uniforms = this.material.uniforms;
+    this.renderer.setClearColor(new THREE.Color().setRGB(theme.stage[0] / 255, theme.stage[1] / 255, theme.stage[2] / 255, THREE.SRGBColorSpace), 1);
+    uniforms.uBase.value.set(...theme.cortex);
+    uniforms.uSulcus.value.set(...theme.sulcus);
+    uniforms.uEosin.value.set(theme.eosin[0] / 255, theme.eosin[1] / 255, theme.eosin[2] / 255);
+    uniforms.uHover.value.set(theme.hover[0] / 255, theme.hover[1] / 255, theme.hover[2] / 255);
+    const eosin = new THREE.Color().setRGB(theme.eosin[0] / 255, theme.eosin[1] / 255, theme.eosin[2] / 255, THREE.SRGBColorSpace);
+    this.focusMaterial.color.copy(eosin);
+    this.pointMaterial.color.copy(eosin);
+    this.marker.material.color.setRGB(theme.golgi[0] / 255, theme.golgi[1] / 255, theme.golgi[2] / 255, THREE.SRGBColorSpace);
+    this.invalidate();
+  }
+
+  setLayers(layers) {
+    if (!this.material) return;
+    const uniforms = this.material.uniforms;
+    const {labels: labelTexture, maps: mapTexture, lut, size} = this.material.userData;
+    const shown = layers.filter(layer => layer.kind === 'atlas' && layer.visible && getLoadedAtlas(layer.atlasId)).slice(-SLOTS);
+    const lutData = lut.image.data;
+    const labelData = labelTexture.image.data;
+    let labelsChanged = false;
+    this.slotAtlases = [];
+    for (let slot = 0; slot < SLOTS; slot++) {
+      const layer = shown[slot];
+      if (!layer) {
+        uniforms.uMode.value[slot] = 0;
+        uniforms.uOpacity.value[slot] = 0;
+        continue;
+      }
+      const atlas = getLoadedAtlas(layer.atlasId);
+      uniforms.uMode.value[slot] = layer.mode === 'outline' ? 2 : 1;
+      uniforms.uOpacity.value[slot] = layer.opacity;
+      this.slotAtlases[slot] = atlas;
+      if (this.slotKeys[slot] !== atlas.id) {
+        this.slotKeys[slot] = atlas.id;
+        labelData.set(this.labelsUnderSurface(atlas), slot * size);
+        labelsChanged = true;
+        const row = slot * LUT_WIDTH * 4;
+        lutData.fill(0, row, row + LUT_WIDTH * 4);
+        atlas.regions.forEach((region, n) => {
+          if (n + 1 >= LUT_WIDTH) return;
+          const o = row + (n + 1) * 4;
+          lutData[o] = region.color[0];
+          lutData[o + 1] = region.color[1];
+          lutData[o + 2] = region.color[2];
+          lutData[o + 3] = 255;
+        });
+        lut.needsUpdate = true;
+      }
+      this.ensureDeep(atlas);
+    }
+    if (labelsChanged) labelTexture.needsUpdate = true;
+
+    const maps = layers.filter(layer => layer.kind === 'map' && layer.visible).slice(-MAP_SLOTS);
+    const mapData = mapTexture.image.data;
+    let mapsChanged = false;
+    for (let slot = 0; slot < MAP_SLOTS; slot++) {
+      const layer = maps[slot];
+      const params = uniforms[slot === 0 ? 'uMapA' : 'uMapB'].value;
+      if (!layer) {
+        params.set(0, 1, 0, 0);
+        continue;
+      }
+      const key = `${layer.id}:${layer.version || 0}`;
+      if (this.mapKeys[slot] !== key) {
+        this.mapKeys[slot] = key;
+        const scale = layer.max > 0 ? 255 / layer.max : 0;
+        const positions = this.vertexPositions, normals = this.vertexNormals;
+        for (let v = 0; v < this.vertexTotal; v++) {
+          const o = v * 3;
+          // The strongest of two depths, so a map just under the grey matter still shows.
+          const near = sampleLinear(layer.grid || REF_GRID, layer.data, positions[o] - normals[o] * 1.5, positions[o + 1] - normals[o + 1] * 1.5, positions[o + 2] - normals[o + 2] * 1.5);
+          const far = sampleLinear(layer.grid || REF_GRID, layer.data, positions[o] - normals[o] * 3, positions[o + 1] - normals[o + 1] * 3, positions[o + 2] - normals[o + 2] * 3);
+          const value = Math.max(near, far, 0);
+          mapData[slot * size + v] = Math.min(255, Math.round(value * scale));
+        }
+        mapsChanged = true;
+      }
+      params.set(layer.threshold, layer.max, layer.opacity, 1);
+    }
+    if (mapsChanged) mapTexture.needsUpdate = true;
+
+    const pointLayers = layers.filter(layer => layer.kind === 'points' && layer.visible);
+    const pointKey = pointLayers.map(layer => `${layer.id}:${layer.version || 0}`).join('|');
+    if (pointKey !== this.pointKey) {
+      this.pointKey = pointKey;
+      if (this.points) {
+        this.scene.remove(this.points);
+        this.points.dispose();
+        this.points = null;
+      }
+      const total = pointLayers.reduce((sum, layer) => sum + layer.points.length / 3, 0);
+      this.pointCount = total;
+      if (total) {
+        this.points = new THREE.InstancedMesh(this.pointGeometry, this.pointMaterial, total);
+        const matrix = new THREE.Matrix4();
+        let n = 0;
+        for (const layer of pointLayers) {
+          for (let p = 0; p < layer.points.length; p += 3) {
+            matrix.makeTranslation(layer.points[p], layer.points[p + 1], layer.points[p + 2]);
+            this.points.setMatrixAt(n++, matrix);
+          }
+        }
+        this.scene.add(this.points);
+      }
+    }
+
+    const active = new Set(this.slotAtlases.filter(Boolean).map(atlas => atlas.id));
+    for (const [id, mesh] of this.deepMeshes) {
+      mesh.visible = active.has(id);
+      const layer = shown.find(item => item.atlasId === id);
+      if (layer) {
+        mesh.material.opacity = layer.mode === 'outline' ? Math.min(layer.opacity, 0.55) : layer.opacity;
+        mesh.material.transparent = mesh.material.opacity < 0.999;
+      }
+    }
+    this.updateGlass();
+    this.invalidate();
+  }
+
+  /** Regions the cortical shells barely touch get their own solid meshes. */
+  ensureDeep(atlas) {
+    if (this.deepStates.has(atlas.id) || !this.shellSamples) return;
+    this.deepStates.set(atlas.id, 'pending');
+    whenIdle(() => {
+      if (this.disposed) return;
+      const labels = refLabels(atlas);
+      const touched = new Uint32Array(atlas.maxId + 1);
+      for (let n = 0; n < this.shellSamples.length; n++) {
+        const index = this.shellSamples[n];
+        if (index >= 0) touched[labels[index]]++;
+      }
+      const sizes = new Uint32Array(atlas.maxId + 1);
+      for (let i = 0; i < REF_SIZE; i++) sizes[labels[i]]++;
+      const bounds = labelBounds(labels, atlas.maxId);
+      const parts = [];
+      let vertexTotal = 0, indexTotal = 0;
+      for (const region of atlas.regions) {
+        const size = sizes[region.id];
+        if (!size || touched[region.id] >= 0.6 * size) continue;
+        const mesh = meshFromLabels(labels, region.id, Array.from(bounds.subarray(region.id * 6, region.id * 6 + 6)));
+        if (!mesh) continue;
+        parts.push({mesh, region});
+        vertexTotal += mesh.positions.length / 3;
+        indexTotal += mesh.indices.length;
+      }
+      this.deepStates.set(atlas.id, 'ready');
+      if (!parts.length) return;
+      const positions = new Float32Array(vertexTotal * 3);
+      const colors = new Float32Array(vertexTotal * 3);
+      const indices = new Uint32Array(indexTotal);
+      const tint = new THREE.Color();
+      let vertexAt = 0, indexAt = 0;
+      for (const {mesh, region} of parts) {
+        positions.set(mesh.positions, vertexAt * 3);
+        tint.setRGB(region.color[0] / 255, region.color[1] / 255, region.color[2] / 255, THREE.SRGBColorSpace);
+        for (let v = 0; v < mesh.positions.length / 3; v++) {
+          colors[(vertexAt + v) * 3] = tint.r;
+          colors[(vertexAt + v) * 3 + 1] = tint.g;
+          colors[(vertexAt + v) * 3 + 2] = tint.b;
+        }
+        for (let i = 0; i < mesh.indices.length; i++) indices[indexAt + i] = mesh.indices[i] + vertexAt;
+        vertexAt += mesh.positions.length / 3;
+        indexAt += mesh.indices.length;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+      geometry.computeVertexNormals();
+      geometry.computeBoundsTree();
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({vertexColors: true}));
+      mesh.visible = this.slotAtlases.some(item => item?.id === atlas.id);
+      this.deepMeshes.set(atlas.id, mesh);
+      this.deep.add(mesh);
+      this.invalidate();
+    });
+  }
+
+  setHover(hover) {
+    if (!this.material) return;
+    const uniforms = this.material.uniforms;
+    const slot = hover ? this.slotAtlases.findIndex(atlas => atlas?.id === hover.atlasId) : -1;
+    const id = slot >= 0 ? this.slotAtlases[slot].dense[hover.regionId] || 0 : 0;
+    if (uniforms.uHoverSlot.value === slot && uniforms.uHoverId.value === id) return;
+    uniforms.uHoverSlot.value = slot;
+    uniforms.uHoverId.value = id;
+    this.invalidate();
+  }
+
+  setFocus(roi) {
+    if (!this.material) return;
+    const uniforms = this.material.uniforms;
+    const texture = this.material.userData.focus;
+    if (this.focusMesh) {
+      this.scene.remove(this.focusMesh);
+      this.focusMesh.geometry.disposeBoundsTree();
+      this.focusMesh.geometry.dispose();
+      this.focusMesh = null;
+    }
+    this.focusKey = roi?.key || '';
+    if (!roi) {
+      uniforms.uFocusOn.value = 0;
+      this.focusDeep = false;
+      this.updateGlass();
+      this.invalidate();
+      return;
+    }
+    const mask = roi.mask;
+    const depths = DEPTHS.length;
+    const data = texture.image.data;
+    let touched = 0;
+    if (roi.type === 'region') {
+      // Same footprint as the painted atlas region, pinholes already closed.
+      const labels = this.labelsUnderSurface(roi.atlas);
+      const id = roi.atlas.dense[roi.region.id];
+      for (let v = 0; v < this.vertexTotal; v++) {
+        data[v] = labels[v] === id ? 1 : 0;
+        touched += data[v];
+      }
+    } else {
+      for (let v = 0; v < this.vertexTotal; v++) {
+        let inside = 0;
+        for (let d = 0; d < depths; d++) {
+          const index = this.shellSamples[v * depths + d];
+          if (index >= 0 && mask[index]) {
+            inside = 1;
+            break;
+          }
+        }
+        data[v] = inside;
+        touched += inside;
+      }
+      this.fillHoles(data.subarray(0, this.vertexTotal));
+    }
+    texture.needsUpdate = true;
+    uniforms.uFocusOn.value = 1;
+    this.focusDeep = touched < 12;
+    const key = roi.key;
+    whenIdle(() => {
+      if (this.disposed || this.focusKey !== key) return;
+      const mesh = meshFromLabels(mask, 1);
+      if (!mesh) return;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3));
+      geometry.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
+      geometry.computeVertexNormals();
+      geometry.computeBoundsTree();
+      this.focusMesh = new THREE.Mesh(geometry, this.focusMaterial);
+      this.scene.add(this.focusMesh);
+      this.invalidate();
+    });
+    this.updateGlass();
+    this.invalidate();
+  }
+
+  setCursor(point) {
+    this.marker.position.set(point[0], point[1], point[2]);
+    this.invalidate();
+  }
+
+  setUserGlass(value) {
+    this.userGlass = value;
+    this.updateGlass();
+  }
+
+  updateGlass() {
+    if (!this.material) return;
+    const glass = this.userGlass ?? (this.focusDeep || this.pointCount > 0);
+    if (glass !== this.glass) {
+      this.glass = glass;
+      this.material.uniforms.uGlass.value = glass ? 1 : 0;
+      this.material.transparent = glass;
+      this.material.depthWrite = !glass;
+      this.material.needsUpdate = true;
+      this.callbacks.onGlass?.(glass);
+    }
+    this.invalidate();
+  }
+
+  // ---- Camera --------------------------------------------------------------
+
+  flyDirection(direction) {
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    const from = this.camera.position.clone().sub(this.controls.target).normalize();
+    const to = direction.clone().normalize();
+    if (reducedMotion() || from.angleTo(to) < 0.02) {
+      this.camera.position.copy(this.controls.target).addScaledVector(to, distance);
+      this.controls.update();
+      this.invalidate();
+      this.reportCamera();
+      return;
+    }
+    this.flight = {from, to, distance, start: performance.now(), duration: 520};
+  }
+
+  stepFlight() {
+    if (!this.flight) return;
+    const {from, to, distance, start, duration} = this.flight;
+    const t = Math.min(1, (performance.now() - start) / duration);
+    const eased = 1 - (1 - t) ** 3;
+    const angle = from.angleTo(to);
+    const direction = new THREE.Vector3();
+    if (angle > 3.1) {
+      // Opposite views: swing around the vertical axis rather than through the pole.
+      direction.copy(from).applyAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * eased);
+    } else {
+      const sin = Math.sin(angle) || 1;
+      direction.copy(from).multiplyScalar(Math.sin((1 - eased) * angle) / sin).addScaledVector(to, Math.sin(eased * angle) / sin);
+    }
+    this.camera.position.copy(this.controls.target).addScaledVector(direction.normalize(), distance);
+    this.invalidate();
+    if (t >= 1) {
+      this.flight = null;
+      this.reportCamera();
+    }
+  }
+
+  /** Direction from the target to the eye (x100) and the distance, for the shareable URL. */
+  getCamera() {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const distance = offset.length();
+    offset.normalize();
+    return [Math.round(offset.x * 100), Math.round(offset.y * 100), Math.round(offset.z * 100), Math.round(distance)];
+  }
+
+  applyCamera(view) {
+    const direction = new THREE.Vector3(view[0], view[1], view[2]);
+    if (direction.lengthSq() < 1) return;
+    direction.normalize();
+    const distance = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, view[3] || DISTANCE));
+    this.camera.position.copy(this.controls.target).addScaledVector(direction, distance);
+    this.controls.update();
+    this.invalidate();
+  }
+
+  reportCamera() {
+    this.callbacks.onCameraEnd?.(this.getCamera());
+  }
+
+  setView(name) {
+    if (name === 'home') {
+      this.controls.target.copy(CENTRE);
+      this.camera.position.copy(CENTRE).addScaledVector(this.camera.position.clone().sub(CENTRE).normalize(), DISTANCE);
+      this.flyDirection(HOME);
+      return;
+    }
+    this.flyDirection(new THREE.Vector3(...VIEWS[name]));
+  }
+
+  /** Turn the brain so a point faces the viewer, keeping the camera a little above the horizon. */
+  faceTowards(point) {
+    const outward = new THREE.Vector3(point[0], point[1], point[2]).sub(CENTRE);
+    if (outward.length() < 22) return;
+    outward.normalize();
+    outward.z = Math.max(-0.35, Math.min(0.75, outward.z + 0.18));
+    if (Math.hypot(outward.x, outward.y) < 0.3) outward.y -= 0.3;
+    const current = this.camera.position.clone().sub(this.controls.target).normalize();
+    if (current.angleTo(outward.clone().normalize()) < 0.7) return;
+    this.flyDirection(outward);
+  }
+
+  // ---- Picking -------------------------------------------------------------
+
+  pick(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    let hit = null;
+    let solid = false;
+    if (this.glass) {
+      const solids = this.deep.children.filter(mesh => mesh.visible);
+      if (this.focusMesh) solids.push(this.focusMesh);
+      hit = this.raycaster.intersectObjects(solids, false)[0] || null;
+      solid = Boolean(hit);
+    }
+    hit ||= this.raycaster.intersectObjects(this.shells.children, false)[0] || null;
+    if (!hit) return null;
+    const normal = hit.face.normal;
+    return {surface: [hit.point.x, hit.point.y, hit.point.z], normal: [normal.x, normal.y, normal.z], solid};
+  }
+
+  bindPointer() {
+    const canvas = this.canvas;
+    let down = null;
+    let hoverQueued = false;
+    let last = null;
+    this.onPointerDown = event => {
+      down = {x: event.clientX, y: event.clientY, at: performance.now()};
+      this.callbacks.onHover?.(null);
+    };
+    this.onPointerUp = event => {
+      if (!down) return;
+      const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+      const quick = performance.now() - down.at < 600;
+      down = null;
+      if (moved > 5 || !quick) return;
+      const point = this.pick(event.clientX, event.clientY);
+      if (point) this.callbacks.onPick?.(point);
+    };
+    this.onPointerMove = event => {
+      if (event.buttons || event.pointerType === 'touch') return;
+      last = event;
+      if (hoverQueued) return;
+      hoverQueued = true;
+      requestAnimationFrame(() => {
+        hoverQueued = false;
+        if (this.disposed || !last) return;
+        const point = this.pick(last.clientX, last.clientY);
+        this.callbacks.onHover?.(point, last.clientX, last.clientY);
+      });
+    };
+    this.onPointerLeave = () => {
+      last = null;
+      this.callbacks.onHover?.(null);
+    };
+    canvas.addEventListener('pointerdown', this.onPointerDown);
+    canvas.addEventListener('pointerup', this.onPointerUp);
+    canvas.addEventListener('pointermove', this.onPointerMove);
+    canvas.addEventListener('pointerleave', this.onPointerLeave);
+  }
+
+  capture() {
+    this.renderer.render(this.scene, this.camera);
+    return new Promise(resolve => this.canvas.toBlob(resolve, 'image/png'));
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.frame);
+    this.resizeObserver.disconnect();
+    this.canvas.removeEventListener('pointerdown', this.onPointerDown);
+    this.canvas.removeEventListener('pointerup', this.onPointerUp);
+    this.canvas.removeEventListener('pointermove', this.onPointerMove);
+    this.canvas.removeEventListener('pointerleave', this.onPointerLeave);
+    this.controls.dispose();
+    if (this.material) {
+      for (const key of ['labels', 'focus', 'maps', 'lut']) this.material.userData[key].dispose();
+      this.material.dispose();
+    }
+    this.renderer.dispose();
+    this.canvas.remove();
+  }
+}

@@ -1,15 +1,19 @@
-import { defineConfig } from 'vite';
+import {defineConfig} from 'vite';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
-  // Playwright writes HTML snapshots while other browser sessions are still using the app.
-  server: {watch: {ignored: ['**/output/**', '**/dist-public/**']}},
-  worker: {format:'es'},
+  plugins: [react()],
+  // The project may itself live in a .worktrees folder, so only its own bulky folders are ignored.
+  server: {watch: {ignored: ['**/output/**', '**/data-cache/**', '**/data-sources/**', '**/public/data/**']}},
+  worker: {format: 'es'},
   build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ['three'],
+          three: ['three', 'three-mesh-bvh'],
           react: ['react', 'react-dom'],
         },
       },

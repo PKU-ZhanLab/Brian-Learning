@@ -1,25 +1,31 @@
 {
-  "name": "neuroatlas-brain-evidence",
-  "version": "4.3.1",
+  "name": "neuroatlas",
+  "version": "5.0.0-alpha.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite --host 127.0.0.1 --port 5190 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "check": "node scripts/check-data.mjs && node scripts/literature_validate.mjs && node --test src/lib/*.test.mjs",
-    "build:public": "node scripts/build-public.mjs",
-    "package:source": "node scripts/public-package.mjs",
-    "test:e2e": "playwright test"
+    "preview": "vite preview --host 127.0.0.1 --port 5191 --strictPort",
+    "test": "node --test \"src/**/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "data:atlases": "conda run -n mne python scripts/v5/build_atlases.py && node scripts/v5/build_surfaces.mjs",
+    "data:literature": "conda run -n mne python scripts/v5/build_literature.py",
+    "data:curated": "node scripts/v5/build_curated.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.2.5",
+    "@fontsource/barlow-semi-condensed": "^5.2.5",
+    "@fontsource/stix-two-text": "^5.2.5",
+    "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "three": "^0.180.0",
-    "lucide-react": "^0.468.0"
+    "three-mesh-bvh": "^0.9.1"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
+    "@vitejs/plugin-react": "^5.0.4",
     "vite": "^7.1.12"
   }
 }

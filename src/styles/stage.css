@@ -1,0 +1,255 @@
+/* The stage: one brain, seen in 3D and in three orthogonal slices. */
+
+.stage-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.stage-grid.layout-3d,
+.stage-grid.layout-slices {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.stage-3d {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+.stage-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: var(--s-5);
+  text-align: center;
+  color: var(--ink-3);
+  font-size: var(--t-base);
+}
+
+.stage-slices {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  /* Three views side by side at one height: 196 + 160 + 160 mm wide, 162 mm tall. */
+  aspect-ratio: 516 / 170;
+  max-height: 48cqh;
+  overflow: hidden;
+  padding: 4px 6px 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.layout-slices .stage-slices {
+  border-top: 0;
+  padding-top: 46px;
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+.slice {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Out of flow, so the measured box never grows to fit the canvas it sizes. */
+.slice-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Flex shares follow each view's width at equal height, so the three line up. */
+.slice:nth-child(1) {
+  flex-grow: 1.21;
+}
+
+.slice:nth-child(2) {
+  flex-grow: 0.99;
+}
+
+.slice:nth-child(3) {
+  flex-grow: 0.82;
+}
+
+.slice-frame {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.slice-frame canvas {
+  display: block;
+}
+
+.slice-tag {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  font-family: var(--font-dense);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.slice-tag b {
+  margin-left: 5px;
+  font-weight: 500;
+  color: var(--golgi);
+}
+
+.slice-side {
+  position: absolute;
+  top: 6px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.slice-side-a {
+  left: 12px;
+  top: 24px;
+}
+
+.slice-side-b {
+  right: 8px;
+}
+
+.slice-tip,
+.brain-tip {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface-3);
+  color: var(--ink);
+  font-family: var(--font-dense);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.stage-layout {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  background: var(--surface);
+}
+
+.stage-layout > button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  padding: 0;
+}
+
+/* ---- 3D controls --------------------------------------------------------- */
+
+.brain-tools {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brain-tools .seg {
+  background: var(--surface);
+}
+
+.brain-tools .seg > button {
+  min-width: 26px;
+  padding: 0 7px;
+}
+
+.brain-tools .icon-btn {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+
+.brain-readout {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 4;
+  font-family: var(--font-dense);
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.brain-compass {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 4;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+}
+
+.brain-compass text {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.brain-compass line {
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+
+@media (max-width: 940px) {
+
+  .stage-slices {
+    padding: 2px;
+    gap: 0;
+  }
+
+  .slice-tag {
+    left: 8px;
+    font-size: var(--t-micro);
+  }
+
+  .slice-side-a {
+    left: 8px;
+  }
+}
+
+.brain-host {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+.brain-host:active {
+  cursor: grabbing;
+}

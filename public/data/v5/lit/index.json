@@ -1,0 +1,74 @@
+{
+ "schema": "neuroatlas-literature-v5",
+ "built": "2026-12-03",
+ "source": {
+  "name": "Neurosynth",
+  "version": 7,
+  "url": "https://github.com/neurosynth/neurosynth-data",
+  "license": "ODbL-1.0",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "cite": "Yarkoni T, Poldrack RA, Nichols TE, Van Essen DC, Wager TD. Large-scale automated synthesis of human functional neuroimaging data. Nat Methods. 2011;8(8):665–670.",
+  "doi": "10.1038/nmeth.1635"
+ },
+ "space": "MNI152",
+ "talairachTransform": {
+  "method": "Lancaster 2007 icbm_other inverse",
+  "check": "matches NiMARE tal2mni"
+ },
+ "tfidfThreshold": 0.001,
+ "studies": 14371,
+ "peaks": 507714,
+ "peaksDropped": 177,
+ "studiesWithoutPeaks": 3,
+ "terms": 3228,
+ "termKinds": {
+  "anatomy": 400,
+  "clinical": 151,
+  "concept": 527,
+  "other": 2150
+ },
+ "studyTermPairs": 1049299,
+ "spaces": {
+  "MNI": 10204,
+  "TAL": 2335,
+  "UNKNOWN": 1832
+ },
+ "files": {
+  "studies": {
+   "file": "v5/lit/studies.json.gz",
+   "bytes": 960493,
+   "rawBytes": 3147699,
+   "sha256": "0874eedd8b74a368fcbb3855b0f71eba9394087840189cb8bf0735718a19dfae"
+  },
+  "peaks": {
+   "file": "v5/lit/peaks.bin.gz",
+   "bytes": 1823219,
+   "rawBytes": 3046284,
+   "sha256": "4f17881e4220f7f8210115b574b7e0eb232129700df9d43b36fd73a69aa26b69"
+  },
+  "peakOffsets": {
+   "file": "v5/lit/peak-offsets.bin.gz",
+   "bytes": 23072,
+   "rawBytes": 57488,
+   "sha256": "1589b49fbb1793cad39c7c0bef57ce63d75a7fc3136f0eb6ace32392522d2eaa"
+  },
+  "terms": {
+   "file": "v5/lit/terms.json.gz",
+   "bytes": 21319,
+   "rawBytes": 125866,
+   "sha256": "f47eded3e3030c0ff7f9726aea4f054b5df888b832ecd1ee68d8bd31dae25c12"
+  },
+  "studyTermOffsets": {
+   "file": "v5/lit/st-offsets.bin.gz",
+   "bytes": 26822,
+   "rawBytes": 57488,
+   "sha256": "3832051cbbeac6e2cba338b7d4118269eafeb87c00f578b54554996b46bf4174"
+  },
+  "studyTerms": {
+   "file": "v5/lit/st-terms.bin.gz",
+   "bytes": 1358035,
+   "rawBytes": 2098598,
+   "sha256": "1157fd9c8ac3f02bc98731b09c76ac720241eb6fde140ec7c6b8d26645be47e5"
+  }
+ }
+}

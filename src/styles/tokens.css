@@ -1,28 +1,91 @@
-/* Research desk. Scientific atlas, ROI and axis palettes remain data-owned. */
+/*
+  NeuroAtlas design tokens.
+
+  Two themes share one structure. "lightbox" is the default: a film-blue viewing
+  surface, because grey-scale anatomy is read against a dark surround. "print"
+  turns the stage white for figures.
+
+  Colour jobs never overlap:
+    luxol  — things you can act on (links, focus rings, active controls)
+    eosin  — the thing you selected, wherever it appears
+    golgi  — the crosshair and the hot end of statistical maps
+*/
+
 :root {
-  --text-primary: #263e30;
-  --text-secondary: #435d49;
-  --text-muted: #526550;
-  --surface-page: #f2f5ee;
-  --surface-paper: #fcfdf9;
-  --surface-subtle: #eaf0e4;
-  --surface-raised: #ffffff;
-  --surface-border: #c9d6c2;
-  --selection-surface: #e3eddd;
-  --selection-border: #426742;
-  --selection-text: #24462f;
-  --comparison-a: #27a5b5;
-  --comparison-b: #e39845;
-  --comparison-overlap: #8e69c6;
-  --font-body: 15px;
-  --font-assist: 13px;
-  --font-coordinate: 14px;
-  --font-numeric: 'Consolas', 'SFMono-Regular', 'Liberation Mono', monospace;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --target-control: 40px;
-  --target-compact: 24px;
+  --font-ui: 'Barlow', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-dense: 'Barlow Semi Condensed', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-plate: 'STIX Two Text', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', Georgia, serif;
+
+  /* A classical scale on a 13 px interface base: 11 · 12 · 13 · 14.5 · 17 · 21 · 27 */
+  --t-micro: 11px;
+  --t-small: 12px;
+  --t-base: 13px;
+  --t-body: 14.5px;
+  --t-lead: 17px;
+  --t-title: 21px;
+  --t-display: 27px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+
+  --radius: 4px;
+  --radius-lg: 8px;
+  --bar-h: 48px;
+  --left-w: 296px;
+  --right-w: 388px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root,
+[data-theme='lightbox'] {
+  color-scheme: dark;
+  --stage: #0c1422;
+  --stage-2: #101a2b;
+  --surface: #131d30;
+  --surface-2: #1a273e;
+  --surface-3: #22314c;
+  --line: #26344f;
+  --line-soft: #1b2840;
+  --ink: #e9edf4;
+  --ink-2: #aab5c8;
+  --ink-3: #7a88a3;
+  --luxol: #74a4ff;
+  --luxol-ink: #0b1220;
+  --luxol-wash: rgba(116, 164, 255, 0.14);
+  --eosin: #ff5fa2;
+  --eosin-wash: rgba(255, 95, 162, 0.16);
+  --golgi: #f5b942;
+  --ok: #58c99a;
+  --warn: #f5b942;
+  --overlay: rgba(6, 10, 18, 0.72);
+  --tick: rgba(233, 237, 244, 0.5);
+}
+
+[data-theme='print'] {
+  color-scheme: light;
+  --stage: #ffffff;
+  --stage-2: #f4f5f8;
+  --surface: #f5f6f9;
+  --surface-2: #eaedf2;
+  --surface-3: #dfe3ea;
+  --line: #d3d8e1;
+  --line-soft: #e4e7ed;
+  --ink: #151c2b;
+  --ink-2: #47536a;
+  --ink-3: #68748b;
+  --luxol: #1f55d0;
+  --luxol-ink: #ffffff;
+  --luxol-wash: rgba(31, 85, 208, 0.1);
+  --eosin: #d4186c;
+  --eosin-wash: rgba(212, 24, 108, 0.1);
+  --golgi: #b06a00;
+  --ok: #1f8a5b;
+  --warn: #9a5b00;
+  --overlay: rgba(21, 28, 43, 0.4);
+  --tick: rgba(21, 28, 43, 0.5);
 }
