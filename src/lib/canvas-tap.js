@@ -27,6 +27,12 @@ export function createTapTracker(tolerance = 5) {
   return {begin, move, finish, cancel};
 }
 
+// OrbitControls owns the canvas gesture. Letting the browser also start a
+// native fling can consume the very next tap on a toolbar button.
+export function preventCanvasTouchDefault(event) {
+  if (event.cancelable) event.preventDefault();
+}
+
 export function listenForCanvasTap(element, onTap) {
   const tracker = createTapTracker();
   const handlers = {
@@ -35,8 +41,10 @@ export function listenForCanvasTap(element, onTap) {
     pointercancel:tracker.cancel, lostpointercapture:tracker.cancel,
   };
   for (const [type,handler] of Object.entries(handlers)) element.addEventListener(type,handler);
+  element.addEventListener('touchstart',preventCanvasTouchDefault,{passive:false});
   return () => {
     for (const [type,handler] of Object.entries(handlers)) element.removeEventListener(type,handler);
+    element.removeEventListener('touchstart',preventCanvasTouchDefault);
     tracker.cancel();
   };
 }

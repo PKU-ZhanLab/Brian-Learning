@@ -23,7 +23,13 @@ test('rotating back to the starting point preserves the selected anatomy, and a 
   await send('touchEnd',[]);
   await expect(query).toHaveAttribute('data-query-coordinate',originalCoordinate);
   await expect(selected).toHaveText(originalRegion);
-  await page.touchscreen.tap(x,y);
+  await page.getByRole('button',{name:'Projects & views',exact:true}).tap();
+  const dialog=page.getByRole('dialog',{name:'Save and share'});
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button',{name:'Close save dialog'}).tap();
+  await canvas.scrollIntoViewIfNeeded();
+  const current=await canvas.boundingBox();
+  await page.touchscreen.tap(current.x+current.width/2,current.y+current.height/2);
   await expect(query).toHaveAttribute('data-query-method','original-vertex-annotation');
   await expect(query).not.toHaveAttribute('data-query-coordinate',originalCoordinate);
 });

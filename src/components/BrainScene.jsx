@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import {createTapTracker} from '../lib/canvas-tap.js';
+import {createTapTracker,preventCanvasTouchDefault} from '../lib/canvas-tap.js';
 import { loadAnatomyVolume, loadAtlas, loadManifest, atlasLabelAt, makeSliceCanvas, SLICE_BOUNDS } from '../lib/volume';
 import { dataURL } from '../lib/assets.js';
 import { ROI_COLORS, ROI_DEFAULT_DISPLAY, voxelMaskSurface } from '../lib/roi.js';
@@ -838,6 +838,7 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
     renderer.domElement.addEventListener('pointermove', pointerMove);
     renderer.domElement.addEventListener('pointerup', pointerUp);
     renderer.domElement.addEventListener('pointercancel', cancelPointer);
+    renderer.domElement.addEventListener('touchstart', preventCanvasTouchDefault, {passive:false});
     renderer.domElement.addEventListener('lostpointercapture', cancelPointer);
     const keyboardView = event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
@@ -963,6 +964,7 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
       renderer.domElement.removeEventListener('pointerdown', pointerDown); renderer.domElement.removeEventListener('pointermove', pointerMove); renderer.domElement.removeEventListener('pointerup', pointerUp); renderer.domElement.removeEventListener('pointercancel', cancelPointer);
       renderer.domElement.removeEventListener('contextmenu', suppressContext);
       renderer.domElement.removeEventListener('lostpointercapture', cancelPointer);
+      renderer.domElement.removeEventListener('touchstart', preventCanvasTouchDefault);
       renderer.domElement.removeEventListener('keydown', keyboardView);
       status.labelNodes.forEach(({ node }) => node.remove()); disposeObject(root); renderer.dispose(); renderer.domElement.remove(); stateRef.current = null;
     };
