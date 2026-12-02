@@ -130,6 +130,18 @@ function Here() {
 function FocusBody() {
   const t = useT();
   const focus = useStore(state => state.focus);
+  const activeAtlas = useStore(state => state.activeAtlas);
+  useStore(state => state.atlasTick);
+  if (!focus && !getLoadedAtlas(activeAtlas)) {
+    // First load: the opening selection appears as soon as its atlas arrives.
+    return (
+      <section className="focus" aria-busy="true">
+        <p className="tab-lead" role="status">{t('app.loading')}</p>
+        <div className="skeleton" style={{width: '62%', height: 22}} />
+        <div className="skeleton" style={{width: '40%', marginTop: 12}} />
+      </section>
+    );
+  }
   if (!focus) {
     return (
       <section className="focus focus-empty">
