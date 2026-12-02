@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+import {listenForCanvasTap} from '../lib/canvas-tap.js';
 import './ResultCoordinates.css';
 import {resultCoordinateOverlayReason} from '../lib/result-layers.js';
 import {selectResultCoordinate} from '../lib/result-coordinate-selection.js';
@@ -63,11 +64,16 @@ export default function ResultCoordinates({result,reference,selectedCoordinateId
     // Capture its owning element and stop before touching disposed render resources.
     const resize=()=>{if(!active||host.current!==container||!container.isConnected)return;const rect=container.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;renderer.setSize(rect.width,rect.height);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();render();};
     const observer=new ResizeObserver(resize);observer.observe(container);resize();
-    const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let start=null;
-    const pointerDown=event=>{start=[event.clientX,event.clientY];};
-    const pointerUp=event=>{if(!active||!start||Math.hypot(event.clientX-start[0],event.clientY-start[1])>5){start=null;return;}start=null;const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return;pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(spheres)[0];if(hit)selectPoint.current?.(hit.object.userData.point);};
-    renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElement.addEventListener('pointerup',pointerUp);
-    return()=>{active=false;pointIndicator.current=null;observer.disconnect();controls.removeEventListener('change',render);controls.dispose();renderer.domElement.removeEventListener('pointerdown',pointerDown);renderer.domElement.removeEventListener('pointerup',pointerUp);for(const sphere of spheres){sphere.geometry.dispose();sphere.material.dispose();}indicator.geometry.dispose();indicator.material.dispose();axes.geometry.dispose();axes.material.dispose();renderer.dispose();renderer.domElement.remove();};
+    const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+    const stopPicking=listenForCanvasTap(renderer.domElement,event=>{
+      const rect=renderer.domElement.getBoundingClientRect();
+      if(!active||!rect.width||!rect.height)return;
+      pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
+      raycaster.setFromCamera(pointer,camera);
+      const hit=raycaster.intersectObjects(spheres)[0];
+      if(hit)selectPoint.current?.(hit.object.userData.point);
+    });
+    return()=>{active=false;pointIndicator.current=null;observer.disconnect();controls.removeEventListener('change',render);stopPicking();controls.dispose();for(const sphere of spheres){sphere.geometry.dispose();sphere.material.dispose();}indicator.geometry.dispose();indicator.material.dispose();axes.geometry.dispose();axes.material.dispose();renderer.dispose();renderer.domElement.remove();};
   },[result,space,language]);
   const frameLabel=space||t('未指定空间','Unspecified frame'),canOverlay=points.length>0&&points.every(point=>!resultCoordinateOverlayReason(point));
   const point=points.find(row=>row.id===selectedPoint)||points[0];

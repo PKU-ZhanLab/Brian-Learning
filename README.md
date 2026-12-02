@@ -1,6 +1,6 @@
 # NeuroAtlas
 
-[English](README.en.md) · **4.3.0** · [打开 NeuroAtlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=zh) · [浏览公开研究结果](https://pku-zhanlab.github.io/Brian-Learning/results/index.html)
+[English](README.en.md) · **4.3.1** · [打开 NeuroAtlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=zh) · [浏览公开研究结果](https://pku-zhanlab.github.io/Brian-Learning/results/index.html)
 
 从坐标、图谱标签、影像或论文开始：确认参考空间与来源，比较 ROI，返回原文，保存完整研究项目。
 

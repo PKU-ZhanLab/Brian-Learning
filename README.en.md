@@ -1,6 +1,6 @@
 # NeuroAtlas
 
-[中文](README.md) · **4.3.0** · [Open NeuroAtlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=en) · [Browse published results](https://pku-zhanlab.github.io/Brian-Learning/results/index.en.html)
+[中文](README.md) · **4.3.1** · [Open NeuroAtlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=en) · [Browse published results](https://pku-zhanlab.github.io/Brian-Learning/results/index.en.html)
 
 Start with coordinates, atlas labels, an image or a paper. Confirm reference space and provenance, compare ROIs, return to the source, and save the research project.
 

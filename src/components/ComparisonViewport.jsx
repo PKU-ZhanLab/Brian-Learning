@@ -52,7 +52,7 @@ function SourcePanel({side,value,manifest,language,onSource,onUpdate,onChoose,re
   {error&&<p role="alert">{error} {key&&<button onClick={()=>retry(key)}>{en?'Retry':'重试'}</button>}</p>}
   {geometry?.missingIds?.length>0&&<p role="status">{en?'Saved labels absent from this source: ':'此来源不存在已保存标签：'}{geometry.missingIds.join(', ')}</p>}
   {busy&&<p role="status">{en?'Loading source and exact boundaries…':'正在载入来源与精确边界…'}</p>}
-  {volume&&<><AtlasCanvas geometry={geometry} opacity={.85} language={language} ariaLabel={`${side} comparison 3D`} cameraState={value.camera} onCamera={c=>onUpdate(side,'camera',c)} onPick={(id,p)=>onUpdate(side,'point',p)}/><SourceSliceViews volume={volume} displayVolume={volume.display} point={value.point} labels={value.labels} language={language} side={side} onPoint={p=>onUpdate(side,'point',p)}/></>}
+  {volume&&<><AtlasCanvas geometry={geometry} opacity={.85} language={language} ariaLabel={en?`${side} comparison 3D`:(side==='left'?'左侧来源三维视图':'右侧来源三维视图')} cameraState={value.camera} onCamera={c=>onUpdate(side,'camera',c)} onPick={(id,p)=>onUpdate(side,'point',p)}/><SourceSliceViews volume={volume} displayVolume={volume.display} point={value.point} labels={value.labels} language={language} side={side} onPoint={p=>onUpdate(side,'point',p)}/></>}
  </section>;
 }
 /** Both sources carry AssetIdentity; scientific calculation selections remain separate. */

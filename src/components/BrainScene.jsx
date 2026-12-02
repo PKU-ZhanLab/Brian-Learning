@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import {createTapTracker} from '../lib/canvas-tap.js';
 import { loadAnatomyVolume, loadAtlas, loadManifest, atlasLabelAt, makeSliceCanvas, SLICE_BOUNDS } from '../lib/volume';
 import { dataURL } from '../lib/assets.js';
 import { ROI_COLORS, ROI_DEFAULT_DISPLAY, voxelMaskSurface } from '../lib/roi.js';
@@ -231,7 +232,6 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
     renderer.toneMappingExposure = 0.98;
     renderer.localClippingEnabled = true;
     renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none;';
-    renderer.domElement.setAttribute('aria-label', 'Interactive 3D brain: drag to rotate, right-drag to pan, scroll to zoom, click a structure for details');
     renderer.domElement.setAttribute('aria-describedby', 'brain-keyboard-help');
     renderer.domElement.tabIndex = 0;
     container.appendChild(renderer.domElement);
@@ -733,10 +733,14 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
         let visible = true; for (let obj = hit.object; obj; obj = obj.parent) visible = visible && obj.visible; return visible;
       });
     }
+    const tapTracker = createTapTracker();
     let start = null, draggedSlice = null;
     function pointerDown(event) {
-      if (event.button !== 0) return;
-      start = { x: event.clientX, y: event.clientY, shift: event.shiftKey };
+      if (!tapTracker.begin(event)) {
+        cancelPointer();
+        return;
+      }
+      start = { id:event.pointerId, x:event.clientX, y:event.clientY, shift:event.shiftKey };
       if (propsRef.current.boxSelect) {
         controls.enabled = false; renderer.domElement.setPointerCapture(event.pointerId);
         const bounds = renderer.domElement.getBoundingClientRect();
@@ -748,6 +752,8 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
       }
     }
     function pointerMove(event) {
+      tapTracker.move(event);
+      if (!start || start.id !== event.pointerId) return;
       if (draggedSlice) {
         const millimetresPerPixel = (camera.top - camera.bottom) / camera.zoom / status.height;
         const range = SLICE_BOUNDS[draggedSlice.axis];
@@ -760,9 +766,10 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
       }
     }
     function pointerUp(event) {
+      const isTap = tapTracker.finish(event);
+      if (!start || start.id !== event.pointerId) return;
       controls.enabled = true;
       if (draggedSlice) { draggedSlice = null; start = null; return; }
-      if (!start) return;
       const p = propsRef.current, distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
       if (p.boxSelect && distance > 5) {
         const bounds = renderer.domElement.getBoundingClientRect();
@@ -774,7 +781,7 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
           return x >= left && x <= right && y >= top && y <= bottom;
         }).map(s => s.id);
         p.onSelect?.(start.shift ? [...new Set([...(p.selectedIds || []), ...ids])] : ids);
-      } else if (distance < 6) {
+      } else if (isTap) {
         const hits = getIntersections(event);
         const hit = hits.find(h => h.object.userData.category !== 'cortex' || (p.opacity ?? 1) >= 0.35) || hits[0];
         if (hit) {
@@ -826,11 +833,12 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
       }
       start = null; setSelectionBox(null);
     }
-    function cancelPointer() { controls.enabled = true; start = null; draggedSlice = null; setSelectionBox(null); }
+    function cancelPointer() { tapTracker.cancel(); controls.enabled = true; start = null; draggedSlice = null; setSelectionBox(null); }
     renderer.domElement.addEventListener('pointerdown', pointerDown);
     renderer.domElement.addEventListener('pointermove', pointerMove);
     renderer.domElement.addEventListener('pointerup', pointerUp);
     renderer.domElement.addEventListener('pointercancel', cancelPointer);
+    renderer.domElement.addEventListener('lostpointercapture', cancelPointer);
     const keyboardView = event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
       const view = {'1':'oblique','2':'lateral','3':'anterior','4':'superior'}[event.key];
@@ -954,10 +962,15 @@ const BrainScene = forwardRef(function BrainScene(props, ref) {
       controls.dispose(); status.remotePAMLoader?.terminate();
       renderer.domElement.removeEventListener('pointerdown', pointerDown); renderer.domElement.removeEventListener('pointermove', pointerMove); renderer.domElement.removeEventListener('pointerup', pointerUp); renderer.domElement.removeEventListener('pointercancel', cancelPointer);
       renderer.domElement.removeEventListener('contextmenu', suppressContext);
+      renderer.domElement.removeEventListener('lostpointercapture', cancelPointer);
       renderer.domElement.removeEventListener('keydown', keyboardView);
       status.labelNodes.forEach(({ node }) => node.remove()); disposeObject(root); renderer.dispose(); renderer.domElement.remove(); stateRef.current = null;
     };
   }, []);
+  useEffect(() => {
+    const name = props.language === 'en' ? 'Interactive 3D brain' : '交互式三维脑模型';
+    stateRef.current?.renderer.domElement.setAttribute('aria-label', name);
+  }, [props.language]);
 
   useEffect(() => { const state = stateRef.current; if (state && state.structures !== props.structures) state.rebuildStructures(); }, [props.structures]);
   useEffect(() => { stateRef.current?.updateMaterials(); }, [props.selectedIds, props.selectedRegions, props.visibleCategories, props.hiddenIds, props.hemisphere, props.opacity, props.categoryOpacity, props.exploded, props.labels, props.network, props.showSchematic, props.language]);
