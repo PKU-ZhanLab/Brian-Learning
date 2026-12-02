@@ -76,7 +76,7 @@ export default function FunctionTab({roi}) {
                 <button
                   className="term-row"
                   onClick={() => focusTerm(row.term)}
-                  title={`${t('fn.col.here')} ${percent(row.here)} · ${t('fn.col.else')} ${percent(row.elsewhere)}\n${t('fn.showMap')}`}
+                  title={`${t('fn.col.here')} ${percent(row.here)}, ${t('fn.col.else')} ${percent(row.elsewhere)}\n${t('fn.showMap')}`}
                 >
                   <span className="term-name">{termLabel(row.term, lang)}</span>
                   <span className="term-bar"><i style={{width: `${Math.max(4, (row.z / top) * 100)}%`}} /></span>

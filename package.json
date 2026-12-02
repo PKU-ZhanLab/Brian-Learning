@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "data:atlases": "conda run -n mne python scripts/v5/build_atlases.py && node scripts/v5/build_surfaces.mjs",
     "data:literature": "conda run -n mne python scripts/v5/build_literature.py",
-    "data:curated": "node scripts/v5/build_curated.mjs"
+    "data:curated": "node scripts/v5/build_curated.mjs",
+    "build:pages": "vite build --base=/Brian-Learning/"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.2.5",

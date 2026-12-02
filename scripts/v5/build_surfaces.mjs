@@ -2,7 +2,7 @@
 //
 //   node scripts/v5/build_surfaces.mjs
 //
-// Each file is gzip( uint32 headerBytes | header JSON | float32 positions | uint16|uint32 indices ).
+// Each file is gzip( uint32 headerBytes | header JSON | float32 positions | uint16|uint32 indices | uint8 cortex mask? ).
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {dirname, join} from 'node:path';
@@ -19,17 +19,20 @@ function pack(name, mesh, extra = {}) {
   const vertexCount = positions.length / 3;
   const Index = vertexCount > 65535 ? Uint32Array : Uint16Array;
   const indices = Index.from(mesh.indices);
+  // For the hemispheres: 1 where the vertex is cortex, 0 on the medial wall that only closes the surface.
+  const cortex = mesh.vertexLabels ? Uint8Array.from(mesh.vertexLabels, label => (label > 0 ? 1 : 0)) : null;
   const header = Buffer.from(JSON.stringify({
     vertices: vertexCount,
     triangles: indices.length / 3,
     indexType: Index === Uint16Array ? 'uint16' : 'uint32',
+    cortexMask: Boolean(cortex),
     ...extra,
   }));
   const pad = (4 - (header.length % 4)) % 4;
   const head = Buffer.concat([header, Buffer.alloc(pad, 0x20)]);
   const size = Buffer.alloc(4);
   size.writeUInt32LE(head.length);
-  const raw = Buffer.concat([size, head, Buffer.from(positions.buffer), Buffer.from(indices.buffer)]);
+  const raw = Buffer.concat([size, head, Buffer.from(positions.buffer), Buffer.from(indices.buffer), ...(cortex ? [Buffer.from(cortex.buffer)] : [])]);
   const packed = gzipSync(raw, {level: 9});
   writeFileSync(join(out, `${name}.bin.gz`), packed);
   console.log(`${name.padEnd(14)} ${String(vertexCount).padStart(6)} vertices  ${(packed.length / 1024).toFixed(0).padStart(5)} KB`);
@@ -52,3 +55,9 @@ registry.surfaces = {
   ...surfaces,
 };
 writeFileSync(registryPath, JSON.stringify(registry, null, 1));
+
+// Keep the bundled label tables in step with the per-atlas files.
+const bundle = Object.fromEntries(registry.atlases.map(atlas => [atlas.id, JSON.parse(readFileSync(join(data, atlas.labels), 'utf8'))]));
+const packedLabels = gzipSync(Buffer.from(JSON.stringify(bundle)), {level: 9});
+writeFileSync(join(data, 'v5', 'labels.json.gz'), packedLabels);
+console.log(`labels.json.gz  ${(packedLabels.length / 1024).toFixed(0)} KB for ${registry.atlases.length} atlases`);

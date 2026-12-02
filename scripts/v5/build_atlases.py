@@ -240,6 +240,7 @@ def schaefer_label(name: str) -> dict:
 # ---------------------------------------------------------------------------
 
 ATLASES: list[dict] = []
+ALL_LABELS: dict[str, list] = {}
 
 
 def register(aid: str, meta: dict, data: np.ndarray, affine: np.ndarray, labels: dict[int, dict]) -> None:
@@ -260,6 +261,7 @@ def register(aid: str, meta: dict, data: np.ndarray, affine: np.ndarray, labels:
     )
     zh_count = sum(1 for row in rows if row.get("zh"))
     ATLASES.append({"id": aid, **meta, **volume, "labels": f"v5/atlas/{aid}.labels.json", "count": len(rows)})
+    ALL_LABELS[aid] = rows
     note = f"  (labels without voxels dropped: {missing})" if missing else ""
     print(f"{aid:16s} {len(rows):4d} regions  {volume['bytes'] / 1024:7.1f} KB  zh {zh_count}/{len(rows)}{note}", flush=True)
 
@@ -328,9 +330,9 @@ def build_fsl() -> None:
         ("cerebellum", "atlases/Cerebellum/Cerebellum-MNIfnirt-maxprob-thr25-2mm.nii.gz", "atlases/Cerebellum_MNIfnirt.xml",
          lambda name: zh_sided_en("cerebellum", name), lambda name: name if name.startswith("Vermis") else f"{name} lobule".replace("Crus I lobule", "Crus I").replace("Crus II lobule", "Crus II")),
         ("thalamus", "atlases/Thalamus/Thalamus-maxprob-thr25-2mm.nii.gz", "atlases/Thalamus.xml",
-         lambda name: zh_lookup("thalamus", name), lambda name: f"Thalamus · {name.lower()} projection zone"),
+         lambda name: zh_lookup("thalamus", name), lambda name: f"Thalamus, {name.lower()} projection zone"),
         ("striatum", "atlases/Striatum/striatum-con-label-thr25-7sub-2mm.nii.gz", "atlases/Striatum-Connectivity-7sub.xml",
-         lambda name: zh_lookup("striatum", name), lambda name: f"Striatum · {name.lower().replace('-', ' ')} zone"),
+         lambda name: zh_lookup("striatum", name), lambda name: f"Striatum, {name.lower().replace('-', ' ')} zone"),
         ("jhu-tracts", "atlases/JHU/JHU-ICBM-tracts-maxprob-thr25-2mm.nii.gz", "atlases/JHU-tracts.xml",
          lambda name: zh_sided_en("jhu_tracts", name), None),
         ("mni-lobes", "atlases/MNI/MNI-maxprob-thr25-2mm.nii.gz", "atlases/MNI.xml", lambda name: zh_lookup("mni", name), None),
@@ -354,8 +356,8 @@ def build_cbig() -> None:
             labels = {}
             for label_id, name, rgb in lut_rows(fetch(f"{base}freeview_lut/{stem}.txt")):
                 labels[label_id] = {**schaefer_label(name), "rgb": rgb, "hemi": "L" if "_LH_" in name else "R"}
-            meta = {**META["schaefer"], "name": {"en": f"Schaefer 2018 · {parcels} parcels · {networks} networks",
-                                                 "zh": f"Schaefer 2018 · {parcels} 分区 · {networks} 网络"},
+            meta = {**META["schaefer"], "name": {"en": f"Schaefer {parcels} parcels ({networks} networks)",
+                                                 "zh": f"Schaefer {parcels} 分区（{networks} 网络）"},
                     "short": f"Schaefer {parcels}/{networks}", "family": "schaefer"}
             register(aid, meta, data, affine, labels)
 
@@ -425,6 +427,9 @@ def main() -> None:
         "atlases": ATLASES,
     }
     (OUT / "registry.json").write_text(json.dumps(registry, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Every label table in one file, so the app starts with two requests instead of twenty-two.
+    bundle = json.dumps({atlas["id"]: ALL_LABELS[atlas["id"]] for atlas in ATLASES}, ensure_ascii=False, separators=(",", ":"))
+    (OUT / "labels.json.gz").write_bytes(gzip.compress(bundle.encode("utf-8"), compresslevel=9, mtime=0))
     SOURCES.mkdir(parents=True, exist_ok=True)
     (SOURCES / "downloads.json").write_text(json.dumps(DOWNLOADS, indent=1), encoding="utf-8")
     total = sum(atlas["bytes"] for atlas in ATLASES)

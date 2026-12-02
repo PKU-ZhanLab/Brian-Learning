@@ -89,34 +89,6 @@
    "voxels": 247661
   }
  },
- "surfaces": {
-  "space": "MNI152NLin6Asym",
-  "source": "FreeSurfer reconstruction of the FSL MNI152 template (CBIG); cerebellum and brainstem from FSL atlases",
-  "left": {
-   "file": "v5/surface/pial-left.bin.gz",
-   "vertices": 41425,
-   "triangles": 82846,
-   "bytes": 810948
-  },
-  "right": {
-   "file": "v5/surface/pial-right.bin.gz",
-   "vertices": 41352,
-   "triangles": 82700,
-   "bytes": 806649
-  },
-  "cerebellum": {
-   "file": "v5/surface/cerebellum.bin.gz",
-   "vertices": 9519,
-   "triangles": 19038,
-   "bytes": 141569
-  },
-  "brainstem": {
-   "file": "v5/surface/brainstem.bin.gz",
-   "vertices": 2478,
-   "triangles": 4952,
-   "bytes": 36625
-  }
- },
  "atlases": [
   {
    "id": "dk",
@@ -660,8 +632,8 @@
     "zh": "由 1489 名成人静息态 fMRI 得到的皮层分区，每个分区归属一个 Yeo 网络，颜色随网络。"
    },
    "name": {
-    "en": "Schaefer 2018 · 100 parcels · 7 networks",
-    "zh": "Schaefer 2018 · 100 分区 · 7 网络"
+    "en": "Schaefer 100 parcels (7 networks)",
+    "zh": "Schaefer 100 分区（7 网络）"
    },
    "short": "Schaefer 100/7",
    "family": "schaefer",
@@ -709,8 +681,8 @@
     "zh": "由 1489 名成人静息态 fMRI 得到的皮层分区，每个分区归属一个 Yeo 网络，颜色随网络。"
    },
    "name": {
-    "en": "Schaefer 2018 · 200 parcels · 7 networks",
-    "zh": "Schaefer 2018 · 200 分区 · 7 网络"
+    "en": "Schaefer 200 parcels (7 networks)",
+    "zh": "Schaefer 200 分区（7 网络）"
    },
    "short": "Schaefer 200/7",
    "family": "schaefer",
@@ -758,8 +730,8 @@
     "zh": "由 1489 名成人静息态 fMRI 得到的皮层分区，每个分区归属一个 Yeo 网络，颜色随网络。"
    },
    "name": {
-    "en": "Schaefer 2018 · 400 parcels · 7 networks",
-    "zh": "Schaefer 2018 · 400 分区 · 7 网络"
+    "en": "Schaefer 400 parcels (7 networks)",
+    "zh": "Schaefer 400 分区（7 网络）"
    },
    "short": "Schaefer 400/7",
    "family": "schaefer",
@@ -807,8 +779,8 @@
     "zh": "由 1489 名成人静息态 fMRI 得到的皮层分区，每个分区归属一个 Yeo 网络，颜色随网络。"
    },
    "name": {
-    "en": "Schaefer 2018 · 100 parcels · 17 networks",
-    "zh": "Schaefer 2018 · 100 分区 · 17 网络"
+    "en": "Schaefer 100 parcels (17 networks)",
+    "zh": "Schaefer 100 分区（17 网络）"
    },
    "short": "Schaefer 100/17",
    "family": "schaefer",
@@ -856,8 +828,8 @@
     "zh": "由 1489 名成人静息态 fMRI 得到的皮层分区，每个分区归属一个 Yeo 网络，颜色随网络。"
    },
    "name": {
-    "en": "Schaefer 2018 · 200 parcels · 17 networks",
-    "zh": "Schaefer 2018 · 200 分区 · 17 网络"
+    "en": "Schaefer 200 parcels (17 networks)",
+    "zh": "Schaefer 200 分区（17 网络）"
    },
    "short": "Schaefer 200/17",
    "family": "schaefer",
@@ -905,8 +877,8 @@
     "zh": "由 1489 名成人静息态 fMRI 得到的皮层分区，每个分区归属一个 Yeo 网络，颜色随网络。"
    },
    "name": {
-    "en": "Schaefer 2018 · 400 parcels · 17 networks",
-    "zh": "Schaefer 2018 · 400 分区 · 17 网络"
+    "en": "Schaefer 400 parcels (17 networks)",
+    "zh": "Schaefer 400 分区（17 网络）"
    },
    "short": "Schaefer 400/17",
    "family": "schaefer",
@@ -1132,5 +1104,33 @@
    "labels": "v5/atlas/jhu-tracts.labels.json",
    "count": 20
   }
- ]
+ ],
+ "surfaces": {
+  "space": "MNI152NLin6Asym",
+  "source": "FreeSurfer reconstruction of the FSL MNI152 template (CBIG); cerebellum and brainstem from FSL atlases",
+  "left": {
+   "file": "v5/surface/pial-left.bin.gz",
+   "vertices": 41425,
+   "triangles": 82846,
+   "bytes": 812887
+  },
+  "right": {
+   "file": "v5/surface/pial-right.bin.gz",
+   "vertices": 41352,
+   "triangles": 82700,
+   "bytes": 808813
+  },
+  "cerebellum": {
+   "file": "v5/surface/cerebellum.bin.gz",
+   "vertices": 9519,
+   "triangles": 19038,
+   "bytes": 141586
+  },
+  "brainstem": {
+   "file": "v5/surface/brainstem.bin.gz",
+   "vertices": 2478,
+   "triangles": 4952,
+   "bytes": 36650
+  }
+ }
 }

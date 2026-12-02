@@ -3,12 +3,14 @@ import {ArrowLeftRight, FileUp, Info, Link2, Moon, MoreHorizontal, Sun} from 'lu
 import {getState, setConvention, setLang, setState, setTheme, toast, useStore} from '../app/store.js';
 import {encodeUrl} from '../app/url.js';
 import {useT} from '../app/i18n.js';
+import {useMediaQuery} from '../app/hooks.js';
 import {importImage} from '../app/importImage.js';
 import Search from './Search.jsx';
 
-function MoreMenu() {
+function MoreMenu({compact, onShare}) {
   const t = useT();
   const convention = useStore(state => state.convention);
+  const theme = useStore(state => state.theme);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const fileRef = useRef(null);
@@ -53,6 +55,18 @@ function MoreMenu() {
             <ArrowLeftRight size={15} strokeWidth={1.8} />
             {t(flipped ? 'bar.convention.neuro' : 'bar.convention.radio')}
           </button>
+          {compact && (
+            <>
+              <button role="menuitem" onClick={() => { setTheme(theme === 'print' ? 'lightbox' : 'print'); setOpen(false); }}>
+                {theme === 'print' ? <Moon size={15} strokeWidth={1.8} /> : <Sun size={15} strokeWidth={1.8} />}
+                {t(theme === 'print' ? 'bar.theme.lightbox' : 'bar.theme.print')}
+              </button>
+              <button role="menuitem" onClick={() => { setOpen(false); onShare(); }}>
+                <Link2 size={15} strokeWidth={1.8} />
+                {t('bar.share')}
+              </button>
+            </>
+          )}
           <hr />
           <button role="menuitem" onClick={() => { setOpen(false); setState({panel: 'about'}); }}>
             <Info size={15} strokeWidth={1.8} />
@@ -68,6 +82,7 @@ export default function TopBar() {
   const t = useT();
   const lang = useStore(state => state.lang);
   const theme = useStore(state => state.theme);
+  const compact = useMediaQuery('(max-width: 640px)');
 
   const share = async () => {
     const url = `${location.origin}${location.pathname}${encodeUrl(getState())}`;
@@ -88,18 +103,18 @@ export default function TopBar() {
         <button className="btn btn-quiet bar-lang" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} lang={lang === 'zh' ? 'en' : 'zh-CN'}>
           {t('bar.language')}
         </button>
-        <button
+        {!compact && <button
           className="icon-btn"
           onClick={() => setTheme(theme === 'print' ? 'lightbox' : 'print')}
           title={t(theme === 'print' ? 'bar.theme.lightbox' : 'bar.theme.print')}
           aria-label={t(theme === 'print' ? 'bar.theme.lightbox' : 'bar.theme.print')}
         >
           {theme === 'print' ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
-        </button>
-        <button className="icon-btn" onClick={share} title={t('bar.share')} aria-label={t('bar.share')}>
+        </button>}
+        {!compact && <button className="icon-btn" onClick={share} title={t('bar.share')} aria-label={t('bar.share')}>
           <Link2 size={16} strokeWidth={1.8} />
-        </button>
-        <MoreMenu />
+        </button>}
+        <MoreMenu compact={compact} onShare={share} />
       </div>
     </header>
   );

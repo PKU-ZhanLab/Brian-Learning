@@ -10,7 +10,7 @@ const STRINGS = {
   'app.reload': ['重新载入', 'Reload'],
 
   'search.placeholder': ['搜脑区、坐标、论文或功能词', 'Search regions, coordinates, papers or functions'],
-  'search.hint': ['例如：海马 · −38 −22 56 · working memory · Kanwisher', 'Try: hippocampus · −38 −22 56 · working memory · Kanwisher'],
+  'search.hint': ['试试：海马，−38 −22 56，工作记忆，Kanwisher', 'Try hippocampus, −38 −22 56, working memory or Kanwisher'],
   'search.goto': ['定位到这个坐标', 'Go to this coordinate'],
   'search.regions': ['脑区', 'Regions'],
   'search.terms': ['功能词', 'Functions'],
@@ -35,7 +35,7 @@ const STRINGS = {
 
   'layers.title': ['图层', 'Layers'],
   'layers.add': ['添加图谱', 'Add atlas'],
-  'layers.template': ['T1 模板 · MNI152', 'T1 template · MNI152'],
+  'layers.template': ['T1 模板（MNI152）', 'T1 template (MNI152)'],
   'layers.show': ['显示', 'Show'],
   'layers.hide': ['隐藏', 'Hide'],
   'layers.remove': ['移除图层', 'Remove layer'],
@@ -128,7 +128,7 @@ const STRINGS = {
   'papers.sort.year': ['按年份', 'Newest'],
   'papers.csv': ['下载列表 CSV', 'Download list as CSV'],
   'papers.curated': ['人工整理的证据', 'Curated evidence'],
-  'papers.auto': ['坐标数据库 · Neurosynth', 'Coordinate database · Neurosynth'],
+  'papers.auto': ['Neurosynth 坐标数据库', 'Neurosynth coordinate database'],
   'papers.tolerance': ['也计入 ROI 外 {r} mm 内的坐标', 'Also count peaks within {r} mm of the ROI'],
 
   'overlap.lead': ['这个 ROI 的体素在其他图谱中落在哪些脑区。', 'Where the voxels of this ROI fall in every other atlas.'],

@@ -12,9 +12,9 @@ const listeners = new Set();
 
 export function loadRegistry() {
   registryPromise ||= fetchJson('v5/registry.json').then(async registry => {
-    const labelSets = await Promise.all(registry.atlases.map(atlas => fetchJson(atlas.labels)));
-    registry.atlases.forEach((atlas, n) => {
-      atlas.regions = assignColors(labelSets[n]);
+    const labels = await fetchJson('v5/labels.json.gz');
+    registry.atlases.forEach(atlas => {
+      atlas.regions = assignColors(labels[atlas.id]);
       atlas.byId = new Map(atlas.regions.map(region => [region.id, region]));
       atlas.maxId = atlas.regions.reduce((max, region) => Math.max(max, region.id), 0);
       atlas.lut = buildLut(atlas.regions, atlas.maxId);
@@ -97,7 +97,9 @@ export async function loadSurface(file) {
   const indexStart = start + header.vertices * 12;
   const raw = bytes.buffer.slice(indexStart, indexStart + header.triangles * 3 * indexBytes);
   const indices = header.indexType === 'uint16' ? new Uint16Array(raw) : new Uint32Array(raw);
-  return {...header, positions, indices};
+  const maskStart = indexStart + header.triangles * 3 * indexBytes;
+  const cortex = header.cortexMask ? new Uint8Array(bytes.buffer.slice(maskStart, maskStart + header.vertices)) : null;
+  return {...header, positions, indices, cortex};
 }
 
 /**

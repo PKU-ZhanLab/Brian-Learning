@@ -139,6 +139,7 @@ export class BrainScene {
     this.vertexPositions = new Float32Array(vertexTotal * 3);
     this.vertexNormals = new Float32Array(vertexTotal * 3);
     this.shellSamples = new Int32Array(vertexTotal * DEPTHS.length);
+    const isCortex = new Uint8Array(vertexTotal).fill(1);
     let vertexBase = 0, cornerAt = 0;
     surfaces.forEach((surface, n) => {
       const {positions, indices} = surface;
@@ -158,6 +159,7 @@ export class BrainScene {
       // The cerebellum and brainstem meshes are smooth; give them an even, lighter tone.
       if (n >= 2) for (let v = 0; v < convexity.length; v++) convexity[v] = 0.25 + convexity[v] * 0.5;
       shell.dispose();
+      if (surface.cortex) isCortex.set(surface.cortex, vertexBase);
       this.vertexPositions.set(positions, vertexBase * 3);
       this.vertexNormals.set(normals, vertexBase * 3);
       for (let v = 0; v < positions.length / 3; v++) {
@@ -182,6 +184,13 @@ export class BrainScene {
     });
     this.vertexTotal = vertexTotal;
     this.triangleCorners = corners;
+    // Voxels the shells can show: everything within a few millimetres under a surface vertex.
+    // The medial wall is left out: it cuts through deep structures without being their surface.
+    this.nearSurface = new Uint8Array(REF_SIZE);
+    for (let n = 0; n < this.shellSamples.length; n++) {
+      const index = this.shellSamples[n];
+      if (index >= 0 && isCortex[(n / DEPTHS.length) | 0]) this.nearSurface[index] = 1;
+    }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
@@ -385,18 +394,19 @@ export class BrainScene {
       if (this.disposed) return;
       const labels = refLabels(atlas);
       const touched = new Uint32Array(atlas.maxId + 1);
-      for (let n = 0; n < this.shellSamples.length; n++) {
-        const index = this.shellSamples[n];
-        if (index >= 0) touched[labels[index]]++;
-      }
       const sizes = new Uint32Array(atlas.maxId + 1);
-      for (let i = 0; i < REF_SIZE; i++) sizes[labels[i]]++;
+      for (let i = 0; i < REF_SIZE; i++) {
+        const id = labels[i];
+        sizes[id]++;
+        if (this.nearSurface[i]) touched[id]++;
+      }
       const bounds = labelBounds(labels, atlas.maxId);
       const parts = [];
       let vertexTotal = 0, indexTotal = 0;
       for (const region of atlas.regions) {
         const size = sizes[region.id];
-        if (!size || touched[region.id] >= 0.6 * size) continue;
+        // Mostly out of the shells' reach: show it as a solid of its own.
+        if (!size || touched[region.id] >= 0.55 * size) continue;
         const mesh = meshFromLabels(labels, region.id, Array.from(bounds.subarray(region.id * 6, region.id * 6 + 6)));
         if (!mesh) continue;
         parts.push({mesh, region});
@@ -494,7 +504,14 @@ export class BrainScene {
     }
     texture.needsUpdate = true;
     uniforms.uFocusOn.value = 1;
-    this.focusDeep = touched < 12;
+    // Deep when less than about half of the ROI lies where a surface can show it.
+    let voxels = 0, reachable = 0;
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      voxels++;
+      reachable += this.nearSurface[i];
+    }
+    this.focusDeep = touched < 12 || reachable < 0.55 * voxels;
     const key = roi.key;
     whenIdle(() => {
       if (this.disposed || this.focusKey !== key) return;

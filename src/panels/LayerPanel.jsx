@@ -57,13 +57,13 @@ function LayerRow({layer, index, count}) {
           </span>
         )}
         <span className="layer-tools">
-          <button className="icon-btn" disabled={index === 0} onClick={() => moveLayer(layer.id, 1)} aria-label={`${t('layers.up')} · ${title}`} title={t('layers.up')}>
+          <button className="icon-btn" disabled={index === 0} onClick={() => moveLayer(layer.id, 1)} aria-label={`${t('layers.up')}: ${title}`} title={t('layers.up')}>
             <ChevronUp size={14} />
           </button>
-          <button className="icon-btn" disabled={index === count - 1} onClick={() => moveLayer(layer.id, -1)} aria-label={`${t('layers.down')} · ${title}`} title={t('layers.down')}>
+          <button className="icon-btn" disabled={index === count - 1} onClick={() => moveLayer(layer.id, -1)} aria-label={`${t('layers.down')}: ${title}`} title={t('layers.down')}>
             <ChevronDown size={14} />
           </button>
-          <button className="icon-btn" onClick={() => removeLayer(layer.id)} aria-label={`${t('layers.remove')} · ${title}`} title={t('layers.remove')}>
+          <button className="icon-btn" onClick={() => removeLayer(layer.id)} aria-label={`${t('layers.remove')}: ${title}`} title={t('layers.remove')}>
             <X size={14} />
           </button>
         </span>
@@ -82,7 +82,7 @@ function LayerRow({layer, index, count}) {
               <Slider value={layer.threshold} min={0} max={Math.max(layer.max * 0.9, 1)} step={0.1} label={t('layers.threshold')} onChange={threshold => updateLayer(layer.id, {threshold})} />
             </label>
           )}
-          <Slider value={layer.opacity} label={`${t('layers.opacity')} · ${title}`} onChange={opacity => updateLayer(layer.id, {opacity})} />
+          <Slider value={layer.opacity} label={`${t('layers.opacity')}: ${title}`} onChange={opacity => updateLayer(layer.id, {opacity})} />
           <span className="layer-value num">{Math.round(layer.opacity * 100)}</span>
         </div>
       )}
@@ -112,7 +112,7 @@ export function PinsPanel() {
                 <i className="pin-ring" style={{borderColor: `rgb(${PIN_COLORS[n % PIN_COLORS.length].join(',')})`}} />
                 <span>{pinTitle(roi, lang)}</span>
               </button>
-              <button className="icon-btn" onClick={() => togglePin(pin)} aria-label={`${t('focus.unpin')} · ${pinTitle(roi, lang)}`} title={t('focus.unpin')}><X size={13} /></button>
+              <button className="icon-btn" onClick={() => togglePin(pin)} aria-label={`${t('focus.unpin')}: ${pinTitle(roi, lang)}`} title={t('focus.unpin')}><X size={13} /></button>
             </li>
           );
         })}

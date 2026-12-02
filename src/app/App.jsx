@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {focusAt, getState, setFocus, setState, useStore} from './store.js';
-import {translate, useT} from './i18n.js';
+import {regionName, translate, useT} from './i18n.js';
 import {useMediaQuery} from './hooks.js';
 import {loadAtlas, loadRegistry, onAtlasLoaded} from '../data/registry.js';
 import TopBar from '../panels/TopBar.jsx';
@@ -56,6 +56,22 @@ function boot() {
     .catch(error => setState({bootError: String(error?.message || error)}));
 }
 
+/** What is selected, in a few words, for the narrow-screen tab that opens the inspector. */
+function useFocusLabel() {
+  const focus = useStore(state => state.focus);
+  const registry = useStore(state => state.registry);
+  const lang = useStore(state => state.lang);
+  if (!focus || !registry) return '';
+  if (focus.type === 'region') {
+    const region = registry.byId.get(focus.atlasId)?.byId.get(focus.regionId);
+    return region ? regionName(region, lang) : '';
+  }
+  if (focus.type === 'sphere') return translate(lang, 'focus.sphere.title', {r: focus.radius});
+  if (focus.type === 'term') return focus.term;
+  if (focus.type === 'paper') return `PMID ${focus.study}`;
+  return '';
+}
+
 function Toast() {
   const toast = useStore(state => state.toast);
   const lang = useStore(state => state.lang);
@@ -76,6 +92,7 @@ export default function App() {
   const panel = useStore(state => state.panel);
   const sheet = useStore(state => state.sheet);
   const narrow = useMediaQuery('(max-width: 940px)');
+  const focusLabel = useFocusLabel();
 
   useEffect(boot, []);
   useEffect(() => {
@@ -119,7 +136,10 @@ export default function App() {
       {narrow && (
         <nav className="sheet-tabs">
           <button aria-pressed={sheet === 'layers'} onClick={() => setState({sheet: sheet === 'layers' ? null : 'layers'})}>{t('sheet.layers')}</button>
-          <button aria-pressed={sheet === 'inspect'} onClick={() => setState({sheet: sheet === 'inspect' ? null : 'inspect'})}>{t('sheet.inspect')}</button>
+          <button aria-pressed={sheet === 'inspect'} onClick={() => setState({sheet: sheet === 'inspect' ? null : 'inspect'})}>
+            {t('sheet.inspect')}
+            {focusLabel && <b>{focusLabel}</b>}
+          </button>
         </nav>
       )}
       {panel === 'library' && <AtlasLibrary />}

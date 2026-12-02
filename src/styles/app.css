@@ -372,16 +372,32 @@
 
   .sheet-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     background: var(--surface);
     border-top: 1px solid var(--line-soft);
     z-index: 16;
   }
 
   .sheet-tabs button {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 10px;
     font-size: var(--t-body);
     font-weight: 500;
     color: var(--ink-2);
+  }
+
+  .sheet-tabs b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-dense);
+    font-weight: 600;
+    color: var(--eosin);
   }
 
   .sheet-tabs button[aria-pressed='true'] {
