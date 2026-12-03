@@ -1,0 +1,26 @@
+[
+ {
+  "url": "https://raw.githubusercontent.com/neurosynth/neurosynth-data/master/data-neurosynth_version-7_coordinates.tsv.gz",
+  "file": "data-neurosynth_version-7_coordinates.tsv.gz",
+  "sha256": "17135be3e08a0ab045896c77217e8463086543a0817d52a6a88c8e32c1161616",
+  "bytes": 3587167
+ },
+ {
+  "url": "https://raw.githubusercontent.com/neurosynth/neurosynth-data/master/data-neurosynth_version-7_metadata.tsv.gz",
+  "file": "data-neurosynth_version-7_metadata.tsv.gz",
+  "sha256": "8acde7de2a14ee2a12b406e50a8805e83288b0bc78924ddb36879d496dfb757b",
+  "bytes": 1175486
+ },
+ {
+  "url": "https://raw.githubusercontent.com/neurosynth/neurosynth-data/master/data-neurosynth_version-7_vocab-terms_source-abstract_type-tfidf_features.npz",
+  "file": "data-neurosynth_version-7_vocab-terms_source-abstract_type-tfidf_features.npz",
+  "sha256": "1b3359eebcbc8557340583788b3855031ea21361e87c265cb8fc540d9b6c4edd",
+  "bytes": 9896293
+ },
+ {
+  "url": "https://raw.githubusercontent.com/neurosynth/neurosynth-data/master/data-neurosynth_version-7_vocab-terms_vocabulary.txt",
+  "file": "data-neurosynth_version-7_vocab-terms_vocabulary.txt",
+  "sha256": "71c1858c5eb1bcc79854198bbca234569731efdc382c6205a9e46495379614af",
+  "bytes": 33799
+ }
+]
