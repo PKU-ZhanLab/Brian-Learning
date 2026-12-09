@@ -1,7 +1,10 @@
-import {lazy, Suspense} from 'react';
+import {lazy, Suspense, useEffect, useRef} from 'react';
 import {Box, Columns3, LayoutPanelTop} from 'lucide-react';
 import {setView, useStore} from '../app/store.js';
+import {useElementSize} from '../app/hooks.js';
 import {useT} from '../app/i18n.js';
+import {themeOf} from '../app/theme.js';
+import {paintGround} from './ground.js';
 import SliceView from './SliceView.jsx';
 
 const Brain3D = lazy(() => import('./Brain3D.jsx'));
@@ -12,10 +15,25 @@ const LAYOUTS = [
   ['slices', Columns3],
 ];
 
+function Ground() {
+  const ref = useRef(null);
+  const size = useElementSize(ref);
+  const theme = useStore(state => state.theme);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas || size.width < 2 || size.height < 2) return undefined;
+    const frame = requestAnimationFrame(() => paintGround(canvas, Math.round(size.width), Math.round(size.height), themeOf(theme).ground));
+    return () => cancelAnimationFrame(frame);
+  }, [size.width, size.height, theme]);
+  return <canvas className="stage-ground" ref={ref} aria-hidden="true" />;
+}
+
 export default function Stage() {
   const t = useT();
   const layout = useStore(state => state.layout);
   return (
+    <>
+    <Ground />
     <div className={`stage-grid layout-${layout}`}>
       {layout !== 'slices' && (
         <section className="stage-3d" aria-label={t('view.3d.aria')}>
@@ -39,5 +57,6 @@ export default function Stage() {
         ))}
       </div>
     </div>
+    </>
   );
 }

@@ -3,7 +3,7 @@ import {maskToNifti} from '../../src/engine/export.js';
 import {sphereMask} from '../../src/engine/grid.js';
 
 test.beforeEach(async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('neuroatlas.prefs.v5', JSON.stringify({lang: 'en', theme: 'lightbox'})));
+  await page.addInitScript(() => localStorage.setItem('neuroatlas.prefs.v5', JSON.stringify({lang: 'en', theme: 'giverny'})));
 });
 
 const inspector = page => page.getByLabel('Inspect');

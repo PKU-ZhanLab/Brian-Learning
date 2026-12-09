@@ -46,7 +46,7 @@ export default function CompareView() {
                       </button>
                     </th>
                     {matrix[i].map((cell, j) => (
-                      <td key={j} className="num" style={cell ? {background: `color-mix(in srgb, var(--golgi) ${Math.round(cell.dice * 70)}%, transparent)`} : undefined} title={cell ? `${t('compare.shared')} ${formatVolume(cell.both * 8, lang)}` : undefined}>
+                      <td key={j} className="num" style={cell ? {background: `color-mix(in srgb, var(--sun) ${Math.round(cell.dice * 70)}%, transparent)`} : undefined} title={cell ? `${t('compare.shared')} ${formatVolume(cell.both * 8, lang)}` : undefined}>
                         {cell ? cell.dice.toFixed(2) : '·'}
                       </td>
                     ))}

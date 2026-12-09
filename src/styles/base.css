@@ -13,12 +13,13 @@ body,
 }
 
 body {
-  background: var(--stage);
+  background: var(--surface);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--t-base);
   line-height: 1.45;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow: hidden;
@@ -46,13 +47,14 @@ button:disabled {
 }
 
 a {
-  color: var(--luxol);
+  color: var(--cobalt);
   text-decoration: none;
 }
 
 a:hover {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 h1,
@@ -75,13 +77,13 @@ ol {
 }
 
 :focus-visible {
-  outline: 2px solid var(--luxol);
+  outline: 2px solid var(--cobalt);
   outline-offset: 1px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 ::selection {
-  background: var(--luxol-wash);
+  background: var(--cobalt-wash);
 }
 
 /* Thin scrollbars that sit inside the panels instead of beside them. */
@@ -106,13 +108,13 @@ ol {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: 29px;
+  padding: 0 11px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface-2);
+  background: var(--field);
   color: var(--ink);
-  font-size: var(--t-small);
+  font-size: var(--t-base);
   font-weight: 500;
   white-space: nowrap;
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
@@ -123,15 +125,15 @@ ol {
 }
 
 .btn-primary {
-  background: var(--luxol);
-  border-color: var(--luxol);
-  color: var(--luxol-ink);
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--cobalt-ink);
   font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--luxol);
-  filter: brightness(1.08);
+  background: var(--cobalt);
+  filter: brightness(1.1);
 }
 
 .btn-quiet {
@@ -161,8 +163,8 @@ ol {
 }
 
 .icon-btn[aria-pressed='true'] {
-  background: var(--luxol-wash);
-  color: var(--luxol);
+  background: var(--cobalt-wash);
+  color: var(--cobalt);
 }
 
 .field {
@@ -171,7 +173,7 @@ ol {
   padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--stage-2);
+  background: var(--field);
   color: var(--ink);
   font-size: var(--t-base);
 }
@@ -182,16 +184,15 @@ ol {
 
 .field:focus {
   outline: none;
-  border-color: var(--luxol);
-  box-shadow: 0 0 0 2px var(--luxol-wash);
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 2px var(--cobalt-wash);
 }
 
 .seg {
   display: inline-flex;
   padding: 2px;
   border-radius: var(--radius);
-  background: var(--stage-2);
-  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
 }
 
 .seg > button {
@@ -210,8 +211,9 @@ ol {
 
 .seg > button[aria-pressed='true'],
 .seg > button[aria-selected='true'] {
-  background: var(--surface-3);
+  background: var(--field);
   color: var(--ink);
+  box-shadow: 0 1px 2px var(--shade);
 }
 
 .swatch {
@@ -233,7 +235,7 @@ ol {
 
 .skeleton {
   height: 12px;
-  border-radius: 2px;
+  border-radius: 6px;
   background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;

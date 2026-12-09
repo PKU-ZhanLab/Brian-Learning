@@ -8,7 +8,8 @@
 }
 
 .panel-head h2 {
-  font-size: var(--t-body);
+  font-family: var(--font-plate);
+  font-size: 16.5px;
   font-weight: 600;
 }
 
@@ -50,7 +51,7 @@
   bottom: 7px;
   width: 2px;
   border-radius: 1px;
-  background: var(--luxol);
+  background: var(--cobalt);
 }
 
 .layer-top {
@@ -167,31 +168,33 @@
 .slider::-webkit-slider-runnable-track {
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--ink-2) var(--fill, 50%), var(--surface-3) var(--fill, 50%));
+  background: linear-gradient(to right, var(--ink-3) var(--fill, 50%), var(--surface-3) var(--fill, 50%));
 }
 
 .slider::-moz-range-track {
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--ink-2) var(--fill, 50%), var(--surface-3) var(--fill, 50%));
+  background: linear-gradient(to right, var(--ink-3) var(--fill, 50%), var(--surface-3) var(--fill, 50%));
 }
 
 .slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 11px;
-  height: 11px;
-  margin-top: -4px;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
   border-radius: 50%;
-  border: 0;
+  border: 2px solid var(--surface);
   background: var(--ink);
+  box-shadow: 0 1px 3px var(--shade);
 }
 
 .slider::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  border: 0;
+  border: 2px solid var(--surface);
   background: var(--ink);
+  box-shadow: 0 1px 3px var(--shade);
 }
 
 @media (hover: none) {
@@ -204,7 +207,8 @@
 
 .pins {
   flex: none;
-  padding: 8px 12px 10px 16px;
+  margin: 0 8px;
+  padding: 8px 4px 10px 8px;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -265,13 +269,14 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  margin: 0 8px;
   border-top: 1px solid var(--line-soft);
 }
 
 .regions-head {
   display: grid;
   gap: 6px;
-  padding: 10px 12px 8px;
+  padding: 10px 4px 8px;
 }
 
 .regions-head h2 {
@@ -289,7 +294,7 @@
 .regions-scroll {
   flex: 1;
   overflow: auto;
-  padding: 0 8px 14px;
+  padding: 0 0 14px;
 }
 
 .regions-group h3 {
@@ -332,8 +337,8 @@
 }
 
 .region-row[aria-current='true'] {
-  background: var(--eosin-wash);
-  box-shadow: inset 2px 0 0 var(--eosin);
+  background: var(--rose-wash);
+  box-shadow: inset 2px 0 0 var(--rose);
   color: var(--ink);
 }
 
@@ -351,9 +356,10 @@
   min-height: 100%;
 }
 
+/* Where you are reads as a slightly deeper band of the mount. */
 .here {
   padding: 12px 16px 12px;
-  border-bottom: 1px solid var(--line-soft);
+  background: color-mix(in oklab, var(--surface-2) 60%, var(--surface));
 }
 
 .here-coords {
@@ -369,9 +375,11 @@
 }
 
 .coord > span {
-  font-size: var(--t-small);
+  font-family: var(--font-plate);
+  font-style: italic;
+  font-size: var(--t-base);
   font-weight: 600;
-  color: var(--golgi);
+  color: var(--sun-ink);
 }
 
 .coord input {
@@ -393,7 +401,7 @@
 
 .coord input:focus {
   outline: none;
-  border-bottom-color: var(--luxol);
+  border-bottom-color: var(--cobalt);
 }
 
 .here-unit {
@@ -458,8 +466,8 @@ button.conc-row:hover {
 }
 
 .conc-row[aria-current='true'] {
-  background: var(--eosin-wash);
-  box-shadow: inset 2px 0 0 var(--eosin);
+  background: var(--rose-wash);
+  box-shadow: inset 2px 0 0 var(--rose);
 }
 
 .conc-row.is-empty .conc-name,
@@ -475,7 +483,7 @@ button.conc-row:hover {
 
 .focus {
   flex: 1;
-  padding: 16px 16px 28px;
+  padding: 18px 16px 28px;
 }
 
 .focus-empty p {
@@ -505,17 +513,18 @@ button.conc-row:hover {
 .focus-title {
   margin: 4px 0 2px;
   font-family: var(--font-plate);
-  font-size: var(--t-title);
+  font-size: var(--t-display);
   font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.005em;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .focus-alt {
   font-family: var(--font-plate);
   font-style: italic;
-  font-size: var(--t-body);
+  font-size: var(--t-lead);
+  line-height: 1.3;
   color: var(--ink-2);
 }
 
@@ -532,7 +541,7 @@ button.conc-row:hover {
 }
 
 .focus-facts dd {
-  font-size: var(--t-base);
+  font-size: var(--t-body);
   color: var(--ink);
 }
 
@@ -541,7 +550,7 @@ button.conc-row:hover {
   padding: 0 2px;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: var(--stage-2);
+  background: var(--field);
   font-size: var(--t-small);
 }
 
@@ -564,7 +573,7 @@ button.conc-row:hover {
   margin-bottom: -1px;
   padding: 8px 0 9px;
   border-bottom: 2px solid transparent;
-  font-size: var(--t-base);
+  font-size: var(--t-body);
   font-weight: 500;
   color: var(--ink-3);
   white-space: nowrap;
@@ -592,7 +601,7 @@ button.conc-row:hover {
 .tab-lead {
   margin-bottom: 12px;
   max-width: 46ch;
-  font-size: var(--t-small);
+  font-size: var(--t-base);
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -622,7 +631,7 @@ button.conc-row:hover {
 }
 
 .link-row:hover > span {
-  color: var(--luxol);
+  color: var(--cobalt);
 }
 
 /* ---- Tables used by overlap, function and compare ----------------------- */
@@ -638,8 +647,8 @@ button.conc-row:hover {
 .overlap-table caption {
   padding-bottom: 4px;
   text-align: left;
-  font-family: var(--font-dense);
-  font-size: var(--t-base);
+  font-family: var(--font-plate);
+  font-size: var(--t-body);
   font-weight: 600;
   color: var(--ink);
 }
@@ -679,7 +688,7 @@ button.conc-row:hover {
 }
 
 .overlap-table tbody tr:hover th .link-row > span {
-  color: var(--luxol);
+  color: var(--cobalt);
 }
 
 .bar-cell {
@@ -728,20 +737,22 @@ button.conc-row:hover {
 }
 
 .term-row:hover .term-name {
-  color: var(--luxol);
+  color: var(--cobalt);
 }
 
+/* Each association is one stroke of the brush: loaded at the end, dry at the start. */
 .term-bar {
-  height: 6px;
-  border-radius: 1px;
-  background: var(--surface-3);
+  height: 7px;
+  border-radius: 4px;
+  background: var(--surface-2);
   overflow: hidden;
 }
 
 .term-bar > i {
   display: block;
   height: 100%;
-  background: var(--golgi);
+  border-radius: 2px 5px 5px 2px / 2px 4px 4px 2px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--sun) 30%, transparent), var(--sun) 70%);
 }
 
 .term-z {
@@ -802,12 +813,12 @@ button.conc-row:hover {
 .paper-title {
   font-family: var(--font-plate);
   font-size: var(--t-body);
-  line-height: 1.32;
+  line-height: 1.36;
   color: var(--ink);
 }
 
 .paper:hover .paper-title {
-  color: var(--luxol);
+  color: var(--cobalt);
 }
 
 .paper-meta {
@@ -824,7 +835,7 @@ button.conc-row:hover {
 }
 
 .paper-meta .hits {
-  color: var(--eosin);
+  color: var(--rose);
 }
 
 .chip {
@@ -850,8 +861,9 @@ button.conc-row:hover {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  margin: 18px 0 6px;
-  font-size: var(--t-base);
+  margin: 20px 0 6px;
+  font-family: var(--font-plate);
+  font-size: var(--t-body);
   font-weight: 600;
 }
 
@@ -860,6 +872,7 @@ button.conc-row:hover {
 }
 
 .section-title small {
+  font-family: var(--font-ui);
   font-size: var(--t-small);
   font-weight: 400;
   color: var(--ink-3);
@@ -868,8 +881,9 @@ button.conc-row:hover {
 /* ---- Paper and term views ----------------------------------------------- */
 
 .paper-head .focus-title {
-  font-size: 19px;
+  font-size: var(--t-title);
   font-weight: 600;
+  line-height: 1.24;
 }
 
 .paper-authors {
@@ -905,7 +919,7 @@ button.conc-row:hover {
 }
 
 .peak-table button:hover {
-  color: var(--luxol);
+  color: var(--cobalt);
 }
 
 .peak-table .where {
@@ -950,9 +964,11 @@ button.conc-row:hover {
 /* ---- Library and about --------------------------------------------------- */
 
 .library-group h3 {
-  margin: 22px 0 4px;
-  font-size: var(--t-base);
-  font-weight: 600;
+  margin: 24px 0 4px;
+  font-family: var(--font-plate);
+  font-style: italic;
+  font-size: var(--t-body);
+  font-weight: 500;
   color: var(--ink-2);
 }
 
@@ -971,7 +987,7 @@ button.conc-row:hover {
 
 .library-main h4 {
   font-family: var(--font-plate);
-  font-size: var(--t-lead);
+  font-size: 19px;
   font-weight: 600;
 }
 
@@ -1000,7 +1016,7 @@ button.conc-row:hover {
 
 .library-main summary {
   cursor: pointer;
-  color: var(--luxol);
+  color: var(--cobalt);
   width: fit-content;
 }
 
@@ -1149,8 +1165,8 @@ button.chip:hover {
 
 button.chip[aria-pressed='true'],
 .chip.is-modality {
-  border-color: var(--luxol);
-  color: var(--luxol);
+  border-color: var(--cobalt);
+  color: var(--cobalt);
 }
 
 .curated-item {
@@ -1215,8 +1231,8 @@ button.chip[aria-pressed='true'],
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--surface-2);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+  background: var(--field);
+  box-shadow: 0 22px 48px -18px var(--shade), 0 2px 6px var(--shade);
 }
 
 .menu button,
@@ -1235,7 +1251,7 @@ button.chip[aria-pressed='true'],
 
 .menu button:hover,
 .menu label:hover {
-  background: var(--surface-3);
+  background: var(--surface-2);
 }
 
 .menu hr {

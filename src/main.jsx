@@ -1,14 +1,15 @@
 import {Component, StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow/latin-500.css';
-import '@fontsource/barlow/latin-600.css';
-import '@fontsource/barlow-semi-condensed/latin-400.css';
-import '@fontsource/barlow-semi-condensed/latin-500.css';
-import '@fontsource/barlow-semi-condensed/latin-600.css';
-import '@fontsource/stix-two-text/latin-400.css';
-import '@fontsource/stix-two-text/latin-400-italic.css';
-import '@fontsource/stix-two-text/latin-600.css';
+// Interface: Alegreya Sans. Names and titles: Spectral (Production Type, Paris).
+// Chinese titles use Noto Serif SC, which App loads only when the page is in Chinese.
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/spectral/latin-400.css';
+import '@fontsource/spectral/latin-400-italic.css';
+import '@fontsource/spectral/latin-500.css';
+import '@fontsource/spectral/latin-500-italic.css';
+import '@fontsource/spectral/latin-600.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';

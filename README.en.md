@@ -23,7 +23,7 @@ Everything runs in the browser. There are no accounts and no server, and an imag
 | Bring your own | Import a NIfTI label image or mask and it becomes a queryable atlas; import a statistical map and it becomes a thresholded layer. |
 | Compare and export | Pin up to 8 ROIs for pairwise Dice. Export an ROI as NIfTI, a paper list as CSV, the 3D view as PNG. |
 | Share | Layers, selection and view live in the URL; copy the link to share exactly what you see. |
-| Language and theme | Chinese and English; a dark viewing theme and a white one for figures. |
+| Language and theme | Chinese and English; a morning (light) and an evening (dark) theme after Monet. |
 
 ## Data
 

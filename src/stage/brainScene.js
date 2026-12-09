@@ -7,7 +7,7 @@ import {getLoadedAtlas, loadSurface, refLabels} from '../data/registry.js';
 import {REF_GRID, REF_SIZE, refIndex, sampleLinear} from '../engine/grid.js';
 import {vertexConvexity} from '../engine/curvature.js';
 import {labelBounds, meshFromLabels, signedVolume} from '../engine/surfacenets.js';
-import {THEME} from '../app/theme.js';
+import {DEFAULT_THEME, themeOf} from '../app/theme.js';
 import {LUT_WIDTH, MAP_SLOTS, SLOTS, createBrainMaterial} from './brainMaterial.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -36,7 +36,8 @@ export class BrainScene {
   constructor(host, callbacks) {
     this.host = host;
     this.callbacks = callbacks;
-    this.renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+    // Transparent, so the painted ground of the stage shows round the brain.
+    this.renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
     if (!this.renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is required');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.canvas = this.renderer.domElement;
@@ -47,10 +48,12 @@ export class BrainScene {
     this.camera.up.set(0, 0, 1);
     this.camera.position.copy(CENTRE).addScaledVector(HOME, DISTANCE);
     this.scene.add(this.camera);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x56627a, 1.5));
+    this.hemisphere = new THREE.HemisphereLight(0xffffff, 0x56627a, 1.5);
+    this.scene.add(this.hemisphere);
     const headlight = new THREE.DirectionalLight(0xffffff, 1.6);
     headlight.position.set(0.25, 0.5, 1);
     this.camera.add(headlight);
+    this.headlight = headlight;
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.target.copy(CENTRE);
@@ -93,7 +96,7 @@ export class BrainScene {
     this.focusDeep = false;
     this.pointCount = 0;
     this.glass = false;
-    this.themeName = 'lightbox';
+    this.themeName = DEFAULT_THEME;
     this.needsRender = true;
     this.disposed = false;
 
@@ -264,19 +267,28 @@ export class BrainScene {
 
   setTheme(name) {
     this.themeName = name;
-    const theme = THEME[name];
-    this.renderer.setClearColor(new THREE.Color().setRGB(theme.stage[0] / 255, theme.stage[1] / 255, theme.stage[2] / 255, THREE.SRGBColorSpace), 1);
-    this.marker.material.color.setRGB(theme.golgi[0] / 255, theme.golgi[1] / 255, theme.golgi[2] / 255, THREE.SRGBColorSpace);
+    const theme = themeOf(name);
+    this.renderer.setClearColor(0x000000, 0);
+    this.marker.material.color.setRGB(theme.sun[0] / 255, theme.sun[1] / 255, theme.sun[2] / 255, THREE.SRGBColorSpace);
+    // Deep structures are lit like the cortex: warm key light, violet from below.
+    this.hemisphere.color.setHex(theme.sky);
+    this.hemisphere.groundColor.setHex(theme.earth);
+    this.headlight.color.setHex(theme.key);
+    const rose = new THREE.Color().setRGB(theme.rose[0] / 255, theme.rose[1] / 255, theme.rose[2] / 255, THREE.SRGBColorSpace);
+    this.focusMaterial.color.copy(rose);
+    this.focusMaterial.emissive.copy(rose).multiplyScalar(0.22);
+    this.pointMaterial.color.copy(rose);
+    this.pointMaterial.emissive.copy(rose).multiplyScalar(0.18);
     this.invalidate();
     if (!this.material) return;
     const uniforms = this.material.uniforms;
     uniforms.uBase.value.set(...theme.cortex);
     uniforms.uSulcus.value.set(...theme.sulcus);
-    uniforms.uEosin.value.set(theme.eosin[0] / 255, theme.eosin[1] / 255, theme.eosin[2] / 255);
+    uniforms.uRose.value.set(theme.rose[0] / 255, theme.rose[1] / 255, theme.rose[2] / 255);
     uniforms.uHover.value.set(theme.hover[0] / 255, theme.hover[1] / 255, theme.hover[2] / 255);
-    const eosin = new THREE.Color().setRGB(theme.eosin[0] / 255, theme.eosin[1] / 255, theme.eosin[2] / 255, THREE.SRGBColorSpace);
-    this.focusMaterial.color.copy(eosin);
-    this.pointMaterial.color.copy(eosin);
+    uniforms.uLight.value.set(...theme.light);
+    uniforms.uShadow.value.set(...theme.shadow);
+    uniforms.uBounce.value.set(...theme.bounce);
     this.invalidate();
   }
 

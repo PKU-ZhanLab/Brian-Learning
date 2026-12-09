@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 
 test.beforeEach(async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('neuroatlas.prefs.v5', JSON.stringify({lang: 'en', theme: 'lightbox'})));
+  await page.addInitScript(() => localStorage.setItem('neuroatlas.prefs.v5', JSON.stringify({lang: 'en', theme: 'giverny'})));
 });
 
 const inspector = page => page.getByLabel('Inspect');

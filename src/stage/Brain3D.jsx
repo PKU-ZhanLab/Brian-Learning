@@ -139,7 +139,7 @@ export default function Brain3D() {
 
   return (
     <>
-      <div className="brain-host" ref={hostRef} role="application" aria-label={t('view.3d.aria')} />
+      <div className={`brain-host${status === 'ready' ? ' is-ready' : ''}`} ref={hostRef} role="application" aria-label={t('view.3d.aria')} />
       {status === 'loading' && <p className="stage-note" role="status">{t('stage.loading3d')}</p>}
       {status === 'failed' && <p className="stage-note">{t('stage.webgl')}</p>}
       {status === 'ready' && (

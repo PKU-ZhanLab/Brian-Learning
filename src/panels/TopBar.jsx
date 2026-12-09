@@ -7,6 +7,8 @@ import {useMediaQuery} from '../app/hooks.js';
 import {importImage} from '../app/importImage.js';
 import Search from './Search.jsx';
 
+const otherTheme = theme => (theme === 'giverny' ? 'soleil' : 'giverny');
+
 function MoreMenu({compact, onShare}) {
   const t = useT();
   const convention = useStore(state => state.convention);
@@ -57,9 +59,9 @@ function MoreMenu({compact, onShare}) {
           </button>
           {compact && (
             <>
-              <button role="menuitem" onClick={() => { setTheme(theme === 'print' ? 'lightbox' : 'print'); setOpen(false); }}>
-                {theme === 'print' ? <Moon size={15} strokeWidth={1.8} /> : <Sun size={15} strokeWidth={1.8} />}
-                {t(theme === 'print' ? 'bar.theme.lightbox' : 'bar.theme.print')}
+              <button role="menuitem" onClick={() => { setTheme(otherTheme(theme)); setOpen(false); }}>
+                {theme === 'giverny' ? <Moon size={15} strokeWidth={1.8} /> : <Sun size={15} strokeWidth={1.8} />}
+                {t(`bar.theme.${otherTheme(theme)}`)}
               </button>
               <button role="menuitem" onClick={() => { setOpen(false); onShare(); }}>
                 <Link2 size={15} strokeWidth={1.8} />
@@ -105,11 +107,11 @@ export default function TopBar() {
         </button>
         {!compact && <button
           className="icon-btn"
-          onClick={() => setTheme(theme === 'print' ? 'lightbox' : 'print')}
-          title={t(theme === 'print' ? 'bar.theme.lightbox' : 'bar.theme.print')}
-          aria-label={t(theme === 'print' ? 'bar.theme.lightbox' : 'bar.theme.print')}
+          onClick={() => setTheme(otherTheme(theme))}
+          title={t(`bar.theme.${otherTheme(theme)}`)}
+          aria-label={t(`bar.theme.${otherTheme(theme)}`)}
         >
-          {theme === 'print' ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
+          {theme === 'giverny' ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}
         </button>}
         {!compact && <button className="icon-btn" onClick={share} title={t('bar.share')} aria-label={t('bar.share')}>
           <Link2 size={16} strokeWidth={1.8} />

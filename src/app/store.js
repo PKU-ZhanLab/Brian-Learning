@@ -2,6 +2,7 @@
 // selectors can return stored references and React re-renders only on change.
 import {useSyncExternalStore} from 'react';
 import {decodeUrl, encodeUrl} from './url.js';
+import {DEFAULT_THEME, THEMES} from './theme.js';
 import {getLoadedAtlas, labelAt, loadAtlas} from '../data/registry.js';
 
 const PREFS_KEY = 'neuroatlas.prefs.v5';
@@ -24,7 +25,8 @@ export const DEFAULT_LAYERS = [
 
 const initial = {
   lang: prefs.lang || browserLang,
-  theme: prefs.theme || 'lightbox',
+  // Themes before 5.0 (lightbox, print) fall back to the default morning light.
+  theme: THEMES.includes(prefs.theme) ? prefs.theme : DEFAULT_THEME,
   convention: prefs.convention || 'neuro',
   registry: null,
   atlasTick: 0,

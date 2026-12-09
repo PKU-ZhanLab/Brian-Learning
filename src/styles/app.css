@@ -1,4 +1,7 @@
-/* Shell: a bar, the stage, and a column either side of it. */
+/*
+  Shell: the stage is the painting, and the bar and the two columns are its
+  mount. They share one surface and are told apart by tone, not by rules.
+*/
 
 .app {
   display: grid;
@@ -7,7 +10,7 @@
   height: 100%;
   width: 100%;
   overflow: hidden;
-  background: var(--stage);
+  background: var(--surface);
 }
 
 .boot {
@@ -22,7 +25,8 @@
 .boot h1 {
   font-family: var(--font-plate);
   font-size: var(--t-display);
-  font-weight: 600;
+  font-style: italic;
+  font-weight: 500;
 }
 
 .boot p {
@@ -39,18 +43,19 @@
   gap: var(--s-4);
   padding: 0 var(--s-3) 0 var(--s-4);
   background: var(--surface);
-  border-bottom: 1px solid var(--line-soft);
   position: relative;
   z-index: 20;
 }
 
+/* Set like a painter's signature: italic, in the ink of the picture. */
 .brand {
   flex: none;
   width: calc(var(--left-w) - var(--s-4) - var(--s-4));
   font-family: var(--font-plate);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.005em;
   color: var(--ink);
 }
 
@@ -79,17 +84,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 0 8px 0 10px;
+  height: 34px;
+  padding: 0 8px 0 11px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--stage-2);
+  background: var(--field);
   color: var(--ink-3);
 }
 
 .search:focus-within {
-  border-color: var(--luxol);
-  box-shadow: 0 0 0 2px var(--luxol-wash);
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 2px var(--cobalt-wash);
 }
 
 .search input {
@@ -133,10 +138,10 @@
   top: calc(100% + 6px);
   left: -1px;
   right: -1px;
-  background: var(--surface-2);
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 22px 48px -18px var(--shade), 0 2px 6px var(--shade);
   z-index: 30;
 }
 
@@ -175,7 +180,7 @@
 }
 
 .search-item[aria-selected='true'] {
-  background: var(--surface-3);
+  background: var(--surface-2);
 }
 
 .search-title {
@@ -231,22 +236,32 @@
   background: var(--surface);
 }
 
-.side-left {
-  border-right: 1px solid var(--line-soft);
-}
-
 .side-right {
-  border-left: 1px solid var(--line-soft);
   overflow: auto;
 }
 
+/* The painting sits in its mount with a little of the mount showing below. */
 .stage {
   position: relative;
   min-width: 0;
   min-height: 0;
+  margin-bottom: var(--mount);
   overflow: hidden;
+  border-radius: 3px;
   background: var(--stage);
   container-type: size;
+  box-shadow: 0 0 0 1px var(--line-soft);
+}
+
+/* A soft inner shadow where the canvas meets the mount. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 14px -6px var(--shade);
+  pointer-events: none;
 }
 
 /* ---- Dialogs ------------------------------------------------------------- */
@@ -269,7 +284,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 40px 90px -30px var(--shade), 0 4px 14px var(--shade);
   outline: none;
 }
 
@@ -281,8 +296,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 14px 12px 22px;
-  border-bottom: 1px solid var(--line-soft);
+  padding: 16px 14px 10px 24px;
 }
 
 .dialog-head h2 {
@@ -293,7 +307,7 @@
 
 .dialog-body {
   overflow: auto;
-  padding: 16px 22px 26px;
+  padding: 6px 24px 28px;
 }
 
 .dialog-lead {
@@ -311,10 +325,10 @@
   padding: 8px 14px;
   border-radius: var(--radius);
   background: var(--ink);
-  color: var(--stage);
+  color: var(--surface);
   font-size: var(--t-base);
   font-weight: 500;
-  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 30px -10px var(--shade);
 }
 
 /* ---- Narrow screens: the brain stays on top, panels become sheets -------- */
@@ -338,7 +352,13 @@
 
   .brand {
     width: auto;
-    font-size: 17px;
+    font-size: 19px;
+  }
+
+  .stage {
+    margin-bottom: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .bar {
@@ -375,9 +395,8 @@
     height: min(64vh, 620px);
     z-index: 15;
     border: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 12px 12px 0 0;
-    box-shadow: 0 -18px 40px -16px rgba(0, 0, 0, 0.6);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -18px 40px -16px var(--shade);
     transform: translateY(110%);
     transition: transform 220ms var(--ease);
     overflow: auto;
@@ -392,7 +411,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     background: var(--surface);
-    border-top: 1px solid var(--line-soft);
     z-index: 16;
   }
 
@@ -415,12 +433,12 @@
     white-space: nowrap;
     font-family: var(--font-dense);
     font-weight: 600;
-    color: var(--eosin);
+    color: var(--rose);
   }
 
   .sheet-tabs button[aria-pressed='true'] {
     color: var(--ink);
-    box-shadow: inset 0 2px 0 var(--luxol);
+    box-shadow: inset 0 2px 0 var(--ink);
   }
 
   .scrim {
@@ -432,6 +450,6 @@
   .dialog.is-wide {
     width: 100%;
     max-height: 92vh;
-    border-radius: 12px 12px 0 0;
+    border-radius: 14px 14px 0 0;
   }
 }

@@ -2,14 +2,24 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {getState, setCursor, setHover, useStore} from '../app/store.js';
 import {useElementSize, useFocusRoi, useTemplate} from '../app/hooks.js';
 import {regionName, useT} from '../app/i18n.js';
-import {THEME} from '../app/theme.js';
+import {themeOf} from '../app/theme.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
-import {COLORMAPS, PIN_COLORS} from '../engine/colors.js';
+import {COLORMAPS, PIN_COLORS, ramp} from '../engine/colors.js';
 import {REF_GRID} from '../engine/grid.js';
 import {resolveRoi} from '../engine/roi.js';
 import {BOUNDS, VIEWS, makeFrame, pixelToWorld, renderSlice, viewExtent} from './sliceRender.js';
 
 const MAX_IMAGE_PIXELS = 420_000;
+
+// The T1 template in the theme's light: violet shadows to warm whites, never grey.
+const tones = new Map();
+function templateTone(theme) {
+  if (!tones.has(theme)) {
+    const [dark, mid, light] = theme.template;
+    tones.set(theme, ramp([[0, dark], [0.45, mid], [1, light]]));
+  }
+  return tones.get(theme);
+}
 const AXIS_NAMES = ['x', 'y', 'z'];
 
 const clampPoint = point => [
@@ -27,7 +37,7 @@ function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers)
   ctx.lineWidth = dpr;
   ctx.strokeStyle = theme.tick;
   ctx.fillStyle = theme.tickText;
-  ctx.font = `${Math.round(10 * dpr)}px "Barlow Semi Condensed", sans-serif`;
+  ctx.font = `${Math.round(10.5 * dpr)}px "Alegreya Sans", sans-serif`;
   const labelEvery = k / dpr >= 2 ? 20 : 40;
   ctx.beginPath();
   for (let mm = Math.ceil(frame.bu[0] / 10) * 10; mm <= frame.bu[1]; mm += 10) {
@@ -61,7 +71,7 @@ function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers)
   // Reported coordinates near this plane fade with distance from it.
   for (const layer of pointLayers) {
     const points = layer.points;
-    const [r, g, b] = layer.color || theme.eosin;
+    const [r, g, b] = layer.color || theme.rose;
     for (let n = 0; n < points.length; n += 3) {
       const distance = Math.abs(points[n + frame.w] - cursor[frame.w]);
       if (distance > 7) continue;
@@ -73,7 +83,7 @@ function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers)
       ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.25 + 0.7 * near})`;
       ctx.fill();
       ctx.lineWidth = dpr;
-      ctx.strokeStyle = `rgba(8, 12, 20, ${0.5 * near + 0.2})`;
+      ctx.strokeStyle = `rgba(42, 39, 80, ${0.45 * near + 0.2})`;
       ctx.stroke();
     }
   }
@@ -82,8 +92,8 @@ function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers)
   const cx = Math.round(toX(cursor[frame.u])) + 0.5 * dpr;
   const cy = Math.round(toY(cursor[frame.v])) + 0.5 * dpr;
   const gap = 7 * dpr;
-  const [gr, gg, gb] = theme.golgi;
-  ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, 0.85)`;
+  const [gr, gg, gb] = theme.sun;
+  ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, 0.9)`;
   ctx.lineWidth = dpr;
   ctx.beginPath();
   ctx.moveTo(cx, 0);
@@ -143,7 +153,7 @@ export default function SliceView({view}) {
     drawRef.current = () => {
       const canvas = canvasRef.current;
       if (!canvas || !geometry) return;
-      const theme = THEME[themeName];
+      const theme = themeOf(themeName);
       const frame = makeFrame(view, cursor, geometry.imageScale, convention);
       frameRef.current = frame;
       if (canvas.width !== geometry.width || canvas.height !== geometry.height) {
@@ -159,7 +169,7 @@ export default function SliceView({view}) {
       const store = cache.current;
       if (store.key !== key) {
         const items = [];
-        if (template) items.push({type: 'template', grid: template.grid, data: template.data});
+        if (template) items.push({type: 'template', grid: template.grid, data: template.data, tone: templateTone(theme)});
         for (const layer of layers) {
           if (!layer.visible) continue;
           if (layer.kind === 'atlas') {
@@ -186,7 +196,7 @@ export default function SliceView({view}) {
             items.push({type: 'match', grid: atlas.grid, data: atlas.data, value: hover.regionId, color: theme.hover, line: 0.85, thick: false});
           }
         }
-        if (roi) items.push({type: 'match', grid: roi.grid, data: roi.data, value: roi.value, color: theme.eosin, fill: 0.16, line: 1, thick: true});
+        if (roi) items.push({type: 'match', grid: roi.grid, data: roi.data, value: roi.value, color: theme.rose, fill: 0.16, line: 1, thick: true});
 
         if (!store.canvas) store.canvas = document.createElement('canvas');
         if (store.canvas.width !== frame.W || store.canvas.height !== frame.H) {
@@ -196,11 +206,13 @@ export default function SliceView({view}) {
         }
         const context = store.canvas.getContext('2d');
         store.image ||= context.createImageData(frame.W, frame.H);
-        renderSlice(new Uint32Array(store.image.data.buffer), frame, items, theme.stage);
+        // Transparent outside the head, so the painted water shows around each slice.
+        renderSlice(new Uint32Array(store.image.data.buffer), frame, items, null);
         context.putImageData(store.image, 0, 0);
         store.key = key;
       }
       const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, geometry.width, geometry.height);
       ctx.imageSmoothingEnabled = geometry.width > frame.W * 1.04;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(store.canvas, 0, 0, geometry.width, geometry.height);

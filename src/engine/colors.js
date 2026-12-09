@@ -30,11 +30,14 @@ export function homologKey(label) {
     .trim();
 }
 
-const LIGHTNESS = [0.76, 0.66, 0.82, 0.71];
+// Light, close-valued colours laid side by side, as in a Monet field of flowers:
+// neighbours differ in hue more than in darkness.
+const LIGHTNESS = [0.78, 0.68, 0.84, 0.73];
+const CHROMA = 0.11;
 
 /**
  * Give every label a colour. Published colours are kept; the rest get evenly
- * spread hues at one chroma, skipping the magenta band reserved for selection.
+ * spread hues at one chroma, skipping the rose band reserved for selection.
  * Parcels that share a network colour are separated in lightness only.
  */
 export function assignColors(labels) {
@@ -56,7 +59,7 @@ export function assignColors(labels) {
     if (!hueOf.has(key)) hueOf.set(key, hueOf.size);
     const n = hueOf.get(key);
     const hue = 20 + ((n * 137.508) % 310);
-    label.color = oklchToRgb(LIGHTNESS[n % LIGHTNESS.length], 0.115, hue);
+    label.color = oklchToRgb(LIGHTNESS[n % LIGHTNESS.length], CHROMA, hue);
   }
   return labels;
 }
@@ -73,7 +76,7 @@ export function buildLut(labels, maxId) {
 
 export const rgbCss = (rgb, alpha = 1) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
 
-function ramp(stops) {
+export function ramp(stops) {
   const table = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
@@ -87,15 +90,18 @@ function ramp(stops) {
   return table;
 }
 
+// "hot" is the sun of Impression, soleil levant: rose madder, vermilion,
+// cadmium orange, Naples yellow. Negative values sink into ultramarine water.
 export const COLORMAPS = {
-  hot: ramp([[0, [150, 20, 10]], [0.35, [230, 60, 20]], [0.7, [250, 170, 40]], [1, [255, 245, 190]]]),
-  cool: ramp([[0, [20, 60, 150]], [0.5, [40, 140, 230]], [1, [170, 240, 255]]]),
-  violet: ramp([[0, [70, 40, 130]], [0.5, [150, 90, 220]], [1, [235, 205, 255]]]),
+  hot: ramp([[0, [158, 40, 92]], [0.35, [224, 84, 56]], [0.7, [245, 158, 56]], [1, [255, 238, 168]]]),
+  cool: ramp([[0, [44, 52, 140]], [0.5, [72, 120, 206]], [1, [176, 214, 240]]]),
+  violet: ramp([[0, [74, 50, 130]], [0.5, [146, 104, 206]], [1, [228, 208, 250]]]),
 };
 
+// Pinned ROIs: cadmium yellow, viridian, cobalt, vermilion, sap green, violet, cerulean, lily pink.
 export const PIN_COLORS = [
-  [255, 196, 61], [72, 201, 176], [129, 161, 255], [255, 138, 101], [186, 220, 88], [201, 148, 255],
-  [86, 204, 242], [255, 171, 201],
+  [232, 178, 48], [46, 150, 128], [92, 118, 226], [226, 104, 74], [132, 170, 64], [150, 104, 206],
+  [58, 164, 210], [226, 132, 168],
 ];
 
 /** Readable text colour for a filled swatch. */
@@ -104,5 +110,5 @@ export function contrastInk(rgb) {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? '#10151f' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? '#2a2750' : '#ffffff';
 }

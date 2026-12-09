@@ -121,13 +121,24 @@ function sampleLinearPlane(out, W, H, grid, data, frame) {
   }
 }
 
-// dst is opaque 0xFFBBGGRR; returns the blended opaque pixel.
+// dst is 0xAABBGGRR; source colour (r, g, b) is laid over it with `alpha`.
 function blend(dst, r, g, b, alpha) {
-  const inv = 1 - alpha;
-  const R = ((dst & 255) * inv + r * alpha) | 0;
-  const G = (((dst >>> 8) & 255) * inv + g * alpha) | 0;
-  const B = (((dst >>> 16) & 255) * inv + b * alpha) | 0;
-  return (0xff000000 | (B << 16) | (G << 8) | R) >>> 0;
+  const dstA = dst >>> 24;
+  if (dstA === 255) {
+    const inv = 1 - alpha;
+    const R = ((dst & 255) * inv + r * alpha) | 0;
+    const G = (((dst >>> 8) & 255) * inv + g * alpha) | 0;
+    const B = (((dst >>> 16) & 255) * inv + b * alpha) | 0;
+    return (0xff000000 | (B << 16) | (G << 8) | R) >>> 0;
+  }
+  // Over a transparent or partly transparent pixel (outside the head).
+  const under = (dstA / 255) * (1 - alpha);
+  const outA = alpha + under;
+  if (outA <= 0) return dst;
+  const R = (((dst & 255) * under + r * alpha) / outA) | 0;
+  const G = ((((dst >>> 8) & 255) * under + g * alpha) / outA) | 0;
+  const B = ((((dst >>> 16) & 255) * under + b * alpha) / outA) | 0;
+  return ((Math.round(outA * 255) << 24) | (B << 16) | (G << 8) | R) >>> 0;
 }
 
 function drawTemplate(pixels, W, H, item, frame, invert) {
@@ -135,13 +146,19 @@ function drawTemplate(pixels, W, H, item, frame, invert) {
   const values = scratchValues;
   sampleLinearPlane(values, W, H, item.grid, item.data, frame);
   const gain = item.gain ?? 1;
+  const tone = item.tone;
   for (let p = 0, n = W * H; p < n; p++) {
     const value = values[p];
     if (value <= 0.5) continue;
     let grey = Math.min(255, value * gain);
     if (invert) grey = 255 - grey * 0.86;
     const alpha = value >= 28 ? 1 : value / 28;
-    pixels[p] = blend(pixels[p], grey, grey, grey, alpha);
+    if (tone) {
+      const t = (grey | 0) * 3;
+      pixels[p] = blend(pixels[p], tone[t], tone[t + 1], tone[t + 2], alpha);
+    } else {
+      pixels[p] = blend(pixels[p], grey, grey, grey, alpha);
+    }
   }
 }
 
@@ -227,10 +244,11 @@ function drawMatch(pixels, W, H, item, frame) {
 /**
  * Paint a slice into `pixels` (Uint32Array of W*H, ImageData byte order).
  * items: template | labels | map | match, drawn bottom to top.
+ * A null background leaves everything outside the drawn volumes transparent.
  */
 export function renderSlice(pixels, frame, items, background, invertTemplate = false) {
   const {W, H} = frame;
-  const bg = (0xff000000 | (background[2] << 16) | (background[1] << 8) | background[0]) >>> 0;
+  const bg = background ? (0xff000000 | (background[2] << 16) | (background[1] << 8) | background[0]) >>> 0 : 0;
   pixels.fill(bg, 0, W * H);
   for (const item of items) {
     if (item.type === 'template') drawTemplate(pixels, W, H, item, frame, invertTemplate);

@@ -34,6 +34,6 @@ test('buildLut packs colours in ImageData byte order', () => {
 test('colour helpers stay in gamut', () => {
   assert.deepEqual(oklchToRgb(1, 0, 0), [255, 255, 255]);
   assert.deepEqual(oklchToRgb(0, 0, 0), [0, 0, 0]);
-  assert.equal(contrastInk([250, 250, 240]), '#10151f');
+  assert.equal(contrastInk([250, 250, 240]), '#2a2750');
   assert.equal(contrastInk([20, 30, 60]), '#ffffff');
 });

@@ -22,8 +22,8 @@ const STRINGS = {
   'search.loadingPapers': ['正在载入文献库…', 'Loading the literature…'],
 
   'bar.language': ['English', '中文'],
-  'bar.theme.print': ['白底出图', 'White background'],
-  'bar.theme.lightbox': ['深色阅片', 'Dark viewing'],
+  'bar.theme.giverny': ['换成晨光（浅色）', 'Switch to morning light'],
+  'bar.theme.soleil': ['换成暮色（深色）', 'Switch to evening light'],
   'bar.share': ['复制此视图的链接', 'Copy a link to this view'],
   'bar.shared': ['链接已复制', 'Link copied'],
   'bar.about': ['数据与方法', 'Data and methods'],

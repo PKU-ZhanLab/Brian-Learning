@@ -55,8 +55,11 @@ uniform vec4 uMapA;
 uniform vec4 uMapB;
 uniform vec3 uBase;
 uniform vec3 uSulcus;
-uniform vec3 uEosin;
+uniform vec3 uRose;
 uniform vec3 uHover;
+uniform vec3 uLight;
+uniform vec3 uShadow;
+uniform vec3 uBounce;
 uniform float uGlass;
 
 varying vec3 vWorld;
@@ -86,11 +89,29 @@ vec3 lutColor(int id, int slot) {
   return texelFetch(uLut, ivec2(id, slot), 0).rgb;
 }
 
+// Value noise for the brushwork (after Inigo Quilez).
+float hash3(vec3 p) {
+  p = fract(p * 0.3183099 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float noise3(vec3 x) {
+  vec3 i = floor(x);
+  vec3 f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash3(i), hash3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash3(i + vec3(0.0, 1.0, 0.0)), hash3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+    mix(mix(hash3(i + vec3(0.0, 0.0, 1.0)), hash3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash3(i + vec3(0.0, 1.0, 1.0)), hash3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+    f.z);
+}
+
+// The sun of Impression, soleil levant: rose madder, vermilion, cadmium, Naples yellow.
 vec3 hot(float t) {
-  vec3 a = vec3(0.588, 0.078, 0.039);
-  vec3 b = vec3(0.902, 0.235, 0.078);
-  vec3 c = vec3(0.980, 0.667, 0.157);
-  vec3 d = vec3(1.000, 0.961, 0.745);
+  vec3 a = vec3(0.620, 0.157, 0.361);
+  vec3 b = vec3(0.878, 0.329, 0.220);
+  vec3 c = vec3(0.961, 0.620, 0.220);
+  vec3 d = vec3(1.000, 0.933, 0.659);
   if (t < 0.35) return mix(a, b, t / 0.35);
   if (t < 0.7) return mix(b, c, (t - 0.35) / 0.35);
   return mix(c, d, (t - 0.7) / 0.3);
@@ -159,21 +180,31 @@ ${layerCalls}
     ivec3 inside = ivec3(int(texelFetch(uFocus, t0, 0).r), int(texelFetch(uFocus, t1, 0).r), int(texelFetch(uFocus, t2, 0).r));
     float px = seamDistance(inside, winner, vBary, dbx, dby);
     if (inside[winner] != 0) {
-      col = mix(col, uEosin, 0.14);
+      col = mix(col, uRose, 0.14);
     } else {
-      // Everything that is not selected steps back: less colour, a little darker.
+      // Everything that is not selected steps back into the haze: less colour, a little darker.
       float grey = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(col, vec3(grey), 0.32) * 0.9;
-      col = mix(col, vec3(0.03, 0.04, 0.07), (1.0 - smoothstep(1.8, 3.4, px)) * 0.7);
+      col = mix(col, vec3(grey) * vec3(0.96, 0.95, 1.04), 0.36) * 0.9;
+      col = mix(col, vec3(0.16, 0.13, 0.32), (1.0 - smoothstep(1.8, 3.4, px)) * 0.6);
     }
-    col = mix(col, uEosin, 1.0 - smoothstep(1.2, 2.0, px));
+    col = mix(col, uRose, 1.0 - smoothstep(1.2, 2.0, px));
   }
   col = mix(col, uHover, hoverLine * 0.9);
 
-  // A headlight a little above the eye; sulci stay darker under any colour.
+  // Broken colour: short horizontal dabs, each a touch lighter or darker and
+  // warmer or cooler than its neighbours, as in the water-lily canvases.
+  vec3 stroke = vWorld * vec3(0.24, 0.24, 0.62);
+  float dab = noise3(stroke) - 0.5;
+  float warmth = noise3(stroke * 0.55 + 31.7) - 0.5;
+  col *= 1.0 + 0.11 * dab;
+  col += vec3(0.04, 0.005, -0.04) * warmth;
+
+  // A headlight a little above the eye. Monet had no black: light is warm,
+  // shadow is violet, and the sky lifts what the light misses.
   float facing = max(dot(n, view), 0.0);
   float diffuse = 0.5 + 0.5 * dot(n, normalize(view + vec3(0.0, 0.0, 0.5)));
-  col *= (0.36 + 0.64 * pow(diffuse, 1.3)) * mix(0.78, 1.0, gyrus);
+  float lit = pow(diffuse, 1.25) * mix(0.66, 1.0, gyrus);
+  col = col * mix(uShadow, uLight, lit) + uBounce * (1.0 - lit) * 0.4;
 
   float alpha = 1.0;
   if (uGlass > 0.5) {
@@ -219,8 +250,11 @@ export function createBrainMaterial(vertexCount) {
     uMapB: {value: new THREE.Vector4(0, 1, 0, 0)},
     uBase: {value: new THREE.Vector3(0.78, 0.8, 0.84)},
     uSulcus: {value: new THREE.Vector3(0.36, 0.39, 0.45)},
-    uEosin: {value: new THREE.Vector3(1, 0.37, 0.64)},
+    uRose: {value: new THREE.Vector3(0.78, 0.26, 0.45)},
     uHover: {value: new THREE.Vector3(1, 1, 1)},
+    uLight: {value: new THREE.Vector3(1.05, 1, 0.93)},
+    uShadow: {value: new THREE.Vector3(0.5, 0.47, 0.7)},
+    uBounce: {value: new THREE.Vector3(0.2, 0.19, 0.42)},
     uGlass: {value: 0},
   };
   // three upgrades this source to GLSL ES 3.00 itself and supplies gl_FragColor.

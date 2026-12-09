@@ -2,6 +2,7 @@ import {useEffect} from 'react';
 import {focusAt, getState, setFocus, setState, useStore} from './store.js';
 import {regionName, translate, useT} from './i18n.js';
 import {useMediaQuery} from './hooks.js';
+import {themeOf} from './theme.js';
 import {loadAtlas, loadRegistry, onAtlasLoaded} from '../data/registry.js';
 import TopBar from '../panels/TopBar.jsx';
 import LayerPanel, {PinsPanel} from '../panels/LayerPanel.jsx';
@@ -98,7 +99,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'print' ? '#ffffff' : '#0c1422');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeOf(theme).meta);
+    // A hundred small subsets with unicode ranges; kept out of the first stylesheet.
+    if (lang === 'zh') import('@fontsource/noto-serif-sc/600.css');
   }, [theme, lang]);
 
   if (bootError) {
