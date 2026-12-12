@@ -13,6 +13,11 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:5191',
     viewport: {width: 1440, height: 900},
     trace: 'retain-on-failure',
+    // The disposable Firefox CI profile must exercise WebGL on a GPU-less
+    // runner. A separate test forces context creation to fail for fallback.
+    ...(process.env.NEUROATLAS_CI_ENGINE === 'firefox' && process.platform === 'linux'
+      ? {launchOptions: {firefoxUserPrefs: {'webgl.force-enabled': true}}}
+      : {}),
   },
   webServer: {
     command: 'npm run build && npm run preview',

@@ -69,6 +69,9 @@ test('same mask and study count reopen in an isolated session, with an explicit 
   page,
   browser,
 }) => {
+  // Two separate page boots, asset validation, two file loads and a rejected
+  // truncated project. Keep each individual assertion on its original budget.
+  test.setTimeout(180000);
   await page.goto('/#scope=explore&c=-40,-4,44&f=r~dk~23');
   const dialog = await importTest(page);
   await dialog.getByRole('checkbox').check();
