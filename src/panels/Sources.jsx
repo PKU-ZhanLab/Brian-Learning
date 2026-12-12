@@ -2,6 +2,7 @@ import {ArrowUpRight} from 'lucide-react';
 import {setFocus, setState, useStore, focusRegion, addAtlasLayer} from '../app/store.js';
 import {useT, formatPoint} from '../app/i18n.js';
 import {publications, recordUrl} from '../data/publications.js';
+import {SaveItem, ReadingButton} from './SaveItem.jsx';
 import Notebook from './Notebook.jsx';
 
 export function ReadingLinks({records = publications}) {
@@ -59,6 +60,10 @@ export default function Sources({id}) {
         <a className="btn" href={'https://doi.org/' + record.doi} target="_blank" rel="noreferrer">
           {t('sources.read')}
         </a>
+      </div>
+      <div className="reading-row">
+        <ReadingButton item={'e:' + id} />
+        <SaveItem item={'e:' + id} label={record.title} />
       </div>
       <h3 className="section-title">{t('sources.mni')}</h3>
       <dl className="reported-locations">

@@ -8,6 +8,7 @@ function encodeFocus(focus) {
   if (!focus) return '';
   if (focus.type === 'region') return `r~${focus.atlasId}~${focus.regionId}`;
   if (focus.type === 'sphere') return `s~${focus.center.join('~')}~${focus.radius}`;
+  if (focus.type === 'studies') return 'm~' + focus.ids.join('~');
   if (focus.type === 'paper') return `p~${focus.study}`;
   if (focus.type === 'term') return `t~${encodeURIComponent(focus.term)}`;
   if (focus.type === 'sources') return 'e~' + focus.id;
@@ -34,6 +35,14 @@ function decodeFocus(text) {
     }
     return null;
   }
+  if (
+    parts[0] === 'm' &&
+    parts.length >= 3 &&
+    parts.length <= 4 &&
+    parts.slice(1).every(v => /^[1-9]\d{0,9}$/.test(v)) &&
+    new Set(parts).size === parts.length
+  )
+    return {type: 'studies', ids: parts.slice(1).map(Number)};
   if (parts[0] === 'p' && /^\d+$/.test(parts[1] || '')) return {type: 'paper', study: Number(parts[1])};
   if (parts[0] === 't' && parts[1] && text.length < 512) {
     try {
@@ -59,9 +68,9 @@ export const isPrivateView = state =>
 
 export function overlayForView(state) {
   const {focus, layers} = state;
-  if (focus?.type !== 'term' && focus?.type !== 'paper') return;
+  if (!['term', 'paper', 'studies'].includes(focus?.type)) return;
   const id = focus.type === 'term' ? 'map:term' : 'points:paper';
-  const index = layers.findIndex(l => l.id === id && l.version === (focus.term ?? focus.study));
+  const index = layers.findIndex(l => l.id === id && l.version === (focus.term ?? focus.study ?? focus.ids?.join(',')));
   if (index < 0) return state.overlay;
   const {threshold, visible, opacity} = layers[index];
   return {index, visible, opacity, threshold};
@@ -147,7 +156,7 @@ export function decodeUrl(hash, {project = false} = {}) {
   if (['en', 'zh'].includes(params.get('lang'))) out.lang = params.get('lang');
   if (['1', '2'].includes(params.get('grid'))) out.sampling = params.get('grid');
   if (['axial', 'sagittal', 'coronal'].includes(params.get('plane'))) out.plane = params.get('plane');
-  if (params.has('o') && ['term', 'paper'].includes(focus?.type)) {
+  if (params.has('o') && ['term', 'paper', 'studies'].includes(focus?.type)) {
     const [i, z, a, v] = params.get('o').split('~');
     const index = Number(i),
       opacity = Number(a),

@@ -88,8 +88,10 @@ export function useCursorVisible() {
   const layers = useStore(s => s.layers);
   const cursor = useStore(s => s.cursor);
   if (focus?.type === 'sources') return false;
-  if (focus?.type !== 'paper') return true;
-  const points = layers.find(l => l.id === 'points:paper' && l.visible && l.version === focus.study)?.points;
+  if (!['paper', 'studies'].includes(focus?.type)) return true;
+  const points = layers.find(
+    l => l.id === 'points:paper' && l.visible && l.version === (focus.study ?? focus.ids?.join(',')),
+  )?.points;
   if (!points) return false;
   for (let i = 0; i < points.length; i += 3) {
     if (cursor.every((v, n) => Math.abs(points[i + n] - v) < 0.05)) return true;

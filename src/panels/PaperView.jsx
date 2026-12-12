@@ -14,6 +14,7 @@ import {
 import {atlasName, formatPoint, regionName, useT} from '../app/i18n.js';
 import {termLabel} from '../app/terms.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
+import {SaveItem, ReadingButton} from './SaveItem.jsx';
 import Notebook from './Notebook.jsx';
 import {ReadingLinks} from './Sources.jsx';
 import {publications} from '../data/publications.js';
@@ -148,6 +149,10 @@ export default function PaperView({pmid}) {
         )}
       </p>
 
+      <div className="reading-row">
+        <ReadingButton item={'p:' + pmid} />
+        <SaveItem item={'p:' + pmid} label={'PMID ' + pmid} />
+      </div>
       <Scope />
       <p className="tab-foot source-info">
         {unplaced ? t('entry.unknown') : t('paper.space.' + paper.space)} · {t('entry.auto')}

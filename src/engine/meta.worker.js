@@ -381,7 +381,15 @@ function info(db) {
   };
 }
 
-const handlers = {info, decode, roiPapers, roiPmids, termMap, termPapers, study, search};
+// Fetch only citation fields for saved papers. No peak arrays, note text
+// or network requests are needed to filter an existing reading list.
+function citations(db, {ids}) {
+  return ids.flatMap(id => {
+    const s = db.pmidIndex.get(+id);
+    return s === undefined ? [] : [record(db, s)];
+  });
+}
+const handlers = {citations, info, decode, roiPapers, roiPmids, termMap, termPapers, study, search};
 
 self.onmessage = async event => {
   const {id, method, args} = event.data;

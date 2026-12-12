@@ -21,11 +21,35 @@ const {localizeReference} = await load('i18n/references-en.js');
 const pair = (zh, en) => ({zh: zh || '', en: en || zh || ''});
 const FIELDS = ['anatomy', 'function', 'cognition', 'clinical'];
 
-const readLabels = id => JSON.parse(readFileSync(join(root, 'public', 'data', 'v5', 'atlas', `${id}.labels.json`), 'utf8'));
-const dkByConcept = new Map(readLabels('dk').filter(label => label.concept).map(label => [label.concept, label.id]));
+const readLabels = id =>
+  JSON.parse(readFileSync(join(root, 'public', 'data', 'v5', 'atlas', `${id}.labels.json`), 'utf8'));
+const dkByConcept = new Map(
+  readLabels('dk')
+    .filter(label => label.concept)
+    .map(label => [label.concept, label.id]),
+);
 const hoSub = readLabels('ho-sub');
-const HO_NAMES = {thalamus: 'Thalamus', hippocampus: 'Hippocampus', amygdala: 'Amygdala', caudate: 'Caudate', putamen: 'Putamen', pallidum: 'Pallidum', accumbens: 'Accumbens'};
+const HO_NAMES = {
+  thalamus: 'Thalamus',
+  hippocampus: 'Hippocampus',
+  amygdala: 'Amygdala',
+  caudate: 'Caudate',
+  putamen: 'Putamen',
+  pallidum: 'Pallidum',
+  accumbens: 'Accumbens',
+  'lateral-ventricle': 'Lateral Ventricle',
+};
 
+// Match only complete, side-specific names. No schematic coordinates or
+// teaching paths from the previous edition enter spatial calculations.
+const fibres = {
+  corticospinal: 'Corticospinal tract',
+  uncinate: 'Uncinate fasciculus',
+  'superior-longitudinal': 'Superior longitudinal fasciculus',
+  'inferior-longitudinal': 'Inferior longitudinal fasciculus',
+  'inferior-fronto-occipital': 'Inferior fronto-occipital fasciculus',
+};
+const lists = new Map(['jhu-tracts', 'jhu-labels', 'aal3'].map(id => [id, readLabels(id)]));
 function atlasLinks(structure) {
   const links = [];
   if (dkByConcept.has(structure.id)) links.push(['dk', dkByConcept.get(structure.id)]);
@@ -35,6 +59,21 @@ function atlasLinks(structure) {
     const label = hoSub.find(item => item.name === name);
     if (label) links.push(['ho-sub', label.id]);
   }
+  if (match) {
+    const [, key, side] = match;
+    const suffix = side.toUpperCase();
+    const names = [
+      ['jhu-tracts', fibres[key] && fibres[key] + ' ' + suffix],
+      ['jhu-labels', key === 'medial-lemniscus' && 'Medial lemniscus ' + suffix],
+      ['aal3', key === 'red-nucleus' && 'Red_N_' + suffix],
+    ];
+    for (const [atlas, name] of names) {
+      if (!name) continue;
+      const label = lists.get(atlas).find(s => s.name === name);
+      if (!label) throw Error('Missing atlas label ' + name);
+      links.push([atlas, label.id]);
+    }
+  }
   return links;
 }
 
@@ -42,7 +81,7 @@ const usedReferences = new Set();
 const structures = {};
 for (const structure of catalog.structures) {
   const links = atlasLinks(structure);
-  if (!links.length) continue;
+  for (const ref of structure.references || []) usedReferences.add(ref);
   const en = localizeStructure(structure, 'en');
   const evidence = [];
   for (const field of FIELDS) {
@@ -50,12 +89,19 @@ for (const structure of catalog.structures) {
     const enItems = en.evidence?.[field] || [];
     zhItems.forEach((item, n) => {
       usedReferences.add(item.refId);
-      evidence.push({field, ref: item.refId, claim: pair(item.claim, enItems[n]?.claim), scope: pair(item.scope, enItems[n]?.scope)});
+      evidence.push({
+        field,
+        ref: item.refId,
+        claim: pair(item.claim, enItems[n]?.claim),
+        scope: pair(item.scope, enItems[n]?.scope),
+      });
     });
   }
   structures[structure.id] = {
     name: pair(structure.name, en.en || structure.en),
     aliases: structure.aliases || [],
+    category: structure.category,
+    references: structure.references || [],
     notes: Object.fromEntries(FIELDS.map(field => [field, pair(structure[field], en[field])])),
     level: structure.evidence?.level || null,
     evidence,
@@ -67,8 +113,12 @@ const papers = [];
 for (const paper of literature.literaturePapers) {
   const regions = paper.mappedRegions
     .filter(region => structures[region.structureId])
-    .map(region => ({structure: region.structureId, relation: region.relation, direct: Boolean(region.directEvidence), limits: region.limitations || null}));
-  if (!regions.length) continue;
+    .map(region => ({
+      structure: region.structureId,
+      relation: region.relation,
+      direct: Boolean(region.directEvidence),
+      limits: region.limitations || null,
+    }));
   usedReferences.add(paper.referenceId);
   papers.push({
     id: paper.id,
@@ -84,15 +134,23 @@ for (const paper of literature.literaturePapers) {
 }
 
 const allReferences = new Map();
-for (const reference of [...catalog.references, ...(literature.additionalLiteratureReferences || [])]) allReferences.set(reference.id, reference);
+for (const reference of [...catalog.references, ...(literature.additionalLiteratureReferences || [])])
+  allReferences.set(reference.id, reference);
 const references = {};
 for (const id of usedReferences) {
   const reference = allReferences.get(id);
   if (!reference) continue;
   const en = localizeReference(reference, 'en');
   references[id] = {
-    authors: reference.authors, year: reference.year, title: reference.title, journal: reference.journal,
-    volume: reference.volume || '', pages: reference.pages || '', pmid: reference.pmid || '', doi: reference.doi || '', url: reference.url || '',
+    authors: reference.authors,
+    year: reference.year,
+    title: reference.title,
+    journal: reference.journal,
+    volume: reference.volume || '',
+    pages: reference.pages || '',
+    pmid: reference.pmid || '',
+    doi: reference.doi || '',
+    url: reference.url || '',
     summary: pair(reference.summary, en.summary),
   };
 }
@@ -110,8 +168,15 @@ for (const debate of debates) {
     if (references[item.ref] || !allReferences.has(item.ref)) continue;
     const reference = allReferences.get(item.ref);
     references[item.ref] = {
-      authors: reference.authors, year: reference.year, title: reference.title, journal: reference.journal,
-      volume: reference.volume || '', pages: reference.pages || '', pmid: reference.pmid || '', doi: reference.doi || '', url: reference.url || '',
+      authors: reference.authors,
+      year: reference.year,
+      title: reference.title,
+      journal: reference.journal,
+      volume: reference.volume || '',
+      pages: reference.pages || '',
+      pmid: reference.pmid || '',
+      doi: reference.doi || '',
+      url: reference.url || '',
       summary: pair(reference.summary, localizeReference(reference, 'en').summary),
     };
   }
@@ -131,7 +196,10 @@ const raw = Buffer.from(JSON.stringify(curated));
 const packed = gzipSync(raw, {level: 9});
 writeFileSync(join(root, 'public', 'data', 'v5', 'curated.json.gz'), packed);
 const modalityCounts = {};
-for (const paper of papers) for (const modality of paper.modalities) modalityCounts[modality] = (modalityCounts[modality] || 0) + 1;
-console.log(`structures ${Object.keys(structures).length} · papers ${papers.length} · references ${Object.keys(references).length} · debates ${debates.length}`);
+for (const paper of papers)
+  for (const modality of paper.modalities) modalityCounts[modality] = (modalityCounts[modality] || 0) + 1;
+console.log(
+  `structures ${Object.keys(structures).length} · papers ${papers.length} · references ${Object.keys(references).length} · debates ${debates.length}`,
+);
 console.log('modalities', modalityCounts);
 console.log(`curated.json.gz ${(packed.length / 1024).toFixed(0)} KB (raw ${(raw.length / 1024).toFixed(0)} KB)`);

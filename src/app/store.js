@@ -55,6 +55,8 @@ const initial = {
   templateRetry: 0,
   failedAtlases: [],
   images: [],
+  reading: [],
+  bookmarks: [],
   projectName: 'NeuroAtlas',
   evidence: [],
   notes: {},
@@ -93,7 +95,9 @@ export function setState(patch) {
   }
   if (
     !('dirty' in next) &&
-    ['images', 'comparisons', 'notes', 'views', 'evidence', 'projectName'].some(k => previous[k] !== state[k])
+    ['images', 'comparisons', 'notes', 'views', 'evidence', 'projectName', 'reading', 'bookmarks'].some(
+      k => previous[k] !== state[k],
+    )
   )
     state.dirty = true;
   if (
@@ -287,6 +291,7 @@ export const sameFocus = (a, b) => {
   if (!a || !b || a.type !== b.type) return false;
   if (a.type === 'region') return a.atlasId === b.atlasId && a.regionId === b.regionId;
   if (a.type === 'sphere') return a.radius === b.radius && a.center.every((v, n) => v === b.center[n]);
+  if (a.type === 'studies') return a.ids.join(',') === b.ids.join(',');
   if (a.type === 'paper') return a.study === b.study;
   if (a.type === 'term') return a.term === b.term;
   if (a.type === 'sources') return a.id === b.id;
@@ -449,6 +454,7 @@ export function viewState(view) {
     unavailableView: null,
     sheet: null,
     panel: null,
+    lesson: null,
     viewEpoch: state.viewEpoch + 1,
     ...view,
   };
@@ -464,7 +470,7 @@ export function neededAtlases(view) {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', event => {
-    if (!state.dirty) return;
+    if (!state.dirty && state.draftStatus?.phase !== 'saving') return;
     event.preventDefault();
     event.returnValue = true;
   });

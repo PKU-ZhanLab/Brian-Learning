@@ -303,6 +303,9 @@ function Matrix({rois, sampling, pins}) {
         <button className="btn" onClick={() => exportResult(result, 'json')}>
           {t('compare.meta')}
         </button>
+        <button className="btn" onClick={() => setState({panel: 'report', exportResult: result})}>
+          {t('export.matrix')}
+        </button>
       </div>
       <p className="tab-foot">{t(saved ? 'compare.savedBody' : 'compare.overlap')}</p>
     </>

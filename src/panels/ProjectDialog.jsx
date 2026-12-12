@@ -7,6 +7,7 @@ import {newProject, saveProject, openProject, saveView, openView} from '../app/p
 import {readProject} from '../engine/project.js';
 import {saveBlob} from '../engine/export.js';
 import {ProjectEntries} from './Notebook.jsx';
+import {Recovery} from './Recovery.jsx';
 import {Dialog} from './AtlasLibrary.jsx';
 
 export async function shareView() {
@@ -88,6 +89,13 @@ export default function ProjectDialog() {
           <>
             <h3>{staged === 'new' ? t('project.new') : staged.meta.name}</h3>
             {staged !== 'new' && <p>{summary(staged.meta)}</p>}
+            {staged.draft && (
+              <p>
+                {state.lang === 'zh'
+                  ? '恢复后将继续在此浏览器自动保存。'
+                  : 'Autosave resumes on this device after recovery.'}
+              </p>
+            )}
             <p className="notice">{t('project.confirm')}</p>
             <div className="form-actions">
               <button
@@ -162,8 +170,19 @@ export default function ProjectDialog() {
                 {t('project.new')}
               </button>
             </div>
+            {state.lesson && (
+              <p className="notice">
+                {state.lang === 'zh'
+                  ? '课程期间保存项目会保留进入课程前的视图。学习进度单独保存在本机。'
+                  : 'During lessons the project retains your pre-lesson view. Progress stays on this device.'}
+              </p>
+            )}
+            <Recovery stage={setStaged} perform={perform} />
             {!unavailableView && (
               <>
+                <button className="text-action" onClick={() => setState({panel: 'report', exportResult: null})}>
+                  {t('export.report')}
+                </button>
                 <p className="muted">{t('project.contains')}</p>
                 {!restricted && (
                   <div className="share-line">
@@ -220,6 +239,12 @@ export default function ProjectDialog() {
                     </li>
                   ))}
                 </ul>
+                <button
+                  className="text-action"
+                  onClick={() => setState({panel: 'learn', studyPage: 'mine', detail: null})}
+                >
+                  {t('learn.mine')} · {state.bookmarks.length} {state.lang === 'zh' ? '项收藏' : 'bookmarks'}
+                </button>
                 <ProjectEntries />
                 {images.length > 0 && (
                   <details className="disclosure">

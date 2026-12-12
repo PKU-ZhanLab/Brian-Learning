@@ -6,6 +6,7 @@ import {useCursorVisible, useFocusRoi, useLatest} from '../app/hooks.js';
 import {regionName, useT} from '../app/i18n.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
 import {saveBlob} from '../engine/export.js';
+import {registerScene} from './capture.js';
 import {BrainScene} from './brainScene.js';
 
 const VIEW_BUTTONS = [
@@ -159,6 +160,9 @@ export default function Brain3D() {
     }
   }, [fly, status]);
 
+  useEffect(() => {
+    if (status === 'ready' && sceneRef.current) return registerScene(sceneRef.current);
+  }, [status]);
   const save = async () => {
     const blob = await sceneRef.current?.capture();
     if (blob) saveBlob(blob, 'neuroatlas-3d.png');

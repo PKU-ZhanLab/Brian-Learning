@@ -86,3 +86,19 @@ test('restored source IDs must still exist and a forged confirmation cannot upgr
   assert.throws(() => prepareImage(candidate, file, {kind: 'labels', source: 'test', space: SPACE, confirmed: true}));
   assert.throws(() => resolveView({...viewRecord(state), hash: '#c=0,0,0&l=dk~f~85&a=dk&f=r~dk~300'}, [], registry));
 });
+
+test('saving during a lesson keeps the pre-lesson view, bookmarks and reading comparison', async () => {
+  const project = {
+    ...state,
+    reading: ['p:1234', 'c:kanwisher1997'],
+    bookmarks: ['k:hippocampus-l', 't:memory'],
+    lesson: {origin: viewRecord(state)},
+    cursor: [12, 22, 32],
+    pins: [],
+  };
+  const {meta} = await readProject(await packProject(project));
+  assert.deepEqual(meta.reading, project.reading);
+  assert.deepEqual(meta.bookmarks, project.bookmarks);
+  assert.deepEqual(resolveView(meta.view, [], registry).cursor, state.cursor);
+  await assert.rejects(packProject({...project, reading: ['p:1', 'p:1']}));
+});

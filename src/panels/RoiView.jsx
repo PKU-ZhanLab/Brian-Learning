@@ -9,6 +9,7 @@ import {resolution} from '../app/comparisons.js';
 import FunctionTab from './FunctionTab.jsx';
 import PapersTab from './PapersTab.jsx';
 import OverlapTab from './OverlapTab.jsx';
+import {SaveItem} from './SaveItem.jsx';
 import Notebook from './Notebook.jsx';
 import NotesTab, {LearningNote} from './NotesTab.jsx';
 
@@ -120,6 +121,7 @@ export default function RoiView({children}) {
           <Download size={14} strokeWidth={1.8} />
           NIfTI
         </button>
+        {isRegion && !roi.atlas.custom && <SaveItem item={roi.key} label={title} />}
       </div>
       {children}
       {tab === 'notes' && <Notebook key={roi.key} />}

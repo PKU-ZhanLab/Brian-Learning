@@ -95,7 +95,25 @@ for (const include of [false, true]) {
   if (include) terms.forEach((term, n) => assert.equal(population.frequencies[n], term.n, term.t));
 }
 const curated = JSON.parse(gunzipSync(data('v5/curated.json.gz')));
+assert.equal(Object.keys(curated.structures).length, 188);
+assert.equal(curated.papers.length, 115);
+assert.equal(Object.values(curated.structures).filter(s => s.atlas.length).length, 98);
+for (const [id, ref] of Object.entries(curated.references)) {
+  assert.ok(ref.summary.en && ref.summary.zh, id);
+  assert.doesNotMatch(ref.summary.en, /[\u4e00-\u9fff]/, id);
+}
+const matches = new Set();
 for (const item of Object.values(curated.structures)) {
+  for (const field of ['anatomy', 'function', 'cognition', 'clinical']) {
+    assert.ok(item.notes[field].zh && item.notes[field].en, item.name.en + ' ' + field);
+    assert.ok(!/[\u4e00-\u9fa5]/.test(item.notes[field].en), item.name.en);
+  }
+  for (const ref of item.references) assert.ok(curated.references[ref], ref);
+  for (const [a, n] of item.atlas) {
+    const key = a + ':' + n;
+    assert.ok(!matches.has(key), 'Ambiguous reading link ' + key);
+    matches.add(key);
+  }
   for (const [id, n] of item.atlas)
     assert.ok(
       packed[id].some(r => r.id === n),
@@ -103,7 +121,10 @@ for (const item of Object.values(curated.structures)) {
     );
   for (const claim of item.evidence) assert.ok(curated.references[claim.ref], claim.ref);
 }
-for (const item of curated.papers) assert.ok(curated.references[item.ref], item.ref);
+for (const item of curated.papers) {
+  assert.ok(curated.references[item.ref], item.ref);
+  for (const region of item.regions) assert.ok(curated.structures[region.structure], region.structure);
+}
 console.log(
   JSON.stringify({
     atlases: registry.atlases.length,
@@ -116,5 +137,6 @@ console.log(
     spaces: lit.spaces,
     curated: curated.papers.length,
     structures: Object.keys(curated.structures).length,
+    atlasMatches: matches.size,
   }),
 );

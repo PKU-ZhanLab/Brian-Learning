@@ -25,7 +25,7 @@ const COPY = {
     ],
     curated: '人工整理的内容',
     curatedBody: [
-      '“整理笔记”和论文列表里的“人工整理的证据”来自 NeuroAtlas 早期版本的编辑内容：每条陈述都附原始文献和适用范围，并标注研究方法（fMRI、MEG、EEG、颅内电极、单神经元、损伤、电刺激等）。这些条目尚未经过独立的解剖学与文献学复核。',
+      '双语词典与论文来自早期版本的整理库。188 个结构中有 98 个可直接关联图谱，其余只供阅读。115 篇整理文献标记研究方法与阅读范围，可能与自动检索结果重复。教学概述尚未经过独立的解剖与文献复核。',
     ],
     atlases: '图谱与许可',
     cite: '引用',
@@ -55,7 +55,7 @@ const COPY = {
     ],
     curated: 'Curated content',
     curatedBody: [
-      'Curated notes, and the curated evidence shown above the paper lists, come from the editorial work of earlier NeuroAtlas versions. Each statement cites its source and its scope and is tagged with the method used (fMRI, MEG, EEG, intracranial recording, single-unit recording, lesion, stimulation and others). These entries have not yet had independent anatomical and bibliographic review.',
+      'The bilingual dictionary and reading records come from the earlier collection. Of 188 structures, 98 have a direct atlas match. The remaining entries support reading only. The 115 curated papers may overlap with automatic search results. The teaching text has not received independent anatomical and bibliographic review.',
     ],
     atlases: 'Atlases and licences',
     cite: 'Citing',

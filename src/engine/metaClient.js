@@ -68,6 +68,7 @@ export const roiPapers = (roi, options) => callWithRoi('roiPapers', roi, options
 export const roiPmids = (roi, options) => callWithRoi('roiPmids', roi, options);
 export const termMap = term => call('termMap', {term});
 export const termPapers = (term, options) => call('termPapers', {term, ...options});
+export const getCitations = ids => call('citations', {ids});
 export const getStudy = pmid => call('study', {pmid});
 export const searchLiterature = query => call('search', {query});
 
