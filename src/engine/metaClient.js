@@ -1,6 +1,7 @@
 // Promise wrapper around the literature worker. The worker and its 4 MB of
 // data load on first use, so people who only browse atlases never pay for it.
 
+import {regionSummary} from '../data/firstView.js';
 import {getState} from '../app/store.js';
 
 let worker = null;
@@ -63,7 +64,15 @@ async function callWithRoi(method, roi, args = {}) {
 }
 
 export const literatureInfo = () => call('info');
-export const decodeRoi = roi => callWithRoi('decode', roi);
+export async function decodeRoi(roi) {
+  const scope = getState().scope;
+  if (!worker) {
+    const result = await regionSummary(roi, scope);
+    if (result) return result;
+    if (scope !== getState().scope) throw Error('scope-changed');
+  }
+  return callWithRoi('decode', roi);
+}
 export const roiPapers = (roi, options) => callWithRoi('roiPapers', roi, options);
 export const roiPmids = (roi, options) => callWithRoi('roiPmids', roi, options);
 export const termMap = term => call('termMap', {term});

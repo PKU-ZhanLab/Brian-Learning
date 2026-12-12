@@ -1,4 +1,4 @@
-# NeuroAtlas 5.3 使用指南
+# NeuroAtlas 5.4 使用指南
 
 [English quick guide](#english-quick-guide)
 

@@ -77,6 +77,16 @@ links to its DOI and original PMC table, and specifies the article licence.
 Coordinate signs and whitespace have been normalized and reading topics added.
 The selected results are separate from the Neurosynth database.
 
+## First-view files
+
+`v5/start/shells.bin.gz` is a lossless re-encoding of the four surface
+meshes under their respective terms above. The opening T1 planes use
+unmodified intensities sampled from the same FSL template. The per-atlas
+summary tables in `v5/start/` are derived from Neurosynth v7 under ODbL
+1.0 and the respective atlas data. They retain the same paper-level
+counts, eligibility criteria, label identities and source attributions.
+The build procedure and input hashes are distributed with this release.
+
 ## Literature
 
 `lit/` is a reshaped copy of Neurosynth version 7
