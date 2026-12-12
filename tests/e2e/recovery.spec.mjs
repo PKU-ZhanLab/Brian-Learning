@@ -7,27 +7,33 @@ import {readNifti} from '../../src/engine/nifti.js';
 test.use({locale: 'en-US'});
 const button = (page, name) => page.getByRole('button', {name, exact: true});
 
-test('an interrupted template or secondary atlas can be reloaded without losing focus', async ({page, context}) => {
-  let t1 = 0,
-    atlas = 0;
-  await context.route('**/v5/template/t1-1mm.bin.gz', route =>
-    ++t1 === 1 ? route.fulfill({status: 404, body: 'unavailable'}) : route.continue(),
+for (const opening of [true, false])
+  test(
+    'an interrupted ' +
+      (opening ? 'opening' : 'full') +
+      ' template or secondary atlas can be reloaded without losing focus',
+    async ({page, context}) => {
+      let t1 = 0,
+        atlas = 0;
+      await context.route(opening ? '**/v5/template/t1-1mm-opening.bin.gz' : '**/v5/template/t1-1mm.bin.gz', route =>
+        ++t1 === 1 ? route.fulfill({status: 404, body: 'unavailable'}) : route.continue(),
+      );
+      await context.route('**/v5/atlas/aal3.bin.gz', route =>
+        ++atlas === 1 ? route.fulfill({status: 404, body: 'unavailable'}) : route.continue(),
+      );
+      await page.goto(opening ? '/' : '/#c=-38,-22,56&f=r~dk~23');
+      await expect(page.locator('.data-warning')).toContainText('T1');
+      await expect(page.locator('.focus-title')).toHaveText('Left Precentral gyrus');
+      await expect.poll(() => atlas).toBe(1);
+      await expect(page.locator('.conc-toggle')).toHaveAttribute('aria-busy', 'false');
+      await button(page, 'Try again').first().click();
+      await expect(page.locator('.data-warning')).toHaveCount(0);
+      await expect(page.locator('.conc')).toContainText('Precentral_L');
+      expect(t1).toBe(2);
+      expect(atlas).toBe(2);
+      await expect(page.locator('.focus-title')).toHaveText('Left Precentral gyrus');
+    },
   );
-  await context.route('**/v5/atlas/aal3.bin.gz', route =>
-    ++atlas === 1 ? route.fulfill({status: 404, body: 'unavailable'}) : route.continue(),
-  );
-  await page.goto('/');
-  await expect(page.locator('.data-warning')).toContainText('T1');
-  await expect(page.locator('.focus-title')).toHaveText('Left Precentral gyrus');
-  await expect.poll(() => atlas).toBe(1);
-  await expect(page.locator('.conc-toggle')).toHaveAttribute('aria-busy', 'false');
-  await button(page, 'Try again').first().click();
-  await expect(page.locator('.data-warning')).toHaveCount(0);
-  await expect(page.locator('.conc')).toContainText('Precentral_L');
-  expect(t1).toBe(2);
-  expect(atlas).toBe(2);
-  await expect(page.locator('.focus-title')).toHaveText('Left Precentral gyrus');
-});
 
 test('a small signed map retains its cutoff, and a thresholded mask exports exactly its voxels', async ({page}) => {
   const bytes = Buffer.alloc(352 + 4 * REF_SIZE);

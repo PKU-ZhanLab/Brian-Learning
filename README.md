@@ -1,4 +1,4 @@
-# NeuroAtlas 5.3
+# NeuroAtlas 5.4
 
 [在线使用](https://pku-zhanlab.github.io/Brian-Learning/?lang=zh) · [English](README.en.md) · [使用指南](docs/GUIDE_V5.md) · [方法、许可与发布检查](docs/RELEASE_V5.md)
 
@@ -7,6 +7,8 @@
 [试用分区炸开](https://pku-zhanlab.github.io/Brian-Learning/?lang=zh#c=-38,-22,56&l=aal3~f~85&a=aal3&f=r~aal3~1&parts=aal3~65) · [观察 HCP 内侧面](https://pku-zhanlab.github.io/Brian-Learning/?lang=zh#c=-2.5,7,67&l=hcp~f~85&a=hcp&f=r~hcp~26&medial=1&inflated=1)
 
 ![AAL3 三维分区，隐藏两个 ROI 并把间距调到 65%](docs/images/roi-parts.png)
+
+首次打开先显示脑区与三维表面。默认位置的切片使用原始 1 mm 模板中的三个平面。移动坐标时载入完整模板，查看论文、功能图或自定义 ROI 时按需载入文献库。可重复使用的公共数据按内容摘要校验后缓存，导入的影像、笔记和项目不进入该缓存。
 
 ## 从一个问题开始
 

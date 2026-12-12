@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {setState, useStore} from './store.js';
-import {loadTemplate} from '../data/registry.js';
+import {atOpening} from '../data/firstView.js';
+import {loadOpeningTemplate, loadTemplate} from '../data/registry.js';
 import {resolveRoi} from '../engine/roi.js';
 
 let templateCache = null;
@@ -8,12 +9,18 @@ let templateCache = null;
 export function useTemplate() {
   const [template, setTemplate] = useState(templateCache);
   const retry = useStore(s => s.templateRetry);
+  const ready = useStore(s => s.bootReady);
+  const opening = useStore(s => atOpening(s.cursor));
   useEffect(() => {
-    if (templateCache) return undefined;
+    if (!ready) return undefined;
+    if (templateCache) {
+      setTemplate(templateCache);
+      return undefined;
+    }
     let alive = true;
-    loadTemplate()
+    (opening ? loadOpeningTemplate() : loadTemplate())
       .then(loaded => {
-        templateCache = loaded;
+        if (!loaded.opening) templateCache = loaded;
         if (alive) {
           setTemplate(loaded);
           setState({templateError: false});
@@ -25,8 +32,8 @@ export function useTemplate() {
     return () => {
       alive = false;
     };
-  }, [retry]);
-  return template;
+  }, [retry, ready, opening]);
+  return template?.opening && !opening ? null : template;
 }
 
 /** ROI of the current focus; recomputed when its atlas finishes loading. */

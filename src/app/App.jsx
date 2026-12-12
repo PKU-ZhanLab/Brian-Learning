@@ -4,6 +4,7 @@ import {checkView} from './url.js';
 import {regionName, translate, useT} from './i18n.js';
 import {useMediaQuery} from './hooks.js';
 import {themeOf} from './theme.js';
+import {atOpening, afterGeometry} from '../data/firstView.js';
 import {loadAtlas, loadRegistry, onAtlasLoaded} from '../data/registry.js';
 import TopBar from '../panels/TopBar.jsx';
 import LayerPanel, {PinsPanel} from '../panels/LayerPanel.jsx';
@@ -56,21 +57,30 @@ function boot() {
     .catch(error => setState({bootError: String(error?.message || error)}));
 }
 
-let warming = false;
-function warmLibrary(registry) {
-  if (warming) return;
-  warming = true;
-  whenIdle(async () => {
-    for (const atlas of registry.atlases) {
-      if (atlas.custom) continue;
-      try {
-        await loadAtlas(atlas.id);
-      } catch {
-        setState(s => ({failedAtlases: [...new Set([...s.failedAtlases, atlas.id])]}));
+let warmed = 0;
+function warmLibrary(registry, full) {
+  const level = full ? 2 : 1;
+  if (level <= warmed) return;
+  warmed = level;
+  const run = async () => {
+    // Keep the visible comparisons and teaching references ready. For the
+    // initial coordinate other labels are exact lookups from the build.
+    const queue = registry.atlases.filter(a => !a.custom && (full || ['ho-cort', 'ho-sub', 'aal3'].includes(a.id)));
+    async function loadNext() {
+      while (queue.length) {
+        const {id} = queue.shift();
+        try {
+          await loadAtlas(id);
+        } catch {
+          setState(s => ({failedAtlases: [...new Set([...s.failedAtlases, id])]}));
+        }
       }
     }
-    setState({libraryReady: true});
-  });
+    await Promise.all(Array.from({length: 4}, loadNext));
+    setState(full ? {libraryReady: true} : {openingReady: true});
+  };
+  if (full) whenIdle(run);
+  else afterGeometry(() => whenIdle(run));
 }
 
 /** What is selected, in a few words, for the narrow-screen tab that opens the inspector. */
@@ -137,6 +147,9 @@ export default function App() {
   const theme = useStore(state => state.theme);
   const lang = useStore(state => state.lang);
   const panel = useStore(state => state.panel);
+  const needsFullLibrary = useStore(
+    s => s.requestLibrary || !atOpening(s.cursor) || s.tab === 'overlap' || s.focus?.type !== 'region',
+  );
   const sheet = useStore(state => state.sheet);
   const narrow = useMediaQuery('(max-width: 940px)');
   useEffect(() => {
@@ -145,8 +158,8 @@ export default function App() {
   const focusLabel = useFocusLabel();
   const ready = useStore(s => s.bootReady);
   useEffect(() => {
-    if (ready && (!narrow || sheet === 'inspect' || panel === 'library')) warmLibrary(registry);
-  }, [ready, narrow, sheet, panel, registry]);
+    if (ready && (!narrow || sheet === 'inspect' || panel === 'library')) warmLibrary(registry, needsFullLibrary);
+  }, [ready, narrow, sheet, panel, registry, needsFullLibrary]);
   const viewEpoch = useStore(s => s.viewEpoch);
   const projectEpoch = useStore(s => s.projectEpoch);
   const unavailable = useStore(s => s.unavailableView);
@@ -159,9 +172,11 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeOf(theme).meta);
     // A hundred small subsets with unicode ranges; kept out of the first stylesheet.
     if (lang === 'zh')
-      import('@fontsource/noto-serif-sc/600.css').catch(() => {
-        /* local fallback fonts remain usable */
-      });
+      afterGeometry(() =>
+        import('@fontsource/noto-serif-sc/600.css').catch(() => {
+          /* local fallback fonts remain usable */
+        }),
+      );
     document.title = lang === 'zh' ? 'NeuroAtlas · 脑图谱与研究证据' : 'NeuroAtlas · Brain atlases and evidence';
   }, [theme, lang]);
 

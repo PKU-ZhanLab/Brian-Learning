@@ -18,6 +18,7 @@ import {
 } from './paperFilters.js';
 import rawCitations from '../../data-sources/v5/citations.json?raw';
 import {fetchJson, fetchTyped} from '../data/fetch.js';
+import {rankTerms} from './decode.js';
 import {spatialPopulation} from './cohort.js';
 import {associationZ, fdrThreshold} from './stats.js';
 
@@ -174,31 +175,7 @@ function decode(db, {key, mask}) {
     if (!roi.hits[s]) continue;
     for (let n = termOffsetsByStudy[s]; n < termOffsetsByStudy[s + 1]; n++) withTerm[termsByStudy[n]]++;
   }
-  const rows = [];
-  for (let t = 0; t < termCount; t++) {
-    const term = terms[t];
-    const frequency = db.cohort.frequencies[t];
-    if (term.k === 'other' || frequency < 20 || withTerm[t] < 3) continue;
-    const z = associationZ(withTerm[t], inside, frequency, db.cohort.size);
-    if (z < 1.5) continue;
-    rows.push({
-      term: term.t,
-      kind: term.k,
-      z,
-      here: withTerm[t] / inside,
-      elsewhere: (frequency - withTerm[t]) / outside,
-      n: withTerm[t],
-      total: frequency,
-    });
-  }
-  rows.sort((a, b) => b.z - a.z);
-  const perKind = {};
-  const out = [];
-  for (const row of rows) {
-    perKind[row.kind] = (perKind[row.kind] || 0) + 1;
-    if (perKind[row.kind] <= 40) out.push(row);
-  }
-  return {studies: inside, terms: out};
+  return {studies: inside, terms: rankTerms(inside, withTerm, terms, db.cohort)};
 }
 
 function matchText(db) {

@@ -1,4 +1,4 @@
-# NeuroAtlas 5.3
+# NeuroAtlas 5.4
 
 [Open the atlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=en) · [中文](README.md) · [User guide](docs/GUIDE_V5.md) · [Methods and release checks](docs/RELEASE_V5.md)
 
@@ -7,6 +7,8 @@ A bilingual, browser-based brain atlas for neuroscience and medical education. P
 [Explore separated regions](https://pku-zhanlab.github.io/Brian-Learning/?lang=en#c=-38,-22,56&l=aal3~f~85&a=aal3&f=r~aal3~1&parts=aal3~65) · [Inspect HCP medial surfaces](https://pku-zhanlab.github.io/Brian-Learning/?lang=en#c=-2.5,7,67&l=hcp~f~85&a=hcp&f=r~hcp~26&medial=1&inflated=1)
 
 ![AAL3 with two regions hidden and spacing set to 65%](docs/images/roi-parts.png)
+
+The first view uses losslessly encoded surfaces, three exact planes of the 1 mm template and precomputed regional associations. Moving the cursor loads the full template. Paper searches, term maps and custom masks load the full literature engine on demand. The verified asset cache contains only public files.
 
 ## Get started
 

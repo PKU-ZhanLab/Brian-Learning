@@ -1,5 +1,6 @@
 // The 3D brain, kept outside React: a three.js scene that the Brain3D component
 // feeds with store state. MNI axes are used directly (x right, y anterior, z up).
+import {firstShells} from '../data/firstView.js';
 import {RegionParts} from './parts.js';
 import {fetchTyped} from '../data/fetch.js';
 import {shellPose} from './anatomy.js';
@@ -162,7 +163,9 @@ export class BrainScene {
 
   async load(registry) {
     const entries = ['left', 'right', 'cerebellum', 'brainstem'];
-    const surfaces = await Promise.all(entries.map(name => loadSurface(registry.surfaces[name].file)));
+    const surfaces = await firstShells(registry.surfaces).catch(() =>
+      Promise.all(entries.map(name => loadSurface(registry.surfaces[name].file))),
+    );
     if (this.disposed) return;
     this.inflationSource = registry.inflated;
     this.cortexVertices = surfaces[0].vertices + surfaces[1].vertices;
@@ -214,8 +217,10 @@ export class BrainScene {
       for (let t = 0; t < indices.length; t += 3) {
         for (let c = 0; c < 3; c++, cornerAt++) {
           const v = indices[t + c];
-          position.set(positions.subarray(v * 3, v * 3 + 3), cornerAt * 3);
-          normal.set(normals.subarray(v * 3, v * 3 + 3), cornerAt * 3);
+          for (let axis = 0; axis < 3; axis++) {
+            position[cornerAt * 3 + axis] = positions[v * 3 + axis];
+            normal[cornerAt * 3 + axis] = normals[v * 3 + axis];
+          }
           curvature[cornerAt] = convexity[v];
           corners[cornerAt * 3] = vertexBase + indices[t];
           corners[cornerAt * 3 + 1] = vertexBase + indices[t + 1];
@@ -242,7 +247,12 @@ export class BrainScene {
       ]) {
         geometry.setAttribute(key, new THREE.BufferAttribute(buffer.subarray(offset * stride, end * stride), stride));
       }
-      geometry.computeBoundsTree({indirect: true});
+      // Three's raycaster can pick without the tree. Build it after the first frame.
+      requestAnimationFrame(() =>
+        whenIdle(() => {
+          if (!this.disposed) geometry.computeBoundsTree({indirect: true});
+        }),
+      );
       const mesh = new THREE.Mesh(geometry, this.material);
       mesh.name = entries[index];
       if (index < 2) mesh.userData.cortex = {indices: surface.indices, base: index ? surfaces[0].vertices : 0};
@@ -665,7 +675,7 @@ export class BrainScene {
       position.needsUpdate = normal.needsUpdate = true;
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
-      geo.boundsTree.refit();
+      geo.boundsTree?.refit();
     }
     this.inflated = enabled;
     this.setAnatomy(this.spread, this.showCerebellum);

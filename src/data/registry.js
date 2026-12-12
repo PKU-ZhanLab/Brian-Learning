@@ -1,4 +1,5 @@
 // The atlas library: one registry, labels for every atlas, volumes on demand.
+import {openingTemplate} from './firstView.js';
 import {fetchJson, fetchTyped, fetchBytes} from './fetch.js';
 import {indexToWorld, makeGrid, resampleToRef, worldToIndex} from '../engine/grid.js';
 import {assignColors, buildLut} from '../engine/colors.js';
@@ -10,19 +11,20 @@ const loadedAtlases = new Map();
 const listeners = new Set();
 
 export function loadRegistry() {
-  registryPromise ||= fetchJson('v5/registry.json').then(async registry => {
-    const labels = await fetchJson('v5/labels.json.gz');
-    registry.atlases.forEach(atlas => {
-      atlas.regions = assignColors(labels[atlas.id]);
-      atlas.byId = new Map(atlas.regions.map(region => [region.id, region]));
-      atlas.maxId = atlas.regions.reduce((max, region) => Math.max(max, region.id), 0);
-      atlas.lut = buildLut(atlas.regions, atlas.maxId);
-      atlas.grid = makeGrid(atlas.shape, atlas.affine);
-    });
-    registry.byId = new Map(registry.atlases.map(atlas => [atlas.id, atlas]));
-    registryValue = registry;
-    return registry;
-  });
+  registryPromise ||= Promise.all([fetchJson('v5/registry.json'), fetchJson('v5/labels.json.gz')]).then(
+    ([registry, labels]) => {
+      registry.atlases.forEach(atlas => {
+        atlas.regions = assignColors(labels[atlas.id]);
+        atlas.byId = new Map(atlas.regions.map(region => [region.id, region]));
+        atlas.maxId = atlas.regions.reduce((max, region) => Math.max(max, region.id), 0);
+        atlas.lut = buildLut(atlas.regions, atlas.maxId);
+        atlas.grid = makeGrid(atlas.shape, atlas.affine);
+      });
+      registry.byId = new Map(registry.atlases.map(atlas => [atlas.id, atlas]));
+      registryValue = registry;
+      return registry;
+    },
+  );
   return registryPromise;
 }
 
@@ -81,6 +83,23 @@ export function labelAt(atlas, x, y, z) {
 export function refLabels(atlas) {
   atlas.ref ||= resampleToRef(atlas.grid, atlas.data, Uint16Array);
   return atlas.ref;
+}
+
+let openingPromise;
+export function loadOpeningTemplate() {
+  if (templatePromise) return loadTemplate();
+  openingPromise ||= loadRegistry()
+    .then(async registry => {
+      const meta = registry.template.t1;
+      if (meta.sha256 !== openingTemplate.source) return loadTemplate();
+      const data = await fetchTyped(openingTemplate.file, meta.dtype, {sha256: openingTemplate.sha256});
+      return {meta, data, grid: makeGrid(meta.shape, meta.affine), opening: true};
+    })
+    .catch(error => {
+      openingPromise = null;
+      throw error;
+    });
+  return openingPromise;
 }
 
 let templatePromise;

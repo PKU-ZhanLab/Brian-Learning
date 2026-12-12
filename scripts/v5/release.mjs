@@ -161,6 +161,9 @@ for (const page of ['index.html', 'classic/index.html']) {
   }
 }
 execFileSync(process.execPath, ['scripts/v5/validate.mjs', relative(process.cwd(), out)], {stdio: 'inherit'});
+execFileSync(process.execPath, ['scripts/v5/build_first_view.mjs', '--check', relative(process.cwd(), out)], {
+  stdio: 'inherit',
+});
 console.log(
   'Verified ' + Object.keys(receipt.files).length + ' files for ' + app.version + ' (' + receipt.originCommit + ').',
 );

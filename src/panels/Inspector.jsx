@@ -1,8 +1,9 @@
 import {useEffect, useLayoutEffect, useMemo, useState, useRef} from 'react';
 import {CircleDot, Copy} from 'lucide-react';
-import {focusRegion, focusSphere, getState, setCursor, setHover, toast, useStore} from '../app/store.js';
+import {focusRegion, focusSphere, getState, setCursor, setHover, setState, toast, useStore} from '../app/store.js';
 import {useMediaQuery} from '../app/hooks.js';
 import {atlasName, regionName, useT} from '../app/i18n.js';
+import {atOpening, openingLabel} from '../data/firstView.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
 import {LearningBar} from './Lessons.jsx';
 import Sources from './Sources.jsx';
@@ -69,7 +70,7 @@ function Here({compact = false}) {
   const layers = useStore(state => state.layers);
   const focus = useStore(state => state.focus);
   const tick = useStore(state => state.atlasTick);
-  const libraryReady = useStore(state => state.libraryReady);
+  const libraryReady = useStore(state => state.libraryReady || (atOpening(state.cursor) && state.openingReady));
 
   const rows = useMemo(() => {
     const inLayers = [...layers]
@@ -88,9 +89,10 @@ function Here({compact = false}) {
       const listed = inLayers.includes(id);
       const meta = registry.byId.get(id);
       if (!meta) continue;
-      const atlas = getLoadedAtlas(id);
-      if (!atlas) continue;
-      const regionId = labelAt(atlas, cursor[0], cursor[1], cursor[2]);
+      const loaded = getLoadedAtlas(id);
+      const regionId = loaded ? labelAt(loaded, ...cursor) : atOpening(cursor) ? openingLabel(meta) : undefined;
+      if (regionId === undefined) continue;
+      const atlas = loaded || meta;
       if (!regionId && !listed) continue;
       out.push({atlas, region: regionId ? atlas.byId.get(regionId) : null, listed});
     }
@@ -132,7 +134,15 @@ function Here({compact = false}) {
           </button>
         </span>
       </div>
-      <button className="conc-toggle" aria-busy={!libraryReady} aria-expanded={all} onClick={() => setAll(!all)}>
+      <button
+        className="conc-toggle"
+        aria-busy={!libraryReady}
+        aria-expanded={all}
+        onClick={() => {
+          if (!all) setState({requestLibrary: true});
+          setAll(!all);
+        }}
+      >
         <span>{t('here.title')}</span>
         <span title={!libraryReady ? t('here.loading') : undefined}>
           {!libraryReady ? t('common.loading') : t(all ? 'here.less' : 'here.more', {n: labelled.length})}{' '}

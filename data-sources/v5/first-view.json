@@ -1,0 +1,166 @@
+{
+  "mesh": {
+    "file": "v5/start/shells.bin.gz",
+    "sha256": "dd7ee8d21c1746e7ba2d3c0f72d8a3cf2cfadc4a5d2e19990e906f57e0aa099d"
+  },
+  "opening": {
+    "file": "v5/template/t1-1mm-opening.bin.gz",
+    "sha256": "78c3d2b2bdcc3e124b1f3282a689d20b64a99c39aba8d15813cba71c726cf7ae",
+    "anchor": [
+      -40,
+      -4,
+      44
+    ],
+    "source": "06ec8ad7650175f7d4e155dee02aea2b08fa14d0715c02d72c12941f5ef02348"
+  },
+  "litHash": "9960d985a53d873f16ad21c5992c5b3e72eb1b6c5a9d2e1fe2d0e0bd2c81762c",
+  "size": 12539,
+  "atlases": {
+    "dk": {
+      "file": "v5/start/dk.json.gz",
+      "sha256": "8307ca1d496210b9eb62205bbb1270b1bfad5d51b90a198965f282f4829269c8",
+      "source": "2839c8cd69c135b5d67a9caaecfbe4c9f009946c8b5df7f6309e0f7417c3b289"
+    },
+    "ho-cort": {
+      "file": "v5/start/ho-cort.json.gz",
+      "sha256": "1325cbb313982e2208664c0b0ffa55e910bae49c5e177982910c35660c006b30",
+      "source": "f3320b92462a4bea9b49383fd49f79a994288e0e81150b45f63fc062061206c1"
+    },
+    "ho-sub": {
+      "file": "v5/start/ho-sub.json.gz",
+      "sha256": "f0efe829f13faa7e73ab1bae8365aed2684162638a99dde84b1fe646630f575b",
+      "source": "44b32bd92dab6fa2684e91780b7e9df74e2c1bf15aba9b2a0ad26dd7de370b4c"
+    },
+    "aal3": {
+      "file": "v5/start/aal3.json.gz",
+      "sha256": "259cb114b0c6fdc4b3645fdd377eca90503829f75d412e4bcdd61076be5d1346",
+      "source": "fdcc53f70f169fef2bfd3135c5da5027317b7840bddb212e0ea1638f2dfd5113"
+    },
+    "aal": {
+      "file": "v5/start/aal.json.gz",
+      "sha256": "6e1fe7ed292250963ef9c30e8c56244c048f7e98790485d049516044225c2659",
+      "source": "2e0da6dcc27fcf60a10835ae53053cb96362bd4b5881360e8bac4803e8f0830a"
+    },
+    "hcp": {
+      "file": "v5/start/hcp.json.gz",
+      "sha256": "648503c882be6b98a2f2c26c23982b50f709cf98095a6da20ef50b752fb886fe",
+      "source": "c1c7a45d2847b6cfec1c3e2320e6188b717460e144263683201805d26a22162d"
+    },
+    "destrieux": {
+      "file": "v5/start/destrieux.json.gz",
+      "sha256": "d0668a8162a71635cca798abb3b4b3e57161ba640ca1a84cba5d59c546e79aac",
+      "source": "0aa7e419b01bbc2220c6e3e14156cdd43f9b74ab4d99945206da7c4a6b72a148"
+    },
+    "dkt": {
+      "file": "v5/start/dkt.json.gz",
+      "sha256": "906e6d41b88d5130f4345fb91e2a1518a26e8d4c522a09ea50b5ccbc2da95898",
+      "source": "cf29ee84d95a0151c4a4389927644d56a235149994f645f7dbe7dbcde111052c"
+    },
+    "mni-lobes": {
+      "file": "v5/start/mni-lobes.json.gz",
+      "sha256": "6e771011f76f2f748923641d8641ae0ec3e4667307a886d99734f8786ba66a94",
+      "source": "f0f91995aee7236b5416636afd9b46335a23621c78209d2977286e5692a54773"
+    },
+    "cerebellum": {
+      "file": "v5/start/cerebellum.json.gz",
+      "sha256": "31401d9e2b1fa34819f60bb68c28c4a1a055cb92b2349797f6cbe3ae4a08620f",
+      "source": "15ba169a6067a00c45cfe42618e66bca9624b6a5854cc943f85616a4b596a740"
+    },
+    "juelich": {
+      "file": "v5/start/juelich.json.gz",
+      "sha256": "fc930069fca497730ce090a6f1e6b624a1fcd36f818ae50e01c4b9699699fd59",
+      "source": "e0646ea974c1bf02a4a24fa10765753804d3ed1c7c4fb0996e1aec3cfc488114"
+    },
+    "brodmann": {
+      "file": "v5/start/brodmann.json.gz",
+      "sha256": "ed4b4f2bce9d697c41d1b1dfc57cc947aa4ad4bea3550dd11a80bd2d95b18500",
+      "source": "ad1c708a1b820a752f85566858d466075178bb1aa38257ab1f81b17bd6cb985b"
+    },
+    "yeo7": {
+      "file": "v5/start/yeo7.json.gz",
+      "sha256": "6c3327184e6dfffbc3eb44dd01ca6217110aee72e94d192f48328ba652135750",
+      "source": "bdccd99de3a4bbb76bbab883c088e569ed0a06319fa10a3172a5565c3eb03551"
+    },
+    "yeo17": {
+      "file": "v5/start/yeo17.json.gz",
+      "sha256": "1c5f31dc114a30538a996013e9ddbec362f4f6d0735566a5937acb7f094f05a2",
+      "source": "73321708092fa3f853c4e887569bb6a1d289a7512d7889999da3880ec8408561"
+    },
+    "schaefer100-7": {
+      "file": "v5/start/schaefer100-7.json.gz",
+      "sha256": "ea7ace143ec6cc27e3d4d61d59d0c3a8cd612a9d31c07cd32f3c7460bc012385",
+      "source": "9d200467ddfdcb328fc6ffbb802fd5548270597ae9d03bb9d8d33f25a71653bc"
+    },
+    "schaefer200-7": {
+      "file": "v5/start/schaefer200-7.json.gz",
+      "sha256": "a1877dea901f29b59bfdc0988b6865fd98f78761a764d46fd365cd5b03995bef",
+      "source": "6893a0e0630f2bc117a54a686f78bae973f8165357bfa148298f4b262e26576e"
+    },
+    "schaefer400-7": {
+      "file": "v5/start/schaefer400-7.json.gz",
+      "sha256": "6458d8377c9744b22d2a1d746b31bd203991a3ffae5862614fe1f16029789d76",
+      "source": "4a5a5d6587c3cdd8f5a4773534265445192996ee0cf00fa292ff4e1a786e0d60"
+    },
+    "schaefer100-17": {
+      "file": "v5/start/schaefer100-17.json.gz",
+      "sha256": "02300f611042c54edc7a4e769081a9ff2c23a2879ecb465905de7ba28944f58b",
+      "source": "e4433eedfa79b9a86199e1f2c57460ab3d830d9820371667b2a5a2d7a644c192"
+    },
+    "schaefer200-17": {
+      "file": "v5/start/schaefer200-17.json.gz",
+      "sha256": "30416f4b4ed1213043da8efc209631141a1bc61a96fbbeeae4b0a41d94291919",
+      "source": "4bf2ee83edcb37239c0d0d0960a22c7c49d17d815606c7c535e89d0c37c3aa82"
+    },
+    "schaefer400-17": {
+      "file": "v5/start/schaefer400-17.json.gz",
+      "sha256": "047e5baa469119d7a258d250f83264242f3afda4dd78d4a23fa3a34deb473722",
+      "source": "6841eeea1e51caf2223a7bc110fca0241a7b115ce4c3c342c72199233af7b22b"
+    },
+    "thalamus": {
+      "file": "v5/start/thalamus.json.gz",
+      "sha256": "8e3ad78360df27bf635da5ca09bb702d582ed960bd50eef64195a9dcd72d5620",
+      "source": "488bda2426a4ab6da10fb52f850997b9c553aebae9ea7ca09afede750ff8a0cb"
+    },
+    "striatum": {
+      "file": "v5/start/striatum.json.gz",
+      "sha256": "690180452305d3060de5608b5fd175a5157c8c2277cbce3388d00d3bad409fdd",
+      "source": "b526550e957a43a0d6f652f33a00730a19898b801960e6f09c05922e7d0ebbb4"
+    },
+    "jhu-labels": {
+      "file": "v5/start/jhu-labels.json.gz",
+      "sha256": "34ae22e2a23145fbdf203a9ceca4b5d5bd219f7027f494bab10e2c65f50fb01a",
+      "source": "1e1e55365cac9433c0181cb0993dce3def1204c7f751e90cb2ad21c0f2bb2901"
+    },
+    "jhu-tracts": {
+      "file": "v5/start/jhu-tracts.json.gz",
+      "sha256": "74d91af4dca2786cbf55b527721b7064da24dad2909ab42f38c17d0241eb214d",
+      "source": "d94cd24350a73ad48e6108a4f143f350f144a71f5400a4d56ab97daed3161347"
+    }
+  },
+  "point": {
+    "dk": 23,
+    "ho-cort": 7,
+    "ho-sub": 0,
+    "aal3": 1,
+    "aal": 2001,
+    "hcp": 10,
+    "destrieux": 69,
+    "dkt": 2,
+    "mni-lobes": 3,
+    "cerebellum": 0,
+    "juelich": 0,
+    "brodmann": 0,
+    "yeo7": 3,
+    "yeo17": 6,
+    "schaefer100-7": 23,
+    "schaefer200-7": 41,
+    "schaefer400-7": 86,
+    "schaefer100-17": 20,
+    "schaefer200-17": 39,
+    "schaefer400-17": 82,
+    "thalamus": 0,
+    "striatum": 0,
+    "jhu-labels": 0,
+    "jhu-tracts": 0
+  }
+}

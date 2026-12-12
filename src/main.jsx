@@ -16,6 +16,8 @@ import './styles/app.css';
 import './styles/stage.css';
 import './styles/panels.css';
 import './styles/learning.css';
+import {getState} from './app/store.js';
+import {firstShells} from './data/firstView.js';
 import App from './app/App.jsx';
 
 const zh = /^zh/i.test(navigator.language || '');
@@ -53,7 +55,11 @@ const legacy =
   new URLSearchParams(location.hash.slice(1)).has('view');
 if (legacy) {
   location.replace(import.meta.env.BASE_URL + 'classic/' + location.search + location.hash);
-} else
+} else {
+  if (getState().layout !== 'slices') {
+    firstShells().catch(() => {});
+    import('./stage/Brain3D.jsx').catch(() => {});
+  }
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <Failsafe>
@@ -61,3 +67,4 @@ if (legacy) {
       </Failsafe>
     </StrictMode>,
   );
+}
