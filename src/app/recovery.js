@@ -22,6 +22,8 @@ const fields = [
   'layout',
   'scope',
   'glass',
+  'parts',
+  'inflated',
   'spread',
   'cerebellum',
   'paperFilters',

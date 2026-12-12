@@ -1,6 +1,6 @@
 // Smooth meshes from voxel masks (naive surface nets, after M. Lysenko), used
 // to show regions that lie under the cortical surface.
-import {REF_SHAPE} from './grid.js';
+import {REF_SHAPE, REF_AFFINE} from './grid.js';
 
 const CUBE_EDGES = new Int32Array(24);
 const EDGE_TABLE = new Int32Array(256);
@@ -44,7 +44,9 @@ export function surfaceNets(inside, dims) {
     let m = 1 + (nx + 1) * (1 + bufferNo * (ny + 1));
     for (x[1] = 0; x[1] < ny - 1; x[1]++, n++, m += 2) {
       for (x[0] = 0; x[0] < nx - 1; x[0]++, n++, m++) {
-        let mask = 0, g = 0, index = n;
+        let mask = 0,
+          g = 0,
+          index = n;
         for (let k = 0; k < 2; k++, index += nx * (ny - 2)) {
           for (let j = 0; j < 2; j++, index += nx - 2) {
             for (let i = 0; i < 2; i++, g++, index++) {
@@ -56,11 +58,15 @@ export function surfaceNets(inside, dims) {
         }
         if (mask === 0 || mask === 0xff) continue;
         const edgeMask = EDGE_TABLE[mask];
-        let vx = 0, vy = 0, vz = 0, crossings = 0;
+        let vx = 0,
+          vy = 0,
+          vz = 0,
+          crossings = 0;
         for (let e = 0; e < 12; e++) {
           if (!(edgeMask & (1 << e))) continue;
           crossings++;
-          const e0 = CUBE_EDGES[e << 1], e1 = CUBE_EDGES[(e << 1) + 1];
+          const e0 = CUBE_EDGES[e << 1],
+            e1 = CUBE_EDGES[(e << 1) + 1];
           // Binary data: every crossing sits at the middle of its edge.
           vx += ((e0 & 1) + (e1 & 1)) / 2;
           vy += (((e0 >> 1) & 1) + ((e1 >> 1) & 1)) / 2;
@@ -70,9 +76,11 @@ export function surfaceNets(inside, dims) {
         positions.push(x[0] + vx / crossings, x[1] + vy / crossings, x[2] + vz / crossings);
         for (let axis = 0; axis < 3; axis++) {
           if (!(edgeMask & (1 << axis))) continue;
-          const iu = (axis + 1) % 3, iv = (axis + 2) % 3;
+          const iu = (axis + 1) % 3,
+            iv = (axis + 2) % 3;
           if (x[iu] === 0 || x[iv] === 0) continue;
-          const du = R[iu], dv = R[iv];
+          const du = R[iu],
+            dv = R[iv];
           if (mask & 1) quads.push(buffer[m], buffer[m - du], buffer[m - du - dv], buffer[m - dv]);
           else quads.push(buffer[m], buffer[m - dv], buffer[m - du - dv], buffer[m - du]);
         }
@@ -101,7 +109,8 @@ export function smoothMesh(positions, indices, iterations = 2, strength = 0.6) {
     degree.fill(0);
     for (let t = 0; t < indices.length; t += 3) {
       for (let c = 0; c < 3; c++) {
-        const a = indices[t + c], b = indices[t + ((c + 1) % 3)];
+        const a = indices[t + c],
+          b = indices[t + ((c + 1) % 3)];
         sums[a * 3] += positions[b * 3];
         sums[a * 3 + 1] += positions[b * 3 + 1];
         sums[a * 3 + 2] += positions[b * 3 + 2];
@@ -123,7 +132,9 @@ export function smoothMesh(positions, indices, iterations = 2, strength = 0.6) {
 export function signedVolume(positions, indices) {
   let volume = 0;
   for (let t = 0; t < indices.length; t += 3) {
-    const a = indices[t] * 3, b = indices[t + 1] * 3, c = indices[t + 2] * 3;
+    const a = indices[t] * 3,
+      b = indices[t + 1] * 3,
+      c = indices[t + 2] * 3;
     volume +=
       positions[a] * (positions[b + 1] * positions[c + 2] - positions[b + 2] * positions[c + 1]) -
       positions[a + 1] * (positions[b] * positions[c + 2] - positions[b + 2] * positions[c]) +
@@ -133,8 +144,8 @@ export function signedVolume(positions, indices) {
 }
 
 /** Bounding boxes of every label on the reference grid, in one pass. */
-export function labelBounds(labels, maxId) {
-  const [nx, ny, nz] = REF_SHAPE;
+export function labelBounds(labels, maxId, shape = REF_SHAPE) {
+  const [nx, ny, nz] = shape;
   const bounds = new Int16Array((maxId + 1) * 6);
   for (let id = 0; id <= maxId; id++) {
     bounds[id * 6] = nx;
@@ -165,11 +176,14 @@ export function labelBounds(labels, maxId) {
  * World-space mesh (MNI mm) of the reference-grid voxels equal to `value`.
  * `box` is [i0, i1, j0, j1, k0, k1]; omit it to scan the whole grid.
  */
-export function meshFromLabels(labels, value, box) {
-  const [nx, ny, nz] = REF_SHAPE;
+export function meshFromLabels(labels, value, box, shape = REF_SHAPE, m = REF_AFFINE) {
+  const [nx, ny, nz] = shape;
   let [i0, i1, j0, j1, k0, k1] = box || [0, nx - 1, 0, ny - 1, 0, nz - 1];
   if (!box) {
-    i0 = nx; j0 = ny; k0 = nz; i1 = j1 = k1 = -1;
+    i0 = nx;
+    j0 = ny;
+    k0 = nz;
+    i1 = j1 = k1 = -1;
     let n = 0;
     for (let k = 0; k < nz; k++) {
       for (let j = 0; j < ny; j++) {
@@ -200,9 +214,10 @@ export function meshFromLabels(labels, value, box) {
   smoothMesh(mesh.positions, mesh.indices, 2, 0.55);
   const p = mesh.positions;
   for (let v = 0; v < p.length; v += 3) {
-    p[v] = (p[v] + i0 - 1) * 2 - 90;
-    p[v + 1] = (p[v + 1] + j0 - 1) * 2 - 126;
-    p[v + 2] = (p[v + 2] + k0 - 1) * 2 - 72;
+    const x = p[v] + i0 - 1,
+      y = p[v + 1] + j0 - 1,
+      z = p[v + 2] + k0 - 1;
+    for (let c = 0; c < 3; c++) p[v + c] = m[4 * c] * x + m[4 * c + 1] * y + m[4 * c + 2] * z + m[4 * c + 3];
   }
   return mesh;
 }

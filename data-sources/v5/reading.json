@@ -1535,8 +1535,8 @@
         "en": "How do FreeSurfer and HCP parcellate cortex?"
       },
       "focus": {
-        "zh": "当前可在脑上查看 DK。Destrieux、DKT 和 HCP-MMP1.0 只收录了论文。比较脑沟与脑回边界、解剖协议和多模态证据。",
-        "en": "The DK layer is available. Destrieux, DKT and HCP-MMP1.0 are readings only. Compare gyral boundaries, anatomical rules and multimodal evidence."
+        "zh": "可在脑上对照 DK、Destrieux、DKT 与 HCP-MMP1.0。后三者由表面配准，体积为近似投影。比较脑沟与脑回边界、解剖协议和多模态证据。",
+        "en": "Compare DK with Destrieux, DKT and HCP-MMP1.0. The latter three have registered surfaces and approximate volumes. Compare gyral boundaries, anatomical rules and multimodal evidence."
       },
       "target": "",
       "structures": [],

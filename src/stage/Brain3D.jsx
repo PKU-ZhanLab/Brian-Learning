@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import {nextHidden} from './parts.js';
 import {showCerebellum} from './anatomy.js';
 import {Camera, RotateCcw, ScanEye, UnfoldHorizontal, FoldHorizontal} from 'lucide-react';
 import * as THREE from 'three';
@@ -29,6 +30,25 @@ const AXES = [
 function resolvePick(hit) {
   const atlas = getLoadedAtlas(pickingAtlas());
   const {surface, normal, solid} = hit;
+  if (hit.part && atlas?.id === hit.atlasId) {
+    const region = atlas.byId.get(hit.part);
+    const p = surface.map((x, i) => x - normal[i] * 0.6);
+    return {atlas, region, explicit: true, point: labelAt(atlas, ...p) === hit.part ? p : region.c};
+  }
+  if (atlas?.vertexLabels && hit.vertex != null) {
+    const id = atlas.vertexLabels[hit.vertex];
+    const region = atlas.byId.get(id);
+    // The triangle's winning vertex is the exact shader label. A volume
+    // projection can disagree at sulci, so retain the surface selection.
+    const point = surface.map((x, i) => x - normal[i] * 1.5);
+    if (region && !region.surfaceOnly) {
+      for (const d of [1, 1.5, 2, 2.5, 3, 4]) {
+        const p = surface.map((x, i) => x - normal[i] * d);
+        if (labelAt(atlas, ...p) === id) return {point: p, atlas, region};
+      }
+    }
+    return {point: region?.surfaceOnly ? surface : point, atlas, region, explicit: true};
+  }
   if (atlas && !solid) {
     for (const depth of DEPTHS) {
       const point = [surface[0] - normal[0] * depth, surface[1] - normal[1] * depth, surface[2] - normal[2] * depth];
@@ -67,6 +87,10 @@ export default function Brain3D() {
   const medialRef = useRef(null);
   const [status, setStatus] = useState('loading');
   const [glassOn, setGlassOn] = useState(false);
+  const [partStatus, setPartStatus] = useState('idle');
+  const [erase, setErase] = useState(false);
+  const eraseRef = useLatest(erase);
+  const parts = useStore(s => s.parts);
   const [tip, setTip] = useState(null);
   const layers = useStore(state => state.layers);
   const theme = useStore(state => state.theme);
@@ -77,6 +101,8 @@ export default function Brain3D() {
   const cerebellum = useStore(showCerebellum);
   const auto = useStore(s => s.cerebellum == null);
   const spread = useStore(s => s.spread);
+  const inflated = useStore(s => s.inflated);
+  const [inflateError, setInflateError] = useState(false);
   const previous = useRef(null);
   const hasPeaks = useStore(s => ['studies', 'paper'].includes(s.focus?.type));
   const zh = useStore(s => s.lang === 'zh');
@@ -87,12 +113,47 @@ export default function Brain3D() {
   const langRef = useLatest(lang);
   const roi = useFocusRoi();
   const showCursor = useCursorVisible();
+  const visibleAtlas = getLoadedAtlas(pickingAtlas(layers, activeAtlas));
+  const partAtlas = parts && visibleAtlas?.id === parts.atlasId ? visibleAtlas : null;
+  const selected = partAtlas && roi?.atlas === partAtlas && !roi?.region?.surfaceOnly ? roi.region.id : null;
+  const pointing = hover?.atlasId === partAtlas?.id ? hover?.regionId : null;
+  const changeParts = patch => setView({parts: {...parts, ...patch}});
+  const exitParts = () => {
+    setTip(null);
+    setHover(null);
+    setErase(false);
+    setView({parts: null});
+  };
+  useEffect(() => {
+    if (!partAtlas) {
+      setErase(false);
+      setPartStatus('idle');
+    }
+    if (status === 'ready') sceneRef.current.displayParts(partAtlas, parts, selected, pointing);
+  }, [status, partAtlas, parts, selected, pointing]);
+  useEffect(() => {
+    setErase(false);
+  }, [epoch, partAtlas?.id]);
 
   useEffect(() => {
     let scene;
     try {
       scene = new BrainScene(hostRef.current, {
-        onPick: hit => setCursor(resolvePick(hit).point, {focus: true, push: true}),
+        onParts: setPartStatus,
+        onPick: hit => {
+          const current = getState().parts;
+          if (hit.part && current?.atlasId !== hit.atlasId) return;
+          if (hit.part && eraseRef.current) {
+            setView({parts: {...current, hidden: nextHidden(current.hidden, hit.part)}});
+            setTip(null);
+            setHover(null);
+            return;
+          }
+          const {point, atlas, region, explicit} = resolvePick(hit);
+          const surfaceFocus =
+            explicit && region ? {type: 'region', atlasId: atlas.id, regionId: region.id} : undefined;
+          if (!explicit || region) setCursor(point, {focus: true, push: true, surfaceFocus});
+        },
         onHover: (hit, clientX, clientY) => {
           if (!hit) {
             setTip(null);
@@ -156,7 +217,7 @@ export default function Brain3D() {
       scene.dispose();
       if (sceneRef.current === scene) sceneRef.current = null;
     };
-  }, [langRef]);
+  }, [langRef, eraseRef]);
 
   const allowMedial =
     !hasPeaks &&
@@ -173,8 +234,21 @@ export default function Brain3D() {
     });
   }
   useEffect(() => {
-    if (spread && !allowMedial) setView({spread: false, camera: null});
-  }, [spread, allowMedial]);
+    if ((spread || inflated) && !allowMedial) setView({spread: false, inflated: false, camera: null});
+  }, [spread, inflated, allowMedial]);
+  useEffect(() => {
+    if (status !== 'ready') return;
+    let active = true;
+    sceneRef.current.setInflation(inflated).catch(() => {
+      if (active) {
+        setInflateError(true);
+        setView({inflated: false});
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [inflated, status]);
   useEffect(() => {
     if (status === 'ready') sceneRef.current.setAnatomy(spread, cerebellum);
   }, [status, spread, cerebellum, zh]);
@@ -247,7 +321,7 @@ export default function Brain3D() {
             >
               <RotateCcw size={15} strokeWidth={1.8} />
             </button>
-            {!spread && (
+            {!spread && !inflated && !parts && (
               <button
                 className="icon-btn"
                 aria-pressed={glassOn}
@@ -262,53 +336,173 @@ export default function Brain3D() {
               <Camera size={15} strokeWidth={1.8} />
             </button>
           </div>
-          <div className="surface-controls" role="group" aria-label={zh ? '三维表面' : '3D surfaces'}>
-            {!spread && (
-              <button
-                aria-pressed={cerebellum}
-                aria-label={zh ? '小脑表面' : 'Cerebellum surface'}
-                title={zh ? '切换小脑表面，仅影响三维显示' : 'Toggle the cerebellar surface in 3D only'}
-                onClick={() => setView({cerebellum: !cerebellum})}
-              >
-                {zh ? '小脑' : 'Cerebellum'}
+          {parts && (
+            <div className="surface-controls part-tools" role="group" aria-label={zh ? 'ROI 分解' : 'ROI parts'}>
+              <button aria-pressed={erase} disabled={partStatus !== 'ready'} onClick={() => setErase(!erase)}>
+                {zh ? '点选隐藏' : 'Hide by tap'}
               </button>
-            )}
-            {!auto && !spread && (
-              <button
-                className="surface-auto"
-                title={zh ? '按图层自动显示小脑' : 'Use visible layers to decide'}
-                aria-label={zh ? '自动显示小脑' : 'Auto cerebellum visibility'}
-                onClick={() => setView({cerebellum: null})}
-              >
-                {zh ? '自动' : 'Auto'}
+              <button disabled={!selected} onClick={() => changeParts({hidden: nextHidden(parts.hidden, selected)})}>
+                {parts.hidden.includes(selected)
+                  ? zh
+                    ? '恢复选中'
+                    : 'Show selected'
+                  : zh
+                    ? '隐藏选中'
+                    : 'Hide selected'}
               </button>
-            )}
-            {allowMedial && (
+              <button disabled={!parts.hidden.length} onClick={() => changeParts({hidden: parts.hidden.slice(0, -1)})}>
+                {zh ? '撤销' : 'Undo'}
+              </button>
               <button
-                aria-pressed={spread}
-                onClick={toggleMedial}
-                title={
-                  zh
-                    ? '分开皮层看左右内侧面。原始坐标与切片保持不变。'
-                    : 'Show both medial surfaces. Slice coordinates stay unchanged.'
-                }
+                disabled={!parts.hidden.length && !parts.gap}
+                onClick={() => {
+                  setErase(false);
+                  changeParts({hidden: [], gap: 0});
+                }}
               >
-                {spread ? (
-                  <FoldHorizontal aria-hidden="true" size={15} />
-                ) : (
-                  <UnfoldHorizontal aria-hidden="true" size={15} />
+                {zh ? '全部复原' : 'Reset all'}
+              </button>
+              <button onClick={exitParts}>{zh ? '退出' : 'Exit'}</button>
+              <div className="part-slider">
+                <button aria-pressed={!!parts.gap} onClick={() => changeParts({gap: parts.gap ? 0 : 65})}>
+                  {zh ? '炸开' : 'Explode'}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={parts.gap}
+                  aria-label={zh ? '分区间距' : 'ROI spacing'}
+                  onChange={e => changeParts({gap: Number(e.target.value)})}
+                />
+                <output>{parts.gap}%</output>
+                {parts.hidden.length > 0 && (
+                  <select
+                    aria-label={zh ? '恢复隐藏的脑区' : 'Restore a hidden region'}
+                    value=""
+                    onChange={e => changeParts({hidden: nextHidden(parts.hidden, Number(e.target.value))})}
+                  >
+                    <option value="" disabled>
+                      {zh ? '已隐藏' : 'Hidden'} {parts.hidden.length}
+                    </option>
+                    {parts.hidden.map(id => (
+                      <option key={id} value={id}>
+                        {partAtlas?.byId.has(id) ? regionName(partAtlas.byId.get(id), lang) : id}
+                      </option>
+                    ))}
+                  </select>
                 )}
-                {spread ? (zh ? '合拢半球' : 'Rejoin') : zh ? '展开内侧' : 'Medial view'}
-              </button>
-            )}
-          </div>
+              </div>
+            </div>
+          )}
+          {!parts && (
+            <div className="surface-controls" role="group" aria-label={zh ? '三维表面' : '3D surfaces'}>
+              {!spread && !inflated && !parts && (
+                <button
+                  aria-pressed={cerebellum}
+                  aria-label={zh ? '小脑表面' : 'Cerebellum surface'}
+                  title={zh ? '切换小脑表面，仅影响三维显示' : 'Toggle the cerebellar surface in 3D only'}
+                  onClick={() => setView({cerebellum: !cerebellum})}
+                >
+                  {zh ? '小脑' : 'Cerebellum'}
+                </button>
+              )}
+              {!auto && !spread && !inflated && (
+                <button
+                  className="surface-auto"
+                  title={zh ? '按图层自动显示小脑' : 'Use visible layers to decide'}
+                  aria-label={zh ? '自动显示小脑' : 'Auto cerebellum visibility'}
+                  onClick={() => setView({cerebellum: null})}
+                >
+                  {zh ? '自动' : 'Auto'}
+                </button>
+              )}
+              {allowMedial && (
+                <button
+                  aria-pressed={spread}
+                  onClick={toggleMedial}
+                  title={
+                    zh
+                      ? '分开皮层看左右内侧面。原始坐标与切片保持不变。'
+                      : 'Show both medial surfaces. Slice coordinates stay unchanged.'
+                  }
+                >
+                  {spread ? (
+                    <FoldHorizontal aria-hidden="true" size={15} />
+                  ) : (
+                    <UnfoldHorizontal aria-hidden="true" size={15} />
+                  )}
+                  {spread ? (zh ? '合拢半球' : 'Rejoin') : zh ? '展开内侧' : 'Medial view'}
+                </button>
+              )}
+              {allowMedial && (
+                <button
+                  aria-pressed={inflated}
+                  title={zh ? '展开脑沟，保留原始坐标' : 'Expose buried cortex, preserving original coordinates'}
+                  onClick={() => {
+                    setInflateError(false);
+                    setView({inflated: !inflated});
+                  }}
+                >
+                  {zh ? '膨胀表面' : 'Inflated'}
+                </button>
+              )}
+              {!hasPeaks && visibleAtlas && (
+                <button
+                  onClick={() => {
+                    setPartStatus('loading');
+                    setTip(null);
+                    setHover(null);
+                    setView({
+                      spread: false,
+                      inflated: false,
+                      parts: {atlasId: visibleAtlas.id, gap: 0, hidden: []},
+                      ...(spread ? {camera: null} : {}),
+                    });
+                  }}
+                >
+                  {zh ? '分解 ROI' : 'ROI parts'}
+                </button>
+              )}
+            </div>
+          )}
+          {parts && (
+            <span role="status" className="medial-key">
+              {partStatus === 'failed'
+                ? zh
+                  ? '无法生成分区，请退出并重试'
+                  : 'Cannot build regions. Exit to retry.'
+                : partStatus !== 'ready'
+                  ? zh
+                    ? '正在构建分区…'
+                    : 'Building regions…'
+                  : partAtlas?.short +
+                    ' · ' +
+                    (erase ? (zh ? '点选隐藏' : 'Tap to hide') : zh ? '体积分区' : 'Volume ROIs')}
+            </span>
+          )}
+          {inflateError && !parts && (
+            <span className="medial-key" role="alert">
+              {zh ? '膨胀表面未载入，请重试' : 'Inflated surface unavailable. Retry.'}
+            </span>
+          )}
           {spread && (
             <div className="medial-sides" aria-hidden="true" ref={medialRef}>
               <b>{zh ? '左' : 'L'}</b>
               <b>{zh ? '右' : 'R'}</b>
             </div>
           )}
-          {spread && <span className="medial-key">{zh ? '内侧面 · 仅皮层' : 'Medial · cortex only'}</span>}
+          {!inflateError && (spread || inflated) && (
+            <span className="medial-key">
+              {inflated
+                ? zh
+                  ? '膨胀 · 仅皮层'
+                  : 'Inflated · cortex only'
+                : zh
+                  ? '内侧面 · 仅皮层'
+                  : 'Medial · cortex only'}
+            </span>
+          )}
           {!spread && (
             <svg className="brain-compass" viewBox="0 0 56 56" ref={compassRef} aria-hidden="true">
               {AXES.map(([letter]) => [

@@ -1,6 +1,6 @@
 {
   "name": "neuroatlas",
-  "version": "5.2.0-rc.1",
+  "version": "5.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 5191 --strictPort",
     "test": "node --test \"src/**/*.test.mjs\"",
     "test:e2e": "playwright test",
-    "data:atlases": "conda run -n mne python scripts/v5/build_atlases.py && node scripts/v5/build_surfaces.mjs",
+    "data:atlases": "conda run -n mne python scripts/v5/build_atlases.py && node scripts/v5/build_surfaces.mjs && conda run -n mne python scripts/v5/build_cortical.py",
     "data:literature": "conda run -n mne python scripts/v5/build_literature.py",
     "data:curated": "node scripts/v5/build_curated.mjs",
     "format": "prettier --write",

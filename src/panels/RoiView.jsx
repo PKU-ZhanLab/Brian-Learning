@@ -57,9 +57,11 @@ export default function RoiView({children}) {
     <section className="focus">
       <p className="focus-kind">
         {isRegion ? atlasName(roi.atlas, lang) : t('focus.sphere')}
-        {isRegion && (roi.atlas.custom || roi.atlas.alignment === 'registered' || roi.atlas.alignment === 'affine') && (
-          <span>{t('library.align.' + roi.atlas.alignment)}</span>
-        )}
+        {isRegion &&
+          (roi.atlas.custom ||
+            roi.atlas.alignment === 'registered' ||
+            roi.atlas.alignment === 'affine' ||
+            roi.atlas.alignment === 'surface') && <span>{t('library.align.' + roi.atlas.alignment)}</span>}
         {isRegion && roi.region.abbr && <span className="focus-abbr">{roi.region.abbr}</span>}
       </p>
       <h2 className="focus-title" aria-live="polite">
@@ -70,7 +72,9 @@ export default function RoiView({children}) {
       <dl className="focus-facts">
         <div>
           <dt>{t('focus.volume')}</dt>
-          <dd className="num">{formatVolume(roi.mm3, lang)}</dd>
+          <dd className="num">
+            {roi.region?.surfaceOnly ? (lang === 'zh' ? '仅表面' : 'Surface only') : formatVolume(roi.mm3, lang)}
+          </dd>
         </div>
         <div>
           <dt>{t(isRegion ? 'focus.anchor' : 'focus.centre')}</dt>
@@ -97,7 +101,7 @@ export default function RoiView({children}) {
         )}
       </dl>
       <div className="focus-actions">
-        <button className="btn" onClick={() => togglePin(pin)} aria-pressed={pinned}>
+        <button className="btn" disabled={roi.region?.surfaceOnly} onClick={() => togglePin(pin)} aria-pressed={pinned}>
           {pinned ? <PinOff size={14} strokeWidth={1.8} /> : <Pin size={14} strokeWidth={1.8} />}
           {t(pinned ? 'focus.unpin' : 'focus.pin')}
         </button>
@@ -157,7 +161,11 @@ export default function RoiView({children}) {
         <div className="tab-body" role="tabpanel" id="roi-panel" aria-labelledby={'tab-' + tab}>
           {!roi.sampledCount ? (
             <p className="notice" role="status">
-              {t('focus.emptyGrid')}
+              {roi.region?.surfaceOnly
+                ? lang === 'zh'
+                  ? '该 H 分区位于模板皮层带之外。仅显示表面，不提供体积、重叠或坐标文献统计。'
+                  : 'Area H falls outside this template ribbon. Surface only. Volume, overlap and coordinate statistics are unavailable.'
+                : t('focus.emptyGrid')}
             </p>
           ) : (
             <>

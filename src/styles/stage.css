@@ -586,3 +586,68 @@
     display: none;
   }
 }
+.surface-controls.part-tools {
+  flex-wrap: wrap;
+  max-width: min(435px, calc(100% - 25px));
+  width: max-content;
+  padding: 3px;
+  gap: 1px;
+}
+.part-tools button:disabled {
+  opacity: 0.55;
+}
+.part-slider {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--t-small);
+  padding-top: 3px;
+}
+.part-slider input {
+  min-width: 45px;
+  width: 78px;
+  flex: 1;
+  accent-color: var(--cobalt);
+}
+.part-slider select {
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  max-width: 32%;
+  min-height: 30px;
+}
+.part-slider output {
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
+}
+@container (max-width:530px) {
+  .surface-controls {
+    max-width: calc(100% - 125px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .surface-controls.part-tools {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    justify-content: space-between;
+  }
+  .brain-host:has(~ .part-tools) ~ .medial-key {
+    bottom: 98px;
+  }
+  .surface-controls button {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .surface-controls button svg {
+    display: none;
+  }
+  .part-tools button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}

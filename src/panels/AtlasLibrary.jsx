@@ -100,6 +100,15 @@ export default function AtlasLibrary() {
                         <span className="num">{t('library.regions', {n: atlas.count})}</span>
                         <span>{t(`library.align.${atlas.alignment}`)}</span>
                         <span>{atlas.license}</span>
+                        {atlas.id === 'hcp' && (
+                          <a
+                            href={import.meta.env.BASE_URL + 'data/licenses/HCP-TERMS.txt'}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {lang === 'zh' ? 'HCP 使用条款' : 'HCP terms'}
+                          </a>
+                        )}
                       </p>
                       {atlas.cite && (
                         <details>

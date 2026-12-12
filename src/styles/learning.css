@@ -783,6 +783,22 @@
 .guide-shortcut:hover {
   text-decoration: underline;
 }
+.recent-tables {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.recent-tables summary {
+  cursor: pointer;
+}
+.table-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 0 12px;
+}
+.table-points button {
+  font-variant-numeric: tabular-nums;
+}
 .reading-guide h3 {
   margin: 10px 0 4px;
 }

@@ -36,6 +36,47 @@ https://fsl.fmrib.ox.ac.uk/fsl/docs/other/datasets.html . The original
 distribution is FSL 5.0.1. Source mappings, hashes and transformations
 are recorded in data-sources/v5/ and scripts/v5/.
 
+## Registered cortical surfaces
+
+The pial, inflated and registered-sphere meshes are paired files from the
+[CBIG template](https://github.com/ThomasYeoLab/CBIG/tree/634f676630929a71297852d01dd92a287103e861/data/templates/volume/FSL_MNI152_FS4.5.0/surf).
+CBIG-MIT.txt and FreeSurfer-Part-B-NOTICE.txt apply. For both lh and rh,
+place *.inflated and *.sphere.reg under data-cache/v5/extended. Use the
+fsaverage directory supplied by MNE's fetch_fsaverage for the source spheres,
+aparc and aparc.a2009s annotations. Destrieux et al. 2010,
+https://doi.org/10.1016/j.neuroimage.2010.06.010 . For DKT use the two
+[DKTatlas40 annotations](https://bigbrain-ftp.loris.ca/bigbrain-ftp/BigBrainRelease.2015/Surface_Parcellations/fsaverage/DKT/)
+in the same extended cache. Klein & Tourville 2012, https://doi.org/10.3389/fnins.2012.00171 .
+Retain the MGH Part B notice and FreeSurfer Software License.
+
+HCP-MMP1.0 derives from Glasser et al. 2016,
+https://doi.org/10.1038/nature18933 and the fsaverage projection by Kathryn
+Mills, https://doi.org/10.6084/m9.figshare.3498446.v2 . Obtain the uncombined
+fsaverage HCPMMP1 annotations under the applicable terms using
+[MNE](https://mne.tools/stable/generated/mne.datasets.fetch_hcp_mmp_parcellation.html).
+The derived HCP labels and projected volumes remain subject to the WU-Minn
+HCP Open Access Data Use Terms in [HCP-TERMS.txt](HCP-TERMS.txt).
+Data were provided in part by the Human Connectome Project, WU-Minn Consortium
+(Principal Investigators: David Van Essen and Kamil Ugurbil; 1U54MH091657)
+funded by the 16 NIH Institutes and Centers that support the NIH Blueprint for
+Neuroscience Research; and by the McDonnell Center for Systems Neuroscience
+at Washington University.
+
+See data-sources/v5/cortical-inputs.json for the input hashes. Annotation
+values were mapped to the registered sphere using nearest neighbours. Native
+vertex indices select display labels. Volumes are approximate project-specific
+projections within the ipsilateral template ribbon. Both H labels lack a
+ribbon representation and are supplied as surfaces only.
+
+## Open table selection
+
+data-sources/v5/recent.json contains author credits, identifiers and selected
+MNI result rows from open papers retrieved through Europe PMC. Each record
+links to its DOI and original PMC table, and specifies the article licence.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) where indicated.
+Coordinate signs and whitespace have been normalized and reading topics added.
+The selected results are separate from the Neurosynth database.
+
 ## Literature
 
 `lit/` is a reshaped copy of Neurosynth version 7

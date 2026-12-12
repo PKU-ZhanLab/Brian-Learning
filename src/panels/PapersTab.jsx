@@ -1,3 +1,4 @@
+import RecentTables from './RecentTables.jsx';
 import {Scope} from './Scope.jsx';
 import {useEffect, useState} from 'react';
 import {Download} from 'lucide-react';
@@ -116,6 +117,7 @@ export default function PapersTab({roi}) {
       <div>
         {filters}
         {reading}
+        <RecentTables roi={roi} topic={topic} search={text} />
         <p className="muted">{t('toast.lit-failed')}</p>
         <button className="btn" style={{marginTop: 10}} onClick={() => setAttempt(n => n + 1)}>
           {t('common.retry')}
@@ -136,6 +138,7 @@ export default function PapersTab({roi}) {
     <div>
       {filters}
       {reading}
+      <RecentTables roi={roi} topic={topic} search={text} />
       <Scope />
       <h3 className="section-title">
         {t('papers.auto')}

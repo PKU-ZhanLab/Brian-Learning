@@ -1,3 +1,5 @@
+import {useState} from 'react';
+import {usage, toggleUsage} from '../app/usage.js';
 import {setState, useStore} from '../app/store.js';
 import {atlasName, formatCount, useT} from '../app/i18n.js';
 import {Dialog} from './AtlasLibrary.jsx';
@@ -68,6 +70,8 @@ const COPY = {
 
 export default function About() {
   const t = useT();
+  const [counts, refresh] = useState(usage);
+  const [failed, fail] = useState(false);
   const lang = useStore(state => state.lang);
   const registry = useStore(state => state.registry);
   const copy = COPY[lang] || COPY.en;
@@ -82,6 +86,42 @@ export default function About() {
         {copy.whatBody.map((text, n) => (
           <p key={n}>{text}</p>
         ))}
+        <details className="disclosure">
+          <summary>{lang === 'zh' ? '本机使用统计' : 'Usage on this device'}</summary>
+          <p>
+            {lang === 'zh'
+              ? '仅在本浏览器累计操作次数，默认关闭。不会上传，也不记录坐标、文件、检索词或操作时间。'
+              : 'Optional local counts. No uploads, coordinates, files, search terms or timestamps.'}
+          </p>
+          {counts && (
+            <ul>
+              {(lang === 'zh'
+                ? ['脑区选择', '查看论文', '跨图谱', '分解 ROI', '膨胀表面', 'ROI 比较']
+                : ['Region selections', 'Papers tab', 'Crosswalk', 'ROI parts', 'Inflation', 'Comparisons']
+              ).map((name, i) => (
+                <li key={i}>
+                  {name} · {counts[i]}
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            className="btn"
+            onClick={() => {
+              fail(!toggleUsage(!counts));
+              refresh(usage());
+            }}
+          >
+            {counts
+              ? lang === 'zh'
+                ? '关闭并清除'
+                : 'Disable and clear'
+              : lang === 'zh'
+                ? '启用本机统计'
+                : 'Enable local counts'}
+          </button>
+          {failed && <p role="alert">{lang === 'zh' ? '浏览器不允许本地存储' : 'Local storage unavailable'}</p>}
+        </details>
         <h3>{copy.space}</h3>
         {copy.spaceBody.map((text, n) => (
           <p key={n}>{text}</p>

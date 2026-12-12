@@ -44,7 +44,8 @@ function searchRegions(registry, layers, query, limit = 9) {
       const zh = region.zh || '';
       const abbr = (region.abbr || '').toLowerCase();
       let score = 0;
-      if (abbr && abbr === needle) score = 95;
+      if (region.src?.toLowerCase() === needle) score = 99;
+      else if (abbr && abbr === needle) score = 95;
       else if (name === needle || zh === needle) score = 100;
       else if (name.startsWith(needle) || zh.startsWith(needle)) score = 80;
       else if (new RegExp(`(^|[\\s_(])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(name)) score = 70;
@@ -180,6 +181,9 @@ export default function Search() {
         atlasName(atlas, 'en').toLowerCase().includes(needle) ||
         atlasName(atlas, 'zh').includes(text) ||
         atlas.short.toLowerCase().includes(needle) ||
+        (atlas.id === 'hcp' && ['glasser', 'hcp', 'mmp', 'hcp-mmp', 'hcp-mmp1.0'].includes(needle)) ||
+        (atlas.id === 'dkt' && ['aparc.dktatlas', 'dktatlas40', 'dktatlas40.annot'].includes(needle)) ||
+        (atlas.id === 'destrieux' && ['a2009s', 'aparc.a2009s.annot'].includes(needle)) ||
         (atlas.id === 'dk' && ['freesurfer', 'aparc', 'aparc.annot', 'desikan killiany'].includes(needle))
       ) {
         out.push({

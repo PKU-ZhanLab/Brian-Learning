@@ -105,6 +105,8 @@ export function encodeUrl(state, {project = false} = {}) {
   const focus = encodeFocus(state.focus);
   if (focus) params.push(`f=${focus}`);
   if (state.layout !== 'both') params.push(`v=${state.layout}`);
+  if (state.parts) params.push('parts=' + [state.parts.atlasId, state.parts.gap, ...state.parts.hidden].join('~'));
+  if (state.inflated) params.push('inflated=1');
   if (state.spread) params.push('medial=1');
   if (state.cerebellum != null) params.push(state.cerebellum ? 'cb=1' : 'cb=0');
   if (state.glass != null) params.push(state.glass ? 'g=1' : 'g=0');
@@ -165,6 +167,14 @@ export function decodeUrl(hash, {project = false} = {}) {
   const focus = decodeFocus(params.get('f'));
   if (focus) out.focus = focus;
   if (['3d', 'slices', 'both'].includes(params.get('v'))) out.layout = params.get('v');
+  const parts = params.get('parts');
+  if (parts) {
+    if (!/^[a-z0-9-]{1,64}~(?:100|[0-9]{1,2})(?:~[1-9][0-9]{0,5}){0,4096}$/.test(parts))
+      return {unavailableView: 'invalid'};
+    const [atlasId, gap, ...ids] = parts.split('~');
+    out.parts = {atlasId, gap: Number(gap), hidden: ids.map(Number)};
+  }
+  if (params.get('inflated') === '1') out.inflated = true;
   if (params.get('medial') === '1') out.spread = true;
   if (['0', '1'].includes(params.get('cb'))) out.cerebellum = params.get('cb') === '1';
   out.glass = params.get('g') === '1' ? true : params.get('g') === '0' ? false : null;
@@ -236,9 +246,22 @@ export function decodeUrl(hash, {project = false} = {}) {
 export function checkView(view, registry) {
   if (view.unavailableView) return view.unavailableView;
   const valid = pin => pin?.type === 'sphere' || registry.byId.get(pin.atlasId)?.byId.has(pin.regionId);
+  if (view.parts) {
+    const {atlasId, hidden} = view.parts;
+    const atlas = registry.byId.get(atlasId);
+    if (
+      !atlas ||
+      view.spread ||
+      view.inflated ||
+      new Set(hidden).size !== hidden.length ||
+      hidden.some(id => !atlas.byId.has(id))
+    )
+      return 'invalid';
+  }
   if (view.activeAtlas && !registry.byId.has(view.activeAtlas)) return 'invalid';
   if (view.layers?.some(l => l.kind === 'atlas' && !registry.byId.has(l.atlasId))) return 'invalid';
   if (view.focus?.type === 'region' && !valid(view.focus)) return 'invalid';
-  if (view.pins?.some(pin => !valid(pin))) return 'invalid';
+  if (view.pins?.some(pin => !valid(pin) || registry.byId.get(pin.atlasId)?.byId.get?.(pin.regionId)?.surfaceOnly))
+    return 'invalid';
   return null;
 }

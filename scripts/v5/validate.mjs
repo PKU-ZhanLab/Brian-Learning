@@ -18,12 +18,34 @@ const raw = meta => {
   if (meta.rawBytes) assert.equal(content.length, meta.rawBytes, meta.file);
   return content;
 };
+const recent = JSON.parse(readFileSync('data-sources/v5/recent.json'));
+assert.equal(new Set(recent.map(p => p.pmid)).size, 20);
+assert.equal(recent.length, 20);
+assert.equal(recent.flatMap(p => p.tables).length, 39);
+assert.equal(recent.flatMap(p => p.tables.flatMap(t => t.points)).length, 668);
+for (const p of recent) {
+  assert.ok(p.year >= 2019 && p.year <= 2025 && /^PMC[0-9]+$/.test(p.pmcid) && p.license.startsWith('CC BY'));
+  for (const t of p.tables) {
+    assert.ok(t.id && new Set(t.points.map(row => row[0])).size === t.points.length);
+    for (const [n, x, y, z] of t.points)
+      assert.ok(
+        n > 0 &&
+          [x, y, z].every(Number.isInteger) &&
+          x >= -90 &&
+          x <= 90 &&
+          y >= -126 &&
+          y <= 90 &&
+          z >= -72 &&
+          z <= 108,
+      );
+  }
+}
 const packed = JSON.parse(gunzipSync(data('v5/labels.json.gz')));
 const registry = json('v5/registry.json');
 const declarations = JSON.parse(readFileSync('scripts/v5/atlas_meta.json'));
-assert.equal(registry.atlases.length, 21);
-assert.equal(Object.keys(packed).length, 21);
-assert.equal(new Set(registry.atlases.map(a => a.id)).size, 21);
+assert.equal(registry.atlases.length, 24);
+assert.equal(Object.keys(packed).length, 24);
+assert.equal(new Set(registry.atlases.map(a => a.id)).size, 24);
 let labels = 0;
 const losses = [];
 for (const a of registry.atlases) {
@@ -40,6 +62,13 @@ for (const a of registry.atlases) {
   const sampled = new Set(resampleToRef(grid, values));
   for (const r of packed[a.id]) {
     labels++;
+    if (r.surfaceOnly) {
+      assert.ok(
+        a.id === 'hcp' && ['L_H_ROI', 'R_H_ROI'].includes(r.src) && r.n === 0 && r.mm3 === null && counts[r.id] === 0,
+      );
+      assert.ok(!sampled.has(r.id));
+      continue;
+    }
     assert.ok(r.id > 0 && r.name && r.zh && r.n > 0, a.id + ' #' + r.id);
     assert.equal(counts[r.id], r.n, a.id + ' #' + r.id + ' count');
     assert.equal(Math.round(grid.voxelVolume * r.n), r.mm3, a.id + ' #' + r.id + ' volume');
@@ -53,7 +82,31 @@ for (const a of registry.atlases) {
     a.id + ' unknown ids',
   );
 }
-assert.equal(labels, 2169);
+assert.equal(labels, 2739);
+const nVertices = registry.surfaces.left.vertices + registry.surfaces.right.vertices;
+assert.equal(raw(registry.inflated).length, nVertices * 6);
+assert.deepEqual(
+  packed.hcp.filter(x => x.surfaceOnly).map(x => x.src),
+  ['L_H_ROI', 'R_H_ROI'],
+);
+for (const [id, count] of [
+  ['hcp', 360],
+  ['dkt', 62],
+  ['destrieux', 148],
+]) {
+  const atlas = registry.atlases.find(a => a.id === id);
+  const v = raw(atlas.vertex),
+    ids = new Uint16Array(v.buffer, v.byteOffset, v.length / 2);
+  assert.equal(ids.length, nVertices);
+  assert.equal(atlas.count, count);
+  assert.deepEqual(
+    [...new Set(ids)].sort((a, b) => a - b),
+    Array.from({length: count + 1}, (_, i) => i),
+  );
+  ids.forEach((k, i) => {
+    if (k) assert.equal(packed[id][k - 1].hemi, i < registry.surfaces.left.vertices ? 'L' : 'R');
+  });
+}
 assert.deepEqual(losses, ['aal3:134']);
 for (const t of Object.values(registry.template))
   assert.equal(

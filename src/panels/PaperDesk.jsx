@@ -5,6 +5,7 @@ import {useDebounced} from '../app/hooks.js';
 import {setState, setFocus, focusPaper, useStore, addLayer, removeLayer, setCursor} from '../app/store.js';
 import {pickText, mobilePanel, openLearning, locate} from '../app/learning.js';
 import {publications} from '../data/publications.js';
+import RecentTables from './RecentTables.jsx';
 import {studyColor, canPlace, matchText, matchesReading, findGuides, isSynthesis} from '../engine/reading.js';
 import {downloadCsv} from '../engine/export.js';
 import {useT, formatPoint} from '../app/i18n.js';
@@ -436,6 +437,7 @@ export function PaperDesk({curated, lang}) {
           <ArrowUpRight size={15} />
         </button>
       )}
+      {!method && <RecentTables search={q} />}
       {!!reading.length && <Comparison curated={curated} reading={reading} lang={lang} />}
       {!reading.length && (
         <div className="paper-empty">
