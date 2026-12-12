@@ -1,3 +1,4 @@
+import {SaveItem, ReadingButton} from './SaveItem.jsx';
 import {useMemo, useState} from 'react';
 import {useStore} from '../app/store.js';
 import {useT} from '../app/i18n.js';
@@ -19,7 +20,9 @@ export default function CuratedPapers({roi}) {
         if (!seen.has(entry.paper.id)) seen.set(entry.paper.id, entry);
       }
     }
-    return [...seen.values()].sort((a, b) => (curated.references[b.paper.ref]?.year || 0) - (curated.references[a.paper.ref]?.year || 0));
+    return [...seen.values()].sort(
+      (a, b) => (curated.references[b.paper.ref]?.year || 0) - (curated.references[a.paper.ref]?.year || 0),
+    );
   }, [curated, roi, tick]);
 
   if (!rows.length) return null;
@@ -35,28 +38,49 @@ export default function CuratedPapers({roi}) {
       </h3>
       <div className="chips" role="group" aria-label={t('papers.modality')}>
         {modalities.map(id => (
-          <button key={id} className="chip" aria-pressed={modality === id} onClick={() => setModality(modality === id ? '' : id)}>{label(id)}</button>
+          <button
+            key={id}
+            className="chip"
+            aria-pressed={modality === id}
+            onClick={() => setModality(modality === id ? '' : id)}
+          >
+            {label(id)}
+          </button>
         ))}
       </div>
       <ul className="paper-list">
         {shown.map(({paper, region}) => {
           const reference = curated.references[paper.ref];
           if (!reference) return null;
-          const href = reference.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${reference.pmid}/` : reference.doi ? `https://doi.org/${reference.doi}` : reference.url;
+          const href = reference.pmid
+            ? `https://pubmed.ncbi.nlm.nih.gov/${reference.pmid}/`
+            : reference.doi
+              ? `https://doi.org/${reference.doi}`
+              : reference.url;
           return (
             <li key={paper.id} className="curated-item">
-              <a className="paper-title" href={href} target="_blank" rel="noreferrer">{reference.title}</a>
+              <a className="paper-title" href={href} target="_blank" rel="noreferrer">
+                {reference.title}
+              </a>
               <p className="paper-meta">
                 <span>{reference.authors}</span>
                 <span className="journal">{reference.journal}</span>
                 <span className="num">{reference.year}</span>
               </p>
               <p className="chips">
-                {paper.modalities.map(id => <span key={id} className="chip is-modality">{label(id)}</span>)}
+                {paper.modalities.map(id => (
+                  <span key={id} className="chip is-modality">
+                    {label(id)}
+                  </span>
+                ))}
                 <span className="chip">{paper.type?.[lang] || paper.type?.en}</span>
                 <span className="chip">{paper.strength?.[lang] || paper.strength?.en}</span>
               </p>
               {reference.summary?.[lang] && <p className="curated-summary">{reference.summary[lang]}</p>}
+              <div className="reading-row">
+                <ReadingButton item={'c:' + paper.id} />
+                <SaveItem item={'c:' + paper.id} label={reference.title} />
+              </div>
               {region.limits && (
                 <details>
                   <summary>{t('papers.limits')}</summary>

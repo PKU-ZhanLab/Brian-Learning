@@ -15,6 +15,7 @@ import './styles/base.css';
 import './styles/app.css';
 import './styles/stage.css';
 import './styles/panels.css';
+import './styles/learning.css';
 import App from './app/App.jsx';
 
 const zh = /^zh/i.test(navigator.language || '');

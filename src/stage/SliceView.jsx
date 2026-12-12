@@ -31,7 +31,8 @@ const AXIS_NAMES = ['x', 'y', 'z'];
 
 // Moving through a measured intersection must not dismiss the comparison.
 // Otherwise selecting a slice is an explicit new region lookup.
-const sliceCursor = (point, push = false) => setCursor(point, {focus: getState().focus?.type !== 'compare', push});
+const sliceCursor = (point, push = false) =>
+  setCursor(point, {focus: !['compare', 'studies'].includes(getState().focus?.type), push});
 
 const clampPoint = point => [
   Math.min(BOUNDS.x[1], Math.max(BOUNDS.x[0], point[0])),
@@ -39,7 +40,101 @@ const clampPoint = point => [
   Math.min(BOUNDS.z[1], Math.max(BOUNDS.z[0], point[2])),
 ];
 
-function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers, showCursor) {
+export function sliceItems({template, layers, theme, intersection, hover, pins, roi, showCursor}) {
+  const items = [];
+  if (template) items.push({type: 'template', grid: template.grid, data: template.data, tone: templateTone(theme)});
+  const hasMap = !!intersection || layers.some(l => l.kind === 'map' && l.visible && l.opacity > 0);
+  // Maps stay above anatomy in both renderers.
+  for (const layer of [...layers.filter(l => l.kind !== 'map'), ...layers.filter(l => l.kind === 'map')]) {
+    if (!layer.visible) continue;
+    if (layer.kind === 'atlas') {
+      const atlas = getLoadedAtlas(layer.atlasId);
+      if (atlas)
+        items.push({
+          type: 'labels',
+          grid: atlas.grid,
+          data: atlas.data,
+          lut: atlas.lut,
+          opacity: layer.opacity * (hasMap ? 0.2 : 1),
+          mode: layer.mode,
+        });
+    } else if (layer.kind === 'map') {
+      items.push({
+        type: 'map',
+        grid: layer.grid || REF_GRID,
+        data: layer.data,
+        threshold: layer.threshold,
+        max: layer.max,
+        opacity: layer.opacity,
+        positive: COLORMAPS[layer.cmap || 'hot'],
+        negative: layer.signed ? COLORMAPS.cool : null,
+      });
+    } else if (layer.kind === 'labels') {
+      items.push({
+        type: 'labels',
+        grid: layer.grid,
+        data: layer.data,
+        lut: layer.lut,
+        opacity: layer.opacity,
+        mode: layer.mode,
+      });
+    }
+  }
+  pins.forEach((pin, n) => {
+    const pinned = resolveRoi(pin.type === 'sphere' ? pin : {type: 'region', ...pin});
+    if (pinned && pinned.key !== roi?.key && showCursor) {
+      items.push({
+        type: 'match',
+        grid: pinned.grid,
+        data: pinned.data,
+        value: pinned.value,
+        color: PIN_COLORS[n % PIN_COLORS.length],
+        line: 1,
+        thick: false,
+      });
+    }
+  });
+  if (intersection)
+    items.push({
+      type: 'match',
+      grid: intersection.grid,
+      data: intersection.mask,
+      value: 1,
+      color: [132, 46, 213],
+      fill: 0.88,
+      line: 1,
+      thick: true,
+    });
+  if (hover) {
+    const atlas = getLoadedAtlas(hover.atlasId);
+    if (atlas && !(roi?.type === 'region' && roi.atlas === atlas && roi.value === hover.regionId)) {
+      items.push({
+        type: 'match',
+        grid: atlas.grid,
+        data: atlas.data,
+        value: hover.regionId,
+        color: theme.hover,
+        line: 0.85,
+        thick: false,
+      });
+    }
+  }
+  if (roi)
+    items.push({
+      type: 'match',
+      grid: roi.grid,
+      data: roi.data,
+      value: roi.value,
+      color: theme.rose,
+      fill: 0.16,
+      line: 1,
+      thick: true,
+    });
+
+  return items;
+}
+
+export function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers, showCursor) {
   const k = width / (frame.bu[1] - frame.bu[0]);
   const toX = value => (frame.flip ? frame.bu[1] - value : value - frame.bu[0]) * k;
   const toY = value => (frame.bv[1] - value) * k;
@@ -91,7 +186,13 @@ function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers,
       const near = 1 - distance / 7;
       ctx.beginPath();
       ctx.arc(x, y, (2.2 + 2.6 * near) * dpr, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.25 + 0.7 * near})`;
+      const color = layer.colors?.[n / 3];
+      ctx.fillStyle = color
+        ? color +
+          Math.round(255 * (0.25 + 0.7 * near))
+            .toString(16)
+            .padStart(2, '0')
+        : `rgba(${r}, ${g}, ${b}, ${0.25 + 0.7 * near})`;
       ctx.fill();
       ctx.lineWidth = dpr;
       ctx.strokeStyle = `rgba(42, 39, 80, ${0.45 * near + 0.2})`;
@@ -199,97 +300,7 @@ export default function SliceView({view}) {
       ].join('/');
       const store = cache.current;
       if (store.key !== key) {
-        const items = [];
-        if (template)
-          items.push({type: 'template', grid: template.grid, data: template.data, tone: templateTone(theme)});
-        const hasMap = !!intersection || layers.some(l => l.kind === 'map' && l.visible && l.opacity > 0);
-        // Maps stay above anatomy in both renderers.
-        for (const layer of [...layers.filter(l => l.kind !== 'map'), ...layers.filter(l => l.kind === 'map')]) {
-          if (!layer.visible) continue;
-          if (layer.kind === 'atlas') {
-            const atlas = getLoadedAtlas(layer.atlasId);
-            if (atlas)
-              items.push({
-                type: 'labels',
-                grid: atlas.grid,
-                data: atlas.data,
-                lut: atlas.lut,
-                opacity: layer.opacity * (hasMap ? 0.2 : 1),
-                mode: layer.mode,
-              });
-          } else if (layer.kind === 'map') {
-            items.push({
-              type: 'map',
-              grid: layer.grid || REF_GRID,
-              data: layer.data,
-              threshold: layer.threshold,
-              max: layer.max,
-              opacity: layer.opacity,
-              positive: COLORMAPS[layer.cmap || 'hot'],
-              negative: layer.signed ? COLORMAPS.cool : null,
-            });
-          } else if (layer.kind === 'labels') {
-            items.push({
-              type: 'labels',
-              grid: layer.grid,
-              data: layer.data,
-              lut: layer.lut,
-              opacity: layer.opacity,
-              mode: layer.mode,
-            });
-          }
-        }
-        pins.forEach((pin, n) => {
-          const pinned = resolveRoi(pin.type === 'sphere' ? pin : {type: 'region', ...pin});
-          if (pinned && pinned.key !== roi?.key && showCursor) {
-            items.push({
-              type: 'match',
-              grid: pinned.grid,
-              data: pinned.data,
-              value: pinned.value,
-              color: PIN_COLORS[n % PIN_COLORS.length],
-              line: 1,
-              thick: false,
-            });
-          }
-        });
-        if (intersection)
-          items.push({
-            type: 'match',
-            grid: intersection.grid,
-            data: intersection.mask,
-            value: 1,
-            color: [132, 46, 213],
-            fill: 0.88,
-            line: 1,
-            thick: true,
-          });
-        if (hover) {
-          const atlas = getLoadedAtlas(hover.atlasId);
-          if (atlas && !(roi?.type === 'region' && roi.atlas === atlas && roi.value === hover.regionId)) {
-            items.push({
-              type: 'match',
-              grid: atlas.grid,
-              data: atlas.data,
-              value: hover.regionId,
-              color: theme.hover,
-              line: 0.85,
-              thick: false,
-            });
-          }
-        }
-        if (roi)
-          items.push({
-            type: 'match',
-            grid: roi.grid,
-            data: roi.data,
-            value: roi.value,
-            color: theme.rose,
-            fill: 0.16,
-            line: 1,
-            thick: true,
-          });
-
+        const items = sliceItems({template, layers, theme, intersection, hover, pins, roi, showCursor});
         if (!store.canvas) store.canvas = document.createElement('canvas');
         if (store.canvas.width !== frame.W || store.canvas.height !== frame.H) {
           store.canvas.width = frame.W;

@@ -1,5 +1,8 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Search as SearchIcon} from 'lucide-react';
+import {loadCurated} from '../data/curated.js';
+import {openLearning} from '../app/learning.js';
+import {matchText} from '../engine/reading.js';
 import {findRecords} from '../data/publications.js';
 import {
   addAtlasLayer,
@@ -75,9 +78,14 @@ export default function Search() {
   const [attempt, setAttempt] = useState(0);
   const [literature, setLiterature] = useState({query: '', terms: [], papers: [], pending: false});
   const narrow = useMediaQuery('(max-width:640px)');
+  const tiny = useMediaQuery('(max-width:435px)');
   const inputRef = useRef(null);
   const boxRef = useRef(null);
   const debounced = useDebounced(query, 180);
+  const [books, saveBooks] = useState(null);
+  useEffect(() => {
+    if (!books && query.trim()) loadCurated().then(saveBooks, () => {});
+  }, [query, books]);
 
   useEffect(() => {
     const onKey = event => {
@@ -203,14 +211,29 @@ export default function Search() {
         run: () => focusPaper(paper.pmid),
       });
     }
+    if (books) {
+      for (const [id, s] of Object.entries(books.structures)
+        .filter(([, s]) => matchText(text, [s.name.en, s.name.zh, ...s.aliases]))
+        .slice(0, 5)) {
+        out.push({
+          kind: 'book',
+          key: 'k' + id,
+          group: t('learn.anatomy'),
+          title: s.name[lang],
+          note: t('learn.anatomy'),
+          run: () => openLearning('anatomy', id),
+        });
+      }
+    }
     return out;
-  }, [query, registry, layers, lang, literature, t]);
+  }, [query, registry, layers, lang, literature, t, books]);
 
   useEffect(() => setActive(0), [query]);
 
   const run = item => {
     item.run();
-    if (matchMedia('(max-width:940px)').matches) setState({sheet: item.kind === 'atlas' ? 'layers' : 'inspect'});
+    if (item.kind !== 'book' && matchMedia('(max-width:940px)').matches)
+      setState({sheet: item.kind === 'atlas' ? 'layers' : 'inspect'});
     setOpen(false);
     setQuery('');
     inputRef.current?.blur();
@@ -258,7 +281,7 @@ export default function Search() {
         aria-activedescendant={showList && results[active] ? 'search-option-' + active : undefined}
         aria-autocomplete="list"
         value={query}
-        placeholder={t(narrow ? 'search.short' : 'search.placeholder')}
+        placeholder={t(tiny ? 'search.tiny' : narrow ? 'search.short' : 'search.placeholder')}
         aria-label={t('search.placeholder')}
         onChange={event => {
           setQuery(event.target.value);

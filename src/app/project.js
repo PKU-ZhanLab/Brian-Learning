@@ -5,6 +5,7 @@ import {resetLiterature} from '../engine/metaClient.js';
 import {loadAtlas, installImages} from '../data/registry.js';
 import {getState, setState, viewState, neededAtlases, resetNavigation, DEFAULT_LAYERS, toast} from './store.js';
 import {loadCandidate} from './importImage.js';
+import {enableDraft} from './recovery.js';
 import {THEMES} from './theme.js';
 
 export async function saveProject() {
@@ -55,9 +56,13 @@ function replaceProject(view, meta, images) {
     registry,
     images,
     projectName: meta.name,
+    detail: null,
+    studyPage: null,
     comparisons: meta.comparisons,
     theme: THEMES.includes(meta.theme) ? meta.theme : s.theme,
     notes: meta.notes,
+    reading: meta.reading || [],
+    bookmarks: meta.bookmarks || [],
     evidence: meta.evidence,
     views: meta.views,
     pendingImage: null,
@@ -74,6 +79,10 @@ export async function openProject(project, signal) {
   const view = viewState(validateProject(meta, images, getState().registry));
   await loadNeeded(view, signal);
   replaceProject(view, meta, images);
+  if (project.draft) {
+    setState({dirty: true});
+    enableDraft(project.draft);
+  }
   toast('project-opened');
 }
 

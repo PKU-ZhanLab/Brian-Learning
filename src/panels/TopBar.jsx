@@ -2,6 +2,8 @@ import {useEffect, useRef, useState} from 'react';
 import {
   ArrowLeftRight,
   Brain,
+  GraduationCap,
+  FileImage,
   BookOpen,
   Compass,
   Palette,
@@ -139,6 +141,16 @@ function MoreMenu({compact, onShare}) {
           <button
             role="menuitem"
             onClick={() => {
+              setOpen(false);
+              setState({panel: 'report', exportResult: null});
+            }}
+          >
+            <FileImage size={15} />
+            {t('export.report')}
+          </button>
+          <button
+            role="menuitem"
+            onClick={() => {
               setTheme(theme === 'atlas' ? 'giverny' : 'atlas');
               setOpen(false);
             }}
@@ -184,6 +196,10 @@ export default function TopBar() {
   const compact = useMediaQuery('(max-width: 640px)');
 
   const dirty = useStore(state => state.dirty);
+  const recovery = useStore(s => s.draftStatus?.phase);
+  const stored = useStore(s => s.drafts?.length || 0);
+  const problem = ['failed', 'conflict', 'unavailable'].includes(recovery);
+  const recoveryHint = stored > 0 && (!recovery || recovery === 'off');
 
   return (
     <header className="bar">
@@ -206,6 +222,18 @@ export default function TopBar() {
       <Search />
       <div className="bar-actions">
         <button
+          className="btn btn-quiet learn-btn"
+          title={t('learn.home')}
+          aria-label={t('learn.title')}
+          onClick={event => {
+            event.currentTarget.focus();
+            setState({panel: 'learn', studyPage: 'courses', detail: null});
+          }}
+        >
+          <GraduationCap size={18} />
+          <span>{t('learn.title')}</span>
+        </button>
+        <button
           className="btn btn-quiet guide-btn"
           onClick={() => setState({panel: 'guide'})}
           aria-label={t('bar.guide')}
@@ -215,13 +243,31 @@ export default function TopBar() {
           {!compact && t('bar.guide')}
         </button>
         <button
-          className={'btn project-trigger' + (dirty ? ' has-changes' : '')}
+          className={'btn project-trigger' + (dirty ? ' has-changes' : recoveryHint ? ' has-drafts' : '')}
           onClick={() => setState({panel: 'project'})}
-          title={t('project.title')}
+          title={
+            problem
+              ? t('draft.stopped')
+              : recoveryHint
+                ? t('draft.available')
+                : recovery === 'saved'
+                  ? t('draft.active')
+                  : t('project.title')
+          }
           aria-label={t('project.title')}
         >
           <FolderOpen size={16} />
           {!compact && t('project.button')}
+          {problem && (
+            <span aria-hidden="true" className="draft-indicator is-problem">
+              !
+            </span>
+          )}
+          {recoveryHint && (
+            <span className="draft-indicator" aria-hidden="true">
+              {stored}
+            </span>
+          )}
         </button>
         <button
           className="btn btn-quiet bar-lang"

@@ -10,6 +10,9 @@ import LayerPanel, {PinsPanel} from '../panels/LayerPanel.jsx';
 import RegionList from '../panels/RegionList.jsx';
 import Inspector from '../panels/Inspector.jsx';
 import AtlasLibrary, {Dialog} from '../panels/AtlasLibrary.jsx';
+import {observeRecovery} from './recovery.js';
+import {Report} from '../panels/Report.jsx';
+import {StudyHub} from '../panels/StudyHub.jsx';
 import Guide from '../panels/Guide.jsx';
 import ScopeDialog from '../panels/Scope.jsx';
 import ProjectDialog from '../panels/ProjectDialog.jsx';
@@ -84,6 +87,7 @@ function useFocusLabel() {
   if (focus.type === 'term') return focus.term;
   if (focus.type === 'sources') return translate(lang, 'entry.titleResults');
   if (focus.type === 'compare') return translate(lang, 'compare.result');
+  if (focus.type === 'studies') return translate(lang, 'learn.papers');
   if (focus.type === 'paper') return `PMID ${focus.study}`;
   return '';
 }
@@ -148,6 +152,7 @@ export default function App() {
   const unavailable = useStore(s => s.unavailableView);
 
   useEffect(boot, []);
+  useEffect(observeRecovery, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -211,7 +216,9 @@ export default function App() {
           </button>
         </nav>
       )}
+      {panel === 'report' && <Report />}
       {panel === 'library' && <AtlasLibrary />}
+      {panel === 'learn' && <StudyHub />}
       {panel === 'guide' && <Guide />}
       {panel === 'scope' && <ScopeDialog />}
       {panel === 'project' && <ProjectDialog />}

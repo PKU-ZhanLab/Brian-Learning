@@ -75,6 +75,13 @@ export default function Guide() {
           </button>
         ))}
       </div>
+      <div className="focus-actions">
+        {['courses', 'anatomy', 'papers', 'mine'].map(id => (
+          <button className="btn" key={id} onClick={() => setState({panel: 'learn', studyPage: id, detail: null})}>
+            {t('learn.' + id)}
+          </button>
+        ))}
+      </div>
       <h3 className="section-title">{t('entry.titleResults')}</h3>
       <ReadingLinks />
       <button className="text-action" onClick={() => setState({panel: 'about'})}>

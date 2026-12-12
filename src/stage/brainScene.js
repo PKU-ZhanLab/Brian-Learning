@@ -90,6 +90,7 @@ export class BrainScene {
 
     this.focusMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x4a1028});
     this.pointMaterial = new THREE.MeshLambertMaterial({color: 0xff5fa2, emissive: 0x3a0c22});
+    this.multipleMaterial = new THREE.MeshLambertMaterial({color: 0xffffff, emissive: 0x171717});
     this.pointGeometry = new THREE.IcosahedronGeometry(1.9, 1);
     this.raycaster = new THREE.Raycaster();
     this.raycaster.firstHitOnly = true;
@@ -417,12 +418,18 @@ export class BrainScene {
       const total = pointLayers.reduce((sum, layer) => sum + layer.points.length / 3, 0);
       this.pointCount = total;
       if (total) {
-        this.points = new THREE.InstancedMesh(this.pointGeometry, this.pointMaterial, total);
+        const multiple = pointLayers.some(l => l.colors);
+        this.points = new THREE.InstancedMesh(
+          this.pointGeometry,
+          multiple ? this.multipleMaterial : this.pointMaterial,
+          total,
+        );
         const matrix = new THREE.Matrix4();
         let n = 0;
         for (const layer of pointLayers) {
           for (let p = 0; p < layer.points.length; p += 3) {
             matrix.makeTranslation(layer.points[p], layer.points[p + 1], layer.points[p + 2]);
+            if (multiple) this.points.setColorAt(n, new THREE.Color(layer.colors?.[p / 3] || this.pointMaterial.color));
             this.points.setMatrixAt(n++, matrix);
           }
         }
@@ -785,6 +792,45 @@ export class BrainScene {
     canvas.addEventListener('pointerleave', this.onPointerLeave);
   }
 
+  // Render genuine camera views into the existing framebuffer, then restore
+  // the live camera, controls, pixel ratio and dimensions in the same task.
+  renderViews(width, views) {
+    const r = this.renderer,
+      cam = this.camera;
+    const size = r.getSize(new THREE.Vector2()),
+      ratio = r.getPixelRatio();
+    const saved = cam.clone(false);
+    const height = Math.round(width * 0.82);
+    try {
+      if (this.disposed || r.getContext().isContextLost()) throw Error('missing-context');
+      r.setPixelRatio(1);
+      r.setSize(width, height, false);
+      return views.map(view => {
+        cam.copy(saved, false);
+        cam.aspect = width / height;
+        if (view !== 'current') {
+          cam.position.copy(CENTRE).addScaledVector(new THREE.Vector3(...VIEWS[view]).normalize(), DISTANCE);
+          cam.lookAt(CENTRE);
+          cam.fov = 26;
+        } else {
+          const k = Math.min(1, cam.aspect / saved.aspect);
+          cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(saved.fov / 2)) / k));
+        }
+        cam.updateProjectionMatrix();
+        r.render(this.scene, cam);
+        const uri = this.canvas.toDataURL('image/png');
+        if (uri.length < 64) throw Error('empty');
+        return {src: uri, width, height, view};
+      });
+    } finally {
+      cam.copy(saved, false);
+      cam.updateProjectionMatrix();
+      r.setPixelRatio(ratio);
+      r.setSize(size.x, size.y, false);
+      r.render(this.scene, cam);
+    }
+  }
+
   capture() {
     this.renderer.render(this.scene, this.camera);
     return new Promise(resolve => this.canvas.toBlob(resolve, 'image/png'));
@@ -812,6 +858,7 @@ export class BrainScene {
     });
     this.pointGeometry.dispose();
     this.pointMaterial.dispose();
+    this.multipleMaterial.dispose();
     this.focusMaterial.dispose();
     this.renderer.dispose();
     this.canvas.remove();

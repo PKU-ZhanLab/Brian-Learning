@@ -1,6 +1,7 @@
 // A small, checksummed UTF-8 manifest and unmodified file bytes. Never put
 // image buffers into JSON, URL state, localStorage, or a saved view.
 import {encodeUrl, decodeUrl, checkView} from '../app/url.js';
+import {validShelf} from './reading.js';
 import {digest} from '../data/integrity.js';
 import {imageSize, MAX_IMAGES, MAX_LOCAL_BYTES, prepareImage} from './localImage.js';
 import {MAX_IMAGE_BYTES} from './nifti.js';
@@ -73,6 +74,7 @@ export function resolveView(record, images, registry) {
 
 function checkManifest(m) {
   ensure(m?.schema === 'neuroatlas-project/5.0' && isText(m.name) && isRecord(m.view));
+  ensure(validShelf(m));
   ensure(Array.isArray(m.views) && m.views.length <= 200 && m.views.every(v => isRecord(v) && isText(v.title)));
   ensure(isRecord(m.notes) && Object.values(m.notes).every(isText));
   ensure(
@@ -145,7 +147,7 @@ function checkManifest(m) {
   }
 }
 
-export async function packProject(state) {
+export async function projectParts(state) {
   const files = new Map();
   const assets = state.images.map(({id, name, file, sha256, declaration, derivation}) => {
     files.set(sha256, file);
@@ -156,10 +158,14 @@ export async function packProject(state) {
     name: state.projectName || 'NeuroAtlas',
     date: new Date().toISOString(),
     theme: state.theme,
-    view: viewRecord(state),
+    // A guided exercise temporarily changes the view. Keep the work that
+    // preceded it recoverable, including local layers and comparison pins.
+    view: state.lesson?.origin || viewRecord(state),
     views: state.views,
     notes: state.notes,
     evidence: state.evidence,
+    reading: state.reading || [],
+    bookmarks: state.bookmarks || [],
     comparisons: state.comparisons,
     assets,
     fingerprints: Object.fromEntries(state.registry.atlases.filter(a => !a.custom).map(a => [a.id, a.sha256])),
@@ -173,7 +179,12 @@ export async function packProject(state) {
   header.set(encoder.encode(MAGIC));
   new DataView(header.buffer).setUint32(8, bytes.length, true);
   header.set(encoder.encode(await digest(bytes)), 12);
-  return new Blob([header, bytes, ...files.values()], {type: 'application/octet-stream'});
+  return {meta, prefix: new Blob([header, bytes]), files};
+}
+
+export async function packProject(state) {
+  const {prefix, files} = await projectParts(state);
+  return new Blob([prefix, ...files.values()], {type: 'application/octet-stream'});
 }
 
 export async function readProject(blob) {

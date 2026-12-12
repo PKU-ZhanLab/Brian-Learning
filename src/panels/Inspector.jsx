@@ -4,8 +4,10 @@ import {focusRegion, focusSphere, getState, setCursor, setHover, toast, useStore
 import {useMediaQuery} from '../app/hooks.js';
 import {atlasName, regionName, useT} from '../app/i18n.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
+import {LearningBar} from './Lessons.jsx';
 import Sources from './Sources.jsx';
 import RoiView from './RoiView.jsx';
+import {MultiStudy} from './PaperDesk.jsx';
 import PaperView from './PaperView.jsx';
 import TermView from './TermView.jsx';
 import CompareView from './CompareView.jsx';
@@ -202,6 +204,7 @@ function FocusBody() {
     );
   }
   if (focus.type === 'sources') return <Sources id={focus.id} />;
+  if (focus.type === 'studies') return <MultiStudy key={focus.ids.join(',')} ids={focus.ids} />;
   if (focus.type === 'paper') return <PaperView key={focus.study} pmid={focus.study} />;
   if (focus.type === 'term') return <TermView key={focus.term} term={focus.term} />;
   if (focus.type === 'compare') return <CompareView />;
@@ -225,7 +228,8 @@ export default function Inspector() {
   }, [key]);
   return (
     <div className="inspector" ref={ref}>
-      {['paper', 'term'].includes(focus?.type) && <Here compact />}
+      <LearningBar />
+      {['paper', 'term', 'studies'].includes(focus?.type) && <Here compact />}
       <FocusBody key={scope} />
     </div>
   );

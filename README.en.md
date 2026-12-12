@@ -1,10 +1,12 @@
-# NeuroAtlas 5
+# NeuroAtlas 5.1
 
-[中文](README.md) · [User guide](docs/GUIDE_V5.md) · [Methods and release checks](docs/RELEASE_V5.md)
+[Open the atlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=en) · [中文](README.md) · [User guide](docs/GUIDE_V5.md) · [Methods and release checks](docs/RELEASE_V5.md)
 
 A bilingual, browser-based brain atlas for neuroscience and medical education. Pick a brain region to read about its anatomy, follow the evidence to a paper, inspect its reported peaks, or compare two atlas definitions on a common grid.
 
 ## Get started
+
+Start with **Learn**. Each of the six chapters pairs a guided exploration with a location task and a question. Search the bilingual anatomy dictionary, browse the pathway and network atlases, or compare up to three papers. You can plot eligible Neurosynth peaks together. **My library** collects bookmarks, notes and evidence within a project.
 
 Choose **Explore** to try four questions with real data. Select a region on the surface or a slice, or search for a name, coordinates, a PMID, a DOI or a term. The inspector distinguishes the current point from the selected region. The Papers tab separates curated reading from automatic peak matches.
 
@@ -12,9 +14,11 @@ Choose **Explore** to try four questions with real data. Select a region on the 
 
 **Project** downloads a local file containing images, saved views, private notes and retained comparisons. A public URL shares reproducible public layers and settings. Local images are read on the device. A downloaded project can contain identifiable source files. Share it only with authorized recipients.
 
+Enable local autosave on your own device to recover an unencrypted draft. A download remains the portable copy. **More actions → Figures & report** exports PNG, SVG with editable text or an offline HTML report with methods and citations.
+
 ## Data and limits
 
-The library contains 21 atlases with 2,169 labels, 82 anatomy entries, 73 curated papers, and 14,371 Neurosynth v7 studies with 507,714 coordinates. Default spatial queries use the 12,539 studies reporting MNI or Talairach space. The other 1,832 remain searchable by text. An explicit exploratory option assumes MNI for them. The selected population travels with the link and project.
+The library contains 21 atlases with 2,169 labels, 188 anatomy entries (98 matched to an atlas label and 90 for reading only), 115 curated papers, and 14,371 Neurosynth v7 studies with 507,714 coordinates. Default spatial queries use the 12,539 studies reporting MNI or Talairach space. The other 1,832 remain searchable by text. An explicit exploratory option assumes MNI for them. The selected population travels with the link and project.
 
 Same-grid comparisons retain source voxels. Mixed grids default to 1 mm nearest-neighbour labels and voxel-centre spheres. The 2 mm spatial index omits vanished labels. Statistical association cannot identify an individual's anatomy, establish causality or support a clinical diagnosis.
 

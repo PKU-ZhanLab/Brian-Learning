@@ -1,3 +1,4 @@
+import {SaveItem} from './SaveItem.jsx';
 import {Scope} from './Scope.jsx';
 import {useEffect, useMemo, useState} from 'react';
 import {ArrowLeft} from 'lucide-react';
@@ -131,7 +132,10 @@ export default function TermView({term}) {
         </button>
         {t('term.title')}
       </p>
-      <h2 className="focus-title term-word">{term}</h2>
+      <div className="reading-row">
+        <h2 className="focus-title term-word">{term}</h2>
+        <SaveItem item={'t:' + term} label={term} />
+      </div>
       {zh && (
         <p className="focus-alt" style={{fontStyle: 'normal'}}>
           {zh}
