@@ -54,7 +54,7 @@ def build(root):
     studies=[]
     for ident,indices,widths,offset,tags in SOURCES:
         pmc="PMC"+str(ident)
-        meta=json.loads(load(root,pmc,'json','search?query=PMC_ID:'+pmc+'&format=json'))
+        meta=json.loads(load(root,pmc,'json','search?query=PMCID:'+pmc+'&format=json'))
         article=ET.fromstring(load(root,pmc,'xml',pmc+'/fullTextXML'))
         lic=ET.tostring(article.find('.//license'),encoding='unicode')
         assert ('licenses/by/4.0' in lic or '(CC BY)' in lic) and 'NC' not in lic
