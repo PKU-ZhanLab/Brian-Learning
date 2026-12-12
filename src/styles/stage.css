@@ -629,6 +629,10 @@
     flex-wrap: wrap;
     justify-content: flex-end;
   }
+  .surface-controls:not(.part-tools) {
+    justify-content: space-evenly;
+    width: max-content;
+  }
   .surface-controls.part-tools {
     top: auto;
     bottom: 8px;
