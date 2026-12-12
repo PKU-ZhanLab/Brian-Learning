@@ -4,7 +4,7 @@ Original application code and project-authored documentation are distributed und
 the MIT license in LICENSE-MIT. Third-party libraries retain their own licenses.
 
 This grant does not relicense third-party anatomical atlases, templates, images,
-streamlines, article figures, or publications. See public/data/licenses/NOTICE-DATA.md
+streamlines, article figures, or publications. See public/data/licenses/NOTICE-V5.md (5.x), NOTICE-DATA.md (4.x)
 and the individual notices linked there. In particular, some distributed FSL atlas
 and template files carry non-commercial conditions. CC BY-SA datasets retain their
 own permission for commercial reuse subject to the applicable license; the FSL

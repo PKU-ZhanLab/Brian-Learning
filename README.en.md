@@ -1,18 +1,27 @@
-# NeuroAtlas
+# NeuroAtlas 5
 
-[中文](README.md) · **4.3.1** · [Open NeuroAtlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=en) · [Browse published results](https://pku-zhanlab.github.io/Brian-Learning/results/index.en.html)
+[中文](README.md) · [User guide](docs/GUIDE_V5.md) · [Methods and release checks](docs/RELEASE_V5.md)
 
-Start with coordinates, atlas labels, an image or a paper. Confirm reference space and provenance, compare ROIs, return to the source, and save the research project.
+A bilingual, browser-based brain atlas for neuroscience and medical education. Pick a brain region to read about its anatomy, follow the evidence to a paper, inspect its reported peaks, or compare two atlas definitions on a common grid.
 
-Version 4.3.0 groups common actions under **Research tasks**, with keyboard navigation for region search and the evidence library. Slices, ROI calculations, and project recovery are available on browsers without WebGL. The [live build record](https://pku-zhanlab.github.io/Brian-Learning/build-source.json) identifies the version and source commit on the public site.
+## Get started
 
-- [User guide / 使用指南](docs/USER_GUIDE.md): navigation, selection, projects and recovery.
-- [Results and evidence](docs/RESULTS_WORKFLOW.md): search, source records, standalone evidence and fixed versions.
-- [Spaces and methods](docs/SPACE_ALIGNMENT.md) · [Shared brain geometry](docs/UNIFIED_BRAIN.md) · [Data licences](docs/PUBLIC_DATA_LICENSES.md).
-- [Current acceptance](docs/acceptance/STATUS.md) · [Three research journeys](docs/acceptance/RESEARCH_WORKFLOWS.md) · [Build and rollback](docs/acceptance/RELEASE_CHECKLIST.md).
+Choose **Explore** to try four questions with real data. Select a region on the surface or a slice, or search for a name, coordinates, a PMID, a DOI or a term. The inspector distinguishes the current point from the selected region. The Papers tab separates curated reading from automatic peak matches.
 
-For local development, use Node.js 22 or newer. Run `npm ci`, then `npm run dev`. Use `npm run check` to validate the data and code, and `npm run build:public` to build the website. The 4.2.0 release includes a full CI run and a Pages deployment record. [Main branch CI](https://github.com/PKU-ZhanLab/Brian-Learning/actions/runs/44703296584) · [Pages deployment](https://github.com/PKU-ZhanLab/Brian-Learning/actions/runs/44705722541)
+**Pin to compare** collects up to eight regions of interest. Review the source atlas and label, choose a grid, inspect the intersection in the slices and export the measurements. Keeping a result records the inputs and metrics separately from a later recalculation.
 
-A project file carries this project's images, evidence, notes, drafts, views and numerical history. Public view links omit private content. Images stay local by default. Open and merge are separate operations; a failed import preserves the active study.
+**Project** downloads a local file containing images, saved views, private notes and retained comparisons. A public URL shares reproducible public layers and settings. Local images are read on the device. A downloaded project can contain identifiable source files. Share it only with authorized recipients.
 
-Check the named reference space and registration source before comparing images. A 1 mm grid describes the sampling interval. Native Colin27 has its own view, and results with an unknown space can be inspected in their reported frame. Human review of anatomy and sources is pending. [Validation coverage](docs/acceptance/STATUS.md)
+## Data and limits
+
+The library contains 21 atlases with 2,169 labels, 82 anatomy entries, 73 curated papers, and 14,371 Neurosynth v7 studies with 507,714 coordinates. Default spatial queries use the 12,539 studies reporting MNI or Talairach space. The other 1,832 remain searchable by text. An explicit exploratory option assumes MNI for them. The selected population travels with the link and project.
+
+Same-grid comparisons retain source voxels. Mixed grids default to 1 mm nearest-neighbour labels and voxel-centre spheres. The 2 mm spatial index omits vanished labels. Statistical association cannot identify an individual's anatomy, establish causality or support a clinical diagnosis.
+
+## Development
+
+Use Node.js 22 or later, Git and npm. Install with `npm ci`, then start `npm run dev` and [open the workspace](http://127.0.0.1:5190/). Keep the pinned 4.3.1 Pages revision in the local Git object store. The build retrieves it from the upstream repository when necessary. Legacy projects and the original evidence editor open in `classic/`, and versioned public records remain at `results/`.
+
+Run `npm run check`, `npx playwright install chromium firefox webkit` and `npm run test:browsers`. A clean commit can produce a static Pages artifact using `npm run build:public` and `npm run verify:public`. Building does not publish it.
+
+Code is [MIT licensed](LICENSE-MIT). Datasets and fonts retain their own licences. Some FSL assets are restricted to non-commercial use. See the [data notice](public/data/licenses/NOTICE-V5.md), [FSL terms](https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html) and [Neurosynth data](https://github.com/neurosynth/neurosynth-data).

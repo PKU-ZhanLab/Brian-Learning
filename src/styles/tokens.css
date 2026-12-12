@@ -1,28 +1,141 @@
-/* Research desk. Scientific atlas, ROI and axis palettes remain data-owned. */
+/*
+  NeuroAtlas design tokens, after Monet.
+
+  One subject, two lights, as in the haystack and cathedral series:
+  "giverny" is morning (the default), "soleil" is the harbour at dawn from
+  Impression, soleil levant. Monet kept black off his palette, so nothing here
+  is black: ink is a deep violet and every shadow leans blue.
+
+  Colour jobs never overlap:
+    cobalt — things you can act on (links, focus rings, active controls)
+    rose   — the thing you selected, wherever it appears
+    sun    — the crosshair and the hot end of statistical maps
+*/
+
 :root {
-  --text-primary: #263e30;
-  --text-secondary: #435d49;
-  --text-muted: #526550;
-  --surface-page: #f2f5ee;
-  --surface-paper: #fcfdf9;
-  --surface-subtle: #eaf0e4;
-  --surface-raised: #ffffff;
-  --surface-border: #c9d6c2;
-  --selection-surface: #e3eddd;
-  --selection-border: #426742;
-  --selection-text: #24462f;
-  --comparison-a: #27a5b5;
-  --comparison-b: #e39845;
-  --comparison-overlap: #8e69c6;
-  --font-body: 15px;
-  --font-assist: 13px;
-  --font-coordinate: 14px;
-  --font-numeric: 'Consolas', 'SFMono-Regular', 'Liberation Mono', monospace;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --target-control: 40px;
-  --target-compact: 24px;
+  --font-ui:
+    'Alegreya Sans', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-dense: var(--font-ui);
+  --font-plate: 'Spectral', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+
+  /* A classical scale on a 13.5 px interface base: 11.5 · 12.5 · 13.5 · 15 · 17.5 · 22 · 28 */
+  --t-micro: 11.5px;
+  --t-small: 12.5px;
+  --t-base: 13.5px;
+  --t-body: 15px;
+  --t-lead: 17.5px;
+  --t-title: 22px;
+  --t-display: 28px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+
+  --radius: 4px;
+  --radius-lg: 10px;
+  --bar-h: 50px;
+  --left-w: 296px;
+  --right-w: 392px;
+  --mount: 10px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root,
+[data-theme='giverny'] {
+  color-scheme: light;
+  /* The pond: mist over water. The painted ground is drawn over this colour. */
+  --stage: #dce3ee;
+  --veil: rgba(226, 232, 242, 0.72);
+  /* The mount around the painting: lead white with a breath of violet. */
+  --surface: #f5f4f8;
+  --surface-2: #ebe9f2;
+  --surface-3: #dfdcea;
+  --field: #fcfbfe;
+  --line: #d2cfe0;
+  --line-soft: #e4e1ee;
+  --ink: #2a2750;
+  --ink-2: #4d4a72;
+  --ink-3: #66638a;
+  --cobalt: #3b4cc0;
+  --cobalt-ink: #ffffff;
+  --cobalt-wash: rgba(59, 76, 192, 0.1);
+  --rose: #c2416f;
+  --rose-wash: rgba(194, 65, 111, 0.11);
+  --sun: #e07b28;
+  --sun-ink: #a5520f;
+  --ok: #2f7d6b;
+  --warn: #9c5b0c;
+  --overlay: rgba(42, 39, 80, 0.3);
+  --shade: rgba(42, 39, 80, 0.22);
+  --tick: rgba(42, 39, 80, 0.45);
+}
+
+[data-theme='soleil'] {
+  color-scheme: dark;
+  --stage: #34435a;
+  --veil: rgba(40, 52, 72, 0.7);
+  --surface: #232d40;
+  --surface-2: #2c384e;
+  --surface-3: #37445c;
+  --field: #1d2638;
+  --line: #3d4a63;
+  --line-soft: #2f3b52;
+  --ink: #ece7ef;
+  --ink-2: #bdbbcf;
+  --ink-3: #b6b9cd;
+  --cobalt: #93a8ff;
+  --cobalt-ink: #1b2140;
+  --cobalt-wash: rgba(147, 168, 255, 0.15);
+  --rose: #f27ba6;
+  --rose-wash: rgba(242, 123, 166, 0.16);
+  --sun: #f08a3c;
+  --sun-ink: #f6a362;
+  --ok: #6cc6a8;
+  --warn: #f0b062;
+  --overlay: rgba(16, 20, 34, 0.6);
+  --shade: rgba(8, 10, 24, 0.45);
+  --tick: rgba(236, 231, 239, 0.5);
+}
+
+/* A quiet neutral ground for reading labels and comparing study overlays. */
+[data-theme='atlas'] {
+  color-scheme: light;
+  --surface: #fcfcfa;
+  --field: #fff;
+  --surface-2: #f0f4f1;
+  --surface-3: #dce8e2;
+  --line: #d0dcd6;
+  --line-soft: #e2e9e4;
+  --stage: #edf2ef;
+  --veil: #f6f8f6;
+  --ink: #182f32;
+  --ink-2: #395456;
+  --ink-3: #506767;
+  --cobalt: #0a6759;
+  --cobalt-ink: #fff;
+  --cobalt-wash: #e2f1eb;
+  --rose: #ac4027;
+  --rose-wash: #f8e7df;
+  --sun: #dd793b;
+  --sun-ink: #924418;
+  --warn: #8a460c;
+  --overlay: rgba(19, 44, 42, 0.32);
+  --shade: rgba(18, 52, 43, 0.22);
+  --tick: rgba(36, 65, 64, 0.45);
+}
+:root {
+  --radius: 6px;
+  --t-micro: 12.5px;
+  --t-small: 13.5px;
+  --t-base: 14.5px;
+  --t-body: 15.5px;
+  --t-lead: 18px;
+  --bar-h: 58px;
+  --left-w: clamp(274px, 20vw, 330px);
+  --right-w: clamp(360px, 28.5vw, 458px);
+  --mount: 0px;
 }

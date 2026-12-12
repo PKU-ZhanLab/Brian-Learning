@@ -1,25 +1,42 @@
 {
-  "name": "neuroatlas-brain-evidence",
-  "version": "4.3.1",
+  "name": "neuroatlas",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite --host 127.0.0.1 --port 5190 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "check": "node scripts/check-data.mjs && node scripts/literature_validate.mjs && node --test src/lib/*.test.mjs",
-    "build:public": "node scripts/build-public.mjs",
-    "package:source": "node scripts/public-package.mjs",
-    "test:e2e": "playwright test"
+    "preview": "vite preview --host 127.0.0.1 --port 5191 --strictPort",
+    "test": "node --test \"src/**/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "data:atlases": "conda run -n mne python scripts/v5/build_atlases.py && node scripts/v5/build_surfaces.mjs",
+    "data:literature": "conda run -n mne python scripts/v5/build_literature.py",
+    "data:curated": "node scripts/v5/build_curated.mjs",
+    "format": "prettier --write",
+    "validate": "node scripts/v5/validate.mjs",
+    "check": "npm test && npm run validate",
+    "test:browsers": "playwright test --browser=all",
+    "test:large": "node scripts/v5/check-large.mjs",
+    "build:pages": "npm run build:public",
+    "build:public": "node scripts/v5/release.mjs",
+    "verify:public": "node scripts/v5/release.mjs --verify",
+    "preview:public": "vite preview --outDir dist-public --base=/Brian-Learning/ --host 127.0.0.1 --port 4299 --strictPort"
   },
   "dependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "@fontsource/spectral": "^5.3.1",
+    "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "three": "^0.180.0",
-    "lucide-react": "^0.468.0"
+    "three-mesh-bvh": "^0.9.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.64.1",
+    "@vitejs/plugin-react": "^5.0.4",
+    "prettier": "3.10.2",
     "vite": "^7.1.12"
   }
 }

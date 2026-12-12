@@ -1,18 +1,48 @@
-# NeuroAtlas
+# NeuroAtlas 5
 
-[English](README.en.md) · **4.3.1** · [打开 NeuroAtlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=zh) · [浏览公开研究结果](https://pku-zhanlab.github.io/Brian-Learning/results/index.html)
+[English](README.en.md) · [使用指南](docs/GUIDE_V5.md) · [方法、许可与发布检查](docs/RELEASE_V5.md)
 
-从坐标、图谱标签、影像或论文开始：确认参考空间与来源，比较 ROI，返回原文，保存完整研究项目。
+一款给神经科学和医学学习者、教师与研究者使用的双语脑图谱。点一个结构，读懂它的位置，从研究线索回到论文；也可以从论文找到报告的峰值，再用真实的图谱掩膜核对区域之间的空间重叠。
 
-4.3.0 将常用操作集中在「研究任务」，可用键盘检索脑区和进入文献工作台。浏览器缺少 WebGL 时仍可使用切片、比较 ROI 和恢复项目。正式站点的应用版本和源提交可从[在线构建记录](https://pku-zhanlab.github.io/Brian-Learning/build-source.json)核对。
+## 从一个问题开始
 
-- [使用指南](docs/USER_GUIDE.md)：坐标、多选、项目与恢复。
-- [论文结果与证据](docs/RESULTS_WORKFLOW.md)：检索、来源、独立证据包和固定版本。
-- [空间与方法](docs/SPACE_ALIGNMENT.md) · [共用脑形](docs/UNIFIED_BRAIN.md) · [数据许可](docs/PUBLIC_DATA_LICENSES.md)。
-- [当前验收](docs/acceptance/STATUS.md) · [三个科研流程](docs/acceptance/RESEARCH_WORKFLOWS.md) · [构建与回退](docs/acceptance/RELEASE_CHECKLIST.md)。
+- **左中央前回在哪里？** 打开“探索示例”，选择中央前回。转动大脑，查看切片，点“依据与范围”追溯解剖描述。
+- **研究在海马报告了什么？** 搜索“海马”，选择一侧。打开“论文”，区分带方法说明的整理证据和按坐标自动检索的研究。点论文坐标移动切片。搜索 DOI、PMID、作者或功能词也能进入。
+- **两个分区重叠多少？** 固定两个 ROI（感兴趣区），查看 Dice、Jaccard 和共有体积。点“在切片定位交集”查看真实相交体素。保留结果再切换计算网格，原始与重算结果分开保存。
+- **如何带走工作？** 在“项目”中下载完整项目。公开链接用于复现公开数据视图。依赖本地文件的工作使用项目文件传递。
 
-本地开发需要 Node.js 22 或更新版本。运行 `npm ci` 安装依赖，`npm run dev` 启动工作区。用 `npm run check` 校验数据与代码，`npm run build:public` 生成可部署的网站。4.2.0 的自动回归和发布均有记录。[主分支 CI](https://github.com/PKU-ZhanLab/Brian-Learning/actions/runs/44703296584) · [Pages 部署](https://github.com/PKU-ZhanLab/Brian-Learning/actions/runs/44705722541)
+无需账户。影像在本地解析，笔记和研究记录随项目文件保存。项目文件可能包含未脱敏的原始影像。请只向有权接收的人传递。外部原文链接会打开第三方网站。
 
-项目文件保存本项目影像、证据、笔记、草稿、视图和计算历史；公开视图链接会省略私有内容。影像默认留在本机；许可允许的最小来源材料随证据包携带。打开和合并项目是不同操作，导入失败保留当前研究。
+## 范围与边界
 
-比较前请核对具体参考空间和配准来源。1 mm 指采样间距。原生 Colin27 使用独立视图，未知空间只支持在原坐标框架内查看。人工解剖与来源审阅仍待完成，覆盖范围见[验收记录](docs/acceptance/STATUS.md)。
+21 套图谱、2,169 个标签。Neurosynth v7 收录 14,371 篇研究和 507,714 个坐标。82 个结构条目和 73 篇整理记录提供额外的教学与方法线索。研究关联、模板标签和个体解剖含义不同。仅供学习与研究探索，不用于个体诊断。
+
+默认空间检索涵盖已注明 MNI 或 Talairach 的 12,539 篇研究，其中 Talairach 坐标经过 Lancaster 变换。1,832 篇文献未注明坐标空间，仍可文字检索。点击结果上方的 Neurosynth 范围开关可显式选择“探索性估算”，将这些坐标暂按 MNI 处理。链接与项目保留这个选择。
+
+原始网格一致时直接比较；混合网格默认按 1 mm 采样。图谱标签按最近邻，球按体素中心。坐标检索和跨图谱概览使用 2 mm。未被采到的结构不会补造体素。空间配准、重采样与统计关联各有局限，详见[方法说明](docs/RELEASE_V5.md)。
+
+## 本地运行
+
+使用 Node.js 22 或更高版本、Git 和 npm。在项目根目录运行以下命令。
+
+```sh
+npm ci
+npm run dev
+```
+
+浏览器打开 [本地工作区](http://127.0.0.1:5190/)。初次访问旧版入口或构建时，需要本地存在固定的 4.3.1 发布提交，缺失时构建脚本会从原仓库读取。正常访问新版不会下载旧版资源。
+
+```sh
+npm run check
+npx playwright install chromium firefox webkit
+npm run test:browsers
+npm run build
+```
+
+`npm run build` 生成部署在域名根目录的静态预览。正式的 `/Brian-Learning/` 路径使用 `npm run build:public`，再用 `npm run verify:public` 核对完整性。构建不触发部署。
+
+## 版本兼容与来源
+
+4.x 项目、原版证据编辑器和旧视图由独立的 `classic/` 入口读取，固定研究结果继续在 `results/` 提供。4.x 的历史开发文档和验收记录保留供复查。新版操作请看 [5.0 使用指南](docs/GUIDE_V5.md)。
+
+应用代码采用 [MIT](LICENSE-MIT)。图谱、模板、字体和文献库分别遵循各自许可。部分 FSL 数据限非商业使用。引用时请注明原图谱、文献库和分析设置。[数据声明](public/data/licenses/NOTICE-V5.md) · [FSL 官方许可](https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html) · [Neurosynth v7](https://github.com/neurosynth/neurosynth-data)
