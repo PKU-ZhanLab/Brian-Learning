@@ -1,0 +1,188 @@
+[
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_100Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+  "file": "Schaefer2018_100Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+  "sha256": "101cb2e643531826e5d52d35751f3cf7134c394b08b8ce0affa259a224350f67",
+  "bytes": 52328
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_100Parcels_7Networks_order.txt",
+  "file": "Schaefer2018_100Parcels_7Networks_order.txt",
+  "sha256": "ca212790d0103949c8cfa0f7689f5935cad0d1fbfc06506f1fdf7986bee72786",
+  "bytes": 4169
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_100Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+  "file": "Schaefer2018_100Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+  "sha256": "5f85dbe3c5eadd1892c8b6e6363a504b97784b6c74591be036e77cac6511c0e9",
+  "bytes": 52474
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_100Parcels_17Networks_order.txt",
+  "file": "Schaefer2018_100Parcels_17Networks_order.txt",
+  "sha256": "542de73a04c37a12bd80c9dba31b5d1e98ece57e31a79f022c0eaa6af3146984",
+  "bytes": 4516
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+  "file": "Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+  "sha256": "474accdd951ecf80624cd445a1cb07a3caf93bb581bf55588da6f6e63189f2e7",
+  "bytes": 59537
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_200Parcels_7Networks_order.txt",
+  "file": "Schaefer2018_200Parcels_7Networks_order.txt",
+  "sha256": "42927810db2d272189c63c08927f8b2b4c9eac402f26e08e80d5ce70e7dd29f9",
+  "bytes": 8482
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_200Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+  "file": "Schaefer2018_200Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+  "sha256": "4acee11cf3f11f744334a5a2f00b9c7d215720651dfadf2a8a1f40e9a5338343",
+  "bytes": 59657
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_200Parcels_17Networks_order.txt",
+  "file": "Schaefer2018_200Parcels_17Networks_order.txt",
+  "sha256": "8b6f9643d8ba87e12062b22e164e82835a18ee63055119f92ce2ca5c6688dc95",
+  "bytes": 9097
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+  "file": "Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+  "sha256": "359da271b5d569ae76112693ef4f303cb744c5e060306ca45eca40bddacc85ac",
+  "bytes": 69474
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_400Parcels_7Networks_order.txt",
+  "file": "Schaefer2018_400Parcels_7Networks_order.txt",
+  "sha256": "f62cdc9de9696e11bda9fe1cd51fc013b1da27ba180d2dcead8f3fd94bf3cbc1",
+  "bytes": 17152
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_400Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+  "file": "Schaefer2018_400Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+  "sha256": "b275e31a5052434a2202f5ef0d6fd2e3cfa539453ae3af3975bf9bbeef58fd4c",
+  "bytes": 69464
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_400Parcels_17Networks_order.txt",
+  "file": "Schaefer2018_400Parcels_17Networks_order.txt",
+  "sha256": "53982b50021d4966aa612da0fe31b585cbf54d2cd53d42b68c3e4237c1fe4765",
+  "bytes": 18315
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/MNI152/Yeo2011_7Networks_N1000.split_components.FSL_MNI152_2mm.nii.gz",
+  "file": "Yeo2011_7Networks_N1000.split_components.FSL_MNI152_2mm.nii.gz",
+  "sha256": "8a6f08d3fff52a9ba0ef952fe51b2de1660acf15e3dc13dc016c57ea57ca7444",
+  "bytes": 48233
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/MNI152/7Networks_ColorLUT_freeview.txt",
+  "file": "7Networks_ColorLUT_freeview.txt",
+  "sha256": "ef2717f63dce424b046c65caa6f0179427e59ed836c854bbe672536962922fc1",
+  "bytes": 3172
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/MNI152/Yeo2011_17Networks_N1000.split_components.FSL_MNI152_2mm.nii.gz",
+  "file": "Yeo2011_17Networks_N1000.split_components.FSL_MNI152_2mm.nii.gz",
+  "sha256": "9a90bc71840e21a79c44de6c5ab6046bf8cfbd81a337da5497b8d07d25881f46",
+  "bytes": 51702
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/634f676630929a71297852d01dd92a287103e861/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/MNI152/17Networks_ColorLUT_freeview.txt",
+  "file": "17Networks_ColorLUT_freeview.txt",
+  "sha256": "f08232b307f76f952a52af1f73ae0bae9d35968700243eed90ba885915a28bac",
+  "bytes": 7016
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/HarvardOxford/HarvardOxford-cort-maxprob-thr25-2mm.nii.gz",
+  "file": "HarvardOxford-cort-maxprob-thr25-2mm.nii.gz",
+  "sha256": "586d76a7defd278fcea4d83d301994d7e096aa8272d26e3c7539b4f8ebd588c1",
+  "bytes": 29113
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/HarvardOxford-Cortical.xml",
+  "file": "HarvardOxford-Cortical.xml",
+  "sha256": "c29a192fbef92e53a62144f152dafabcfe583165d335b9be111cdff290646dc8",
+  "bytes": 4335
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Juelich/Juelich-maxprob-thr25-2mm.nii.gz",
+  "file": "Juelich-maxprob-thr25-2mm.nii.gz",
+  "sha256": "83a54685e6d4ea733145ec5c613c5c2e9c2f4e56e8ba5a2505f62aa11b31be09",
+  "bytes": 28807
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Juelich.xml",
+  "file": "Juelich.xml",
+  "sha256": "2db19453d3f993cb44c8614b309c5298a9152e28e0ca3433881cbee6f949476b",
+  "bytes": 10346
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Cerebellum/Cerebellum-MNIfnirt-maxprob-thr25-2mm.nii.gz",
+  "file": "Cerebellum-MNIfnirt-maxprob-thr25-2mm.nii.gz",
+  "sha256": "bf7321a7d4419dede04d83a214eb42976b5f84cd3b6cebb3ae8b2295e0fadd74",
+  "bytes": 6681
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Cerebellum_MNIfnirt.xml",
+  "file": "Cerebellum_MNIfnirt.xml",
+  "sha256": "fdd4c176ea97e4783737e38321cfcbf53cd80c3615cc807463380b81c682c2bd",
+  "bytes": 2271
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Thalamus/Thalamus-maxprob-thr25-2mm.nii.gz",
+  "file": "Thalamus-maxprob-thr25-2mm.nii.gz",
+  "sha256": "9239d9f3df34019571568866b1f82c9b07e30373813d0f5342f54083706ccbbd",
+  "bytes": 2396
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Thalamus.xml",
+  "file": "Thalamus.xml",
+  "sha256": "7e5be1aee259c15a1a93585e716fc325e22d36fd0a3a107091fdfabbae19cd79",
+  "bytes": 985
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Striatum/striatum-con-label-thr25-7sub-2mm.nii.gz",
+  "file": "striatum-con-label-thr25-7sub-2mm.nii.gz",
+  "sha256": "ccfbd6661a9f1e94948af568097fe18034ba3bf4f7b8a4e575896f819956ed27",
+  "bytes": 6195
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/Striatum-Connectivity-7sub.xml",
+  "file": "Striatum-Connectivity-7sub.xml",
+  "sha256": "f1c12d819e42136e54c2f43b4d5b71d5aa16d267c60c202cc9c79e8014519c6b",
+  "bytes": 1107
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/JHU/JHU-ICBM-tracts-maxprob-thr25-2mm.nii.gz",
+  "file": "JHU-ICBM-tracts-maxprob-thr25-2mm.nii.gz",
+  "sha256": "ff6a9342dccaf0a19391e309579af91368cf8aae760e38285e3d959326835ef6",
+  "bytes": 7161
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/JHU-tracts.xml",
+  "file": "JHU-tracts.xml",
+  "sha256": "24e6d82adb4081d275d291b7e45347d060d68f5e88393a363d790cdd744d32ec",
+  "bytes": 2094
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/MNI/MNI-maxprob-thr25-2mm.nii.gz",
+  "file": "MNI-maxprob-thr25-2mm.nii.gz",
+  "sha256": "02988927186c1a6a5068227b065bdd4e63d793a231ff500bfc7baa82abb2867c",
+  "bytes": 29427
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/atlases/MNI.xml",
+  "file": "MNI.xml",
+  "sha256": "0790b783cb98d290f360c612778f3ad81bfdf62ac493c2f04f332b68ab456792",
+  "bytes": 987
+ },
+ {
+  "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/freesurfer/tutorial_packages_centos6/OSX/fsl_501/data/standard/MNI152_T1_1mm_brain.nii.gz",
+  "file": "MNI152_T1_1mm_brain.nii.gz",
+  "sha256": "32d5be33460f995a5d305507053c8862c823d9ca6bfb543381308df14590f212",
+  "bytes": 3219212
+ }
+]
