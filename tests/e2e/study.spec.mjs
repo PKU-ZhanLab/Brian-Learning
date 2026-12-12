@@ -127,6 +127,12 @@ test('reading comparison keeps original-table and study boundaries, exports and 
   await peer.goto(url);
   await expect(peer.locator('.layer-name.is-static em')).toContainText('72 coordinates');
   await expect(peer.locator('.library-row')).toHaveCount(2);
+  await expect(peer.locator('.peaks-compare button').first()).toHaveAttribute('aria-pressed', 'true');
+  await button(peer, 'Compare papers').click();
+  await expect(dialog(peer).locator('.study-grid a[href*="pubmed.ncbi.nlm.nih.gov"]')).toHaveCount(2);
+  await expect(dialog(peer).locator('.study-grid')).not.toContainText('9405692');
+  await button(dialog(peer), 'Project comparison (0)').click();
+  await expect(dialog(peer).locator('.paper-empty')).toBeVisible();
   await peer.close();
 });
 test('unknown-space studies stay off a shared overlay and never receive the previous cursor', async ({page}) => {

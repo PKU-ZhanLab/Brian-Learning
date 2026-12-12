@@ -309,6 +309,20 @@ export function PaperDesk({curated, lang}) {
       alive = false;
     };
   }, [needle, attempt]);
+  const overlay = useStore(s => (s.focus?.type === 'studies' ? s.focus.ids : null));
+  if (detail === 'overlay' && overlay) {
+    return (
+      <>
+        <div className="reading-row">
+          <span>{zh ? '当前图上的研究' : 'Studies on this view'}</span>
+          <button className="text-action" onClick={() => openLearning('papers')}>
+            {zh ? '项目中的对照' : 'Project comparison'} ({reading.length})
+          </button>
+        </div>
+        <Comparison curated={curated} lang={lang} reading={overlay.map(id => 'p:' + id)} />
+      </>
+    );
+  }
   const ids = curated.papers
     .filter(p => {
       const r = curated.references[p.ref];
@@ -452,6 +466,7 @@ export function MultiStudy({ids}) {
   const current = ids.map(id => db[id]);
   const ready = current.every(r => r?.paper);
   const version = ids.join(',');
+  const cursor = useStore(s => s.cursor);
   const shown = useStore(s => s.layers.some(l => l.id === 'points:paper' && l.version === version && l.visible));
   useEffect(() => {
     if (!ready) return;
@@ -481,7 +496,7 @@ export function MultiStudy({ids}) {
   return (
     <section className="focus">
       <p className="focus-kind">
-        <button className="text-action" onClick={() => openLearning('papers')}>
+        <button className="text-action" onClick={() => openLearning('papers', 'overlay')}>
           {t('learn.papers')} <ArrowUpRight size={14} />
         </button>
       </p>
@@ -524,7 +539,13 @@ export function MultiStudy({ids}) {
                       {Array.from({length: points.length / 3}, (_, k) => {
                         const pt = Array.from(points.slice(3 * k, 3 * k + 3));
                         return (
-                          <button className="chip" key={k} disabled={!shown} onClick={() => setCursor(pt)}>
+                          <button
+                            className="chip"
+                            key={k}
+                            disabled={!shown}
+                            aria-pressed={shown && cursor.every((v, n) => Math.abs(pt[n] - v) < 0.05)}
+                            onClick={() => setCursor(pt)}
+                          >
                             {formatPoint(pt)}
                           </button>
                         );
