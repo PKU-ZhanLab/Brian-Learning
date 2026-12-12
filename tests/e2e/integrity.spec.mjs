@@ -146,3 +146,34 @@ test('decimal input survives blur, network recovery retries the actual database 
   await input.blur();
   await expect(page).toHaveURL(/c=-38.4,/);
 });
+
+test('coordinate draft survives atlas arrivals, supports keyboard edits, cancellation and decimal comma', async ({
+  page,
+}) => {
+  let resume;
+  const release = new Promise(resolve => {
+    resume = resolve;
+  });
+  await page.route('**/data/v5/atlas/aal3*.gz', async route => {
+    await release;
+    await route.continue();
+  });
+  await page.goto('/');
+  const input = page.getByLabel('x (mm)', {exact: true});
+  await expect(input).toHaveValue('−40');
+  await input.click();
+  await input.press('ControlOrMeta+a');
+  await input.pressSequentially('-38.4');
+  await expect(input).toHaveValue('-38.4');
+  resume();
+  await expect(page.locator('.conc-toggle')).toHaveAttribute('aria-busy', 'false');
+  await expect(input).toHaveValue('-38.4');
+  await input.press('Escape');
+  await expect(input).toHaveValue('−40');
+  await input.click();
+  await input.press('ControlOrMeta+a');
+  await input.pressSequentially('-38,4');
+  await input.press('Tab');
+  await expect(input).toHaveValue('−38.4');
+  await expect(page).toHaveURL(/c=-38.4,/);
+});

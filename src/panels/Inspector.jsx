@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState, useRef} from 'react';
+import {useEffect, useLayoutEffect, useMemo, useState, useRef} from 'react';
 import {CircleDot, Copy} from 'lucide-react';
 import {focusRegion, focusSphere, getState, setCursor, setHover, toast, useStore} from '../app/store.js';
 import {useMediaQuery} from '../app/hooks.js';
@@ -13,32 +13,39 @@ import CompareView from './CompareView.jsx';
 const AXES = ['x', 'y', 'z'];
 
 function CoordinateInput({axis, value}) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => setText(String(value)), [value]);
+  // The browser owns the draft, including its caret and text composition.
+  // Background atlas arrivals must never re-apply the last committed value.
+  const field = useRef(null);
+  const shown = String(value).replace('-', '−');
+  useLayoutEffect(() => {
+    field.current.value = shown;
+  }, [shown]);
   const commit = raw => {
-    if (raw.trim() === '' || raw.replace('−', '-') === String(value)) {
-      setText(String(value));
-      return;
-    }
-    const number = Number(String(raw).replace('−', '-'));
-    if (!Number.isFinite(number) || Math.abs(number) > 130) {
-      setText(String(value));
+    const plain = raw.trim().replace('−', '-').replace(',', '.');
+    const number = Number(plain);
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(plain) || !Number.isFinite(number) || Math.abs(number) > 130) {
+      field.current.value = shown;
       return;
     }
     const next = [...getState().cursor];
     next[axis] = Math.round(number * 10) / 10;
-    setText(String(next[axis]));
-    setCursor(next, {focus: true, push: true});
+    field.current.value = String(next[axis]).replace('-', '−');
+    if (value !== next[axis]) setCursor(next, {focus: true, push: true});
   };
   return (
     <label className="coord">
       <span>{AXES[axis]}</span>
       <input
         inputMode="decimal"
-        value={text.replace('-', '−')}
-        onChange={event => setText(event.target.value)}
+        ref={field}
+        defaultValue={shown}
         onBlur={event => commit(event.target.value)}
         onKeyDown={event => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === 'Escape') {
+            event.currentTarget.value = shown;
+            event.currentTarget.blur();
+          }
           if (event.key === 'Enter') event.currentTarget.blur();
           if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
