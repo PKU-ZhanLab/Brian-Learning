@@ -132,9 +132,10 @@ export default function TermView({term}) {
         </button>
         {t('term.title')}
       </p>
-      <h2 className="focus-title term-word">
-        {term} <SaveItem item={'t:' + term} label={term} />
-      </h2>
+      <div className="reading-row">
+        <h2 className="focus-title term-word">{term}</h2>
+        <SaveItem item={'t:' + term} label={term} />
+      </div>
       {zh && (
         <p className="focus-alt" style={{fontStyle: 'normal'}}>
           {zh}
