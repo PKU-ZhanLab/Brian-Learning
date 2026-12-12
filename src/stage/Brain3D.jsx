@@ -287,7 +287,6 @@ export default function Brain3D() {
               <button
                 aria-pressed={spread}
                 onClick={toggleMedial}
-                aria-label={spread ? (zh ? '合拢半球' : 'Rejoin hemispheres') : zh ? '展开内侧面' : 'Medial view'}
                 title={
                   zh
                     ? '分开皮层看左右内侧面。原始坐标与切片保持不变。'
