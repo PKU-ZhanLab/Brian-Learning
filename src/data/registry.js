@@ -35,7 +35,14 @@ export function loadAtlas(id) {
         .then(async registry => {
           const atlas = registry.byId.get(id);
           if (!atlas) throw new Error(`Unknown atlas ${id}`);
-          atlas.data = await fetchTyped(atlas.file, atlas.dtype, {sha256: atlas.sha256});
+          const [data, vertices] = await Promise.all([
+            fetchTyped(atlas.file, atlas.dtype, {sha256: atlas.sha256}),
+            atlas.vertex && fetchTyped(atlas.vertex.file, 'uint16', {sha256: atlas.vertex.sha256}),
+          ]);
+          if (vertices && vertices.length !== registry.surfaces.left.vertices + registry.surfaces.right.vertices)
+            throw new Error(id + ': cortical topology mismatch');
+          atlas.data = data;
+          atlas.vertexLabels = vertices;
           if (atlas.data.length !== atlas.grid.size) throw new Error(`${id}: volume does not match its shape`);
           loadedAtlases.set(id, atlas);
           for (const listener of listeners) listener(id);

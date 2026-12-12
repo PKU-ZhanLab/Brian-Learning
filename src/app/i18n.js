@@ -412,6 +412,7 @@ const STRINGS = {
   'library.cite': ['引用', 'Cite'],
   'library.license': ['许可', 'Licence'],
   'library.source': ['来源', 'Source'],
+  'library.align.surface': ['表面配准 · 体积近似', 'Surface registration · estimated volume'],
   'library.align.native': ['与模板同源', 'Native to the template'],
   'library.align.published': ['作者发布于此空间', 'Published in this space'],
   'library.align.registered': ['经配准，小结构有偏差', 'Registered; small structures may shift'],

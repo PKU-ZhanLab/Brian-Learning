@@ -7,6 +7,16 @@
 //   what a single study reports                            study
 //
 // All spatial work happens on the shared 2 mm MNI152 grid (91 x 109 x 91).
+import {
+  titleRelevance,
+  functions,
+  indexFunctions,
+  countFunctions,
+  functionBit,
+  compareStudies,
+  eraMatches,
+} from './paperFilters.js';
+import rawCitations from '../../data-sources/v5/citations.json?raw';
 import {fetchJson, fetchTyped} from '../data/fetch.js';
 import {spatialPopulation} from './cohort.js';
 import {associationZ, fdrThreshold} from './stats.js';
@@ -17,6 +27,7 @@ const NX = 91,
   SIZE = NX * NY * NZ;
 const KERNEL_MM = 6;
 
+const impact = JSON.parse(rawCitations);
 let dbPromise = null;
 
 function buildKernel() {
@@ -90,6 +101,7 @@ async function load() {
     rois: new Map(),
     maps: new Map(),
   };
+  base.functionTags = indexFunctions(base);
   const cohort = include => spatialPopulation(studies, termOffsetsByStudy, termsByStudy, termCount, include);
   return {
     reported: {...base, cohort: cohort(false)},
@@ -107,6 +119,7 @@ function record(db, s, extra) {
   const meta = db.studies;
   return {
     pmid: meta.pmid[s],
+    pubmedId: impact.matchedByDoi[meta.pmid[s]]?.pmid || meta.pmid[s],
     doi: meta.doi[s],
     year: meta.year[s],
     journal: meta.journals[meta.journal[s]],
@@ -114,6 +127,7 @@ function record(db, s, extra) {
     authors: meta.authors[s],
     space: 'MTU'[meta.space[s]],
     peaks: meta.peaks[s],
+    cited: impact.counts[meta.pmid[s]] ?? null,
     ...extra,
   };
 }
@@ -143,7 +157,7 @@ function roiEntry(db, key, mask) {
       count++;
     }
   }
-  const entry = {hits, count, mask};
+  const entry = {hits, count, mask, facets: countFunctions(db.functionTags, hits)};
   db.rois.set(key, entry);
   if (db.rois.size > 8) db.rois.delete(db.rois.keys().next().value);
   return entry;
@@ -191,7 +205,7 @@ function matchText(db) {
   if (!db.haystack) {
     const meta = db.studies;
     db.haystack = meta.title.map((title, s) =>
-      `${title}\n${meta.authors[s]}\n${meta.journals[meta.journal[s]]}\n${meta.year[s]}\n${meta.pmid[s]}\n${meta.doi[s] || ''}`.toLowerCase(),
+      `${title}\n${meta.authors[s]}\n${meta.journals[meta.journal[s]]}\n${meta.year[s]}\n${meta.pmid[s]}\n${impact.matchedByDoi[meta.pmid[s]]?.pmid || ''}\n${meta.doi[s] || ''}`.toLowerCase(),
     );
   }
   return db.haystack;
@@ -199,26 +213,37 @@ function matchText(db) {
 
 function tokens(query) {
   return String(query || '')
+    .trim()
+    .replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|(?:pmid|doi)\s*:?\s*(?=\d))/i, '')
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 8);
 }
 
-function roiPapers(db, {key, mask, query, sort = 'peaks', limit = 30}) {
+function roiPapers(db, {key, mask, query, sort = 'relevant', topic = '', era = '', regionName = '', limit = 5}) {
   const roi = roiEntry(db, key, mask);
+  const bit = functionBit(topic);
   const words = tokens(query);
   const haystack = words.length ? matchText(db) : null;
   const ids = [];
   for (let s = 0; s < db.studyCount; s++) {
-    if (!roi.hits[s]) continue;
+    if (!roi.hits[s] || (bit && !(bit & db.functionTags[s])) || !eraMatches(db.studies.year[s], era)) continue;
     if (haystack && !words.every(word => haystack[s].includes(word))) continue;
     ids.push(s);
   }
-  const year = db.studies.year;
-  if (sort === 'year') ids.sort((a, b) => year[b] - year[a] || roi.hits[b] - roi.hits[a]);
-  else ids.sort((a, b) => roi.hits[b] - roi.hits[a] || year[b] - year[a]);
-  return {total: ids.length, all: roi.count, papers: ids.slice(0, limit).map(s => record(db, s, {hits: roi.hits[s]}))};
+  const ranks =
+    sort === 'relevant'
+      ? titleRelevance(db.studies.title, ids, functions.find(f => f[0] === topic)?.[3] || [], regionName)
+      : null;
+  ids.sort((a, b) => compareStudies(a, b, sort, db.studies, impact.counts, roi.hits, ranks));
+  return {
+    total: ids.length,
+    all: roi.count,
+    facets: roi.facets,
+    citationDate: impact.date,
+    papers: ids.slice(0, limit).map(s => record(db, s, {hits: roi.hits[s], titleMatch: ranks?.get(s)})),
+  };
 }
 
 function roiPmids(db, args) {
@@ -296,7 +321,7 @@ function termMap(db, {term}) {
   return {...result, data: data.slice()};
 }
 
-function termPapers(db, {term, query, limit = 30}) {
+function termPapers(db, {term, query, sort = 'relevant', era = '', limit = 5}) {
   const t = db.termIndex.get(term);
   if (t === undefined) return {total: 0, papers: []};
   const words = tokens(query);
@@ -304,13 +329,17 @@ function termPapers(db, {term, query, limit = 30}) {
   const ids = [];
   for (let n = db.studyOffsetsByTerm[t]; n < db.studyOffsetsByTerm[t + 1]; n++) {
     const s = db.studiesByTerm[n];
-    if (!db.cohort.eligible[s]) continue;
+    if (!db.cohort.eligible[s] || !eraMatches(db.studies.year[s], era)) continue;
     if (haystack && !words.every(word => haystack[s].includes(word))) continue;
     ids.push(s);
   }
-  const year = db.studies.year;
-  ids.sort((a, b) => year[b] - year[a]);
-  return {total: ids.length, papers: ids.slice(0, limit).map(s => record(db, s))};
+  const ranks = sort === 'relevant' ? titleRelevance(db.studies.title, ids, [term]) : null;
+  ids.sort((a, b) => compareStudies(a, b, sort, db.studies, impact.counts, null, ranks));
+  return {
+    total: ids.length,
+    citationDate: impact.date,
+    papers: ids.slice(0, limit).map(s => record(db, s, {titleMatch: ranks?.get(s)})),
+  };
 }
 
 // ---- Single study and search ----------------------------------------------
@@ -336,11 +365,12 @@ function study(db, {pmid}) {
 }
 
 function search(db, {query, limit = 8}) {
-  const text = String(query || '')
+  let text = String(query || '')
     .trim()
     .toLowerCase()
     .replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|(?:pmid|doi)\s*:?\s*)/, '');
   if (text.length < 2) return {terms: [], papers: []};
+  for (const [old, current] of Object.entries(impact.matchedByDoi)) if (String(current.pmid) === text) text = old;
   const termHits = [];
   for (const term of db.terms) {
     if (term.k === 'other' || term.n < 10) continue;

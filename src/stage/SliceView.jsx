@@ -262,7 +262,15 @@ export default function SliceView({view}) {
   // after another) must not keep cancelling the draw it is waiting for.
   const drawRef = useRef(null);
   const pending = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(pending.current), []);
+  // A StrictMode cleanup cancels the draw but preserves refs. A cancelled
+  // id must not block the next mount from painting its first slice.
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(pending.current);
+      pending.current = 0;
+    },
+    [],
+  );
 
   useEffect(() => {
     drawRef.current = () => {

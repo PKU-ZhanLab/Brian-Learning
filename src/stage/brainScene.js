@@ -1,5 +1,8 @@
 // The 3D brain, kept outside React: a three.js scene that the Brain3D component
 // feeds with store state. MNI axes are used directly (x right, y anterior, z up).
+import {RegionParts} from './parts.js';
+import {fetchTyped} from '../data/fetch.js';
+import {shellPose} from './anatomy.js';
 import {listenForCanvasTap} from './canvas-tap.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
@@ -46,6 +49,7 @@ export class BrainScene {
     host.append(this.canvas);
 
     this.scene = new THREE.Scene();
+    this.parts = new RegionParts(this.scene, () => this.invalidate(), callbacks.onParts);
     this.camera = new THREE.PerspectiveCamera(26, 1, 20, 2400);
     this.camera.up.set(0, 0, 1);
     this.camera.position.copy(CENTRE).addScaledVector(HOME, DISTANCE);
@@ -106,6 +110,8 @@ export class BrainScene {
     this.focusDeep = false;
     this.pointCount = 0;
     this.glass = false;
+    this.spread = false;
+    this.showCerebellum = true;
     this.themeName = DEFAULT_THEME;
     this.needsRender = true;
     this.disposed = false;
@@ -145,7 +151,11 @@ export class BrainScene {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     // Keep the brain the same apparent size when the stage is narrow.
-    this.camera.fov = width / height < 1 ? 26 / Math.max(0.55, width / height) : 26;
+    this.camera.fov = this.spread
+      ? THREE.MathUtils.radToDeg(2 * Math.atan(0.235 / Math.min(1.85, this.camera.aspect)))
+      : width / height < 1
+        ? 26 / Math.max(0.55, width / height)
+        : 26;
     this.camera.updateProjectionMatrix();
     this.invalidate();
   }
@@ -154,10 +164,12 @@ export class BrainScene {
     const entries = ['left', 'right', 'cerebellum', 'brainstem'];
     const surfaces = await Promise.all(entries.map(name => loadSurface(registry.surfaces[name].file)));
     if (this.disposed) return;
+    this.inflationSource = registry.inflated;
+    this.cortexVertices = surfaces[0].vertices + surfaces[1].vertices;
     const vertexTotal = surfaces.reduce((sum, surface) => sum + surface.vertices, 0);
     const triangleTotal = surfaces.reduce((sum, surface) => sum + surface.triangles, 0);
 
-    // One unindexed mesh for all shells: each triangle carries the ids of its three corners.
+    // All shells share the label textures. Each triangle indexes its original three corners.
     const position = new Float32Array(triangleTotal * 9);
     const normal = new Float32Array(triangleTotal * 9);
     const curvature = new Float32Array(triangleTotal * 3);
@@ -217,15 +229,26 @@ export class BrainScene {
     // Vertices that are real surface. The medial wall only closes each hemisphere;
     // it cuts through deep structures without being their surface.
     this.isCortex = isCortex;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-    geometry.setAttribute('aCurv', new THREE.BufferAttribute(curvature, 1));
-    geometry.setAttribute('aCorners', new THREE.BufferAttribute(corners, 3));
-    geometry.computeBoundsTree({indirect: true});
     this.material = createBrainMaterial(vertexTotal);
-    this.shell = new THREE.Mesh(geometry, this.material);
-    this.shells.add(this.shell);
+    let offset = 0;
+    for (const [index, surface] of surfaces.entries()) {
+      const end = offset + surface.indices.length;
+      const geometry = new THREE.BufferGeometry();
+      for (const [key, buffer, stride] of [
+        ['position', position, 3],
+        ['normal', normal, 3],
+        ['aCurv', curvature, 1],
+        ['aCorners', corners, 3],
+      ]) {
+        geometry.setAttribute(key, new THREE.BufferAttribute(buffer.subarray(offset * stride, end * stride), stride));
+      }
+      geometry.computeBoundsTree({indirect: true});
+      const mesh = new THREE.Mesh(geometry, this.material);
+      mesh.name = entries[index];
+      if (index < 2) mesh.userData.cortex = {indices: surface.indices, base: index ? surfaces[0].vertices : 0};
+      this.shells.add(mesh);
+      offset = end;
+    }
     this.setTheme(this.themeName);
     this.invalidate();
   }
@@ -238,6 +261,12 @@ export class BrainScene {
       atlas.regions.forEach((region, n) => {
         atlas.dense[region.id] = n + 1;
       });
+    }
+    if (atlas.vertexLabels) {
+      const out = new Uint16Array(this.vertexTotal);
+      for (let i = 0; i < atlas.vertexLabels.length; i++) out[i] = atlas.dense[atlas.vertexLabels[i]];
+      this.vertexLabels.set(atlas.id, out);
+      return out;
     }
     const labels = refLabels(atlas);
     const depths = DEPTHS.length;
@@ -450,7 +479,7 @@ export class BrainScene {
 
   /** Regions the cortical shells barely touch get their own solid meshes. */
   ensureDeep(atlas) {
-    if (this.deepStates.has(atlas.id) || !this.shellSamples) return;
+    if (atlas.vertexLabels || this.deepStates.has(atlas.id) || !this.shellSamples) return;
     this.deepStates.set(atlas.id, 'pending');
     whenIdle(() => {
       if (this.disposed) return;
@@ -576,7 +605,7 @@ export class BrainScene {
     // Deep when the surface shows little of it for its size.
     let voxels = 0;
     for (let i = 0; i < mask.length; i++) voxels += mask[i];
-    this.focusDeep = touched < Math.max(12, SURFACE_SHARE * voxels);
+    this.focusDeep = !roi.atlas?.vertexLabels && touched < Math.max(12, SURFACE_SHARE * voxels);
     const key = roi.key;
     whenIdle(() => {
       if (this.disposed || this.focusKey !== key) return;
@@ -600,8 +629,83 @@ export class BrainScene {
     this.invalidate();
   }
 
+  async setInflation(enabled) {
+    this.wantInflation = enabled;
+    if (!!this.inflated === enabled) return;
+    if (enabled && !this.inflation) {
+      const source = this.inflationSource;
+      const raw = await fetchTyped(source.file, 'int16', {sha256: source.sha256});
+      if (this.disposed || !this.wantInflation || this.inflated) return;
+      if (raw.length !== this.cortexVertices * 3) throw Error('Mismatched inflated surface');
+      const points = Float32Array.from(raw, x => x / 100);
+      const normals = new Float32Array(points.length);
+      for (const {
+        userData: {cortex},
+      } of this.shells.children.slice(0, 2)) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(points.subarray(cortex.base * 3), 3));
+        g.setIndex(new THREE.BufferAttribute(cortex.indices, 1));
+        g.computeVertexNormals();
+        normals.set(g.attributes.normal.array, cortex.base * 3);
+        g.dispose();
+      }
+      this.inflation = {points, normals};
+    }
+    if (this.disposed || this.wantInflation !== enabled) return;
+    const {points, normals} = enabled ? this.inflation : {points: this.vertexPositions, normals: this.vertexNormals};
+    for (const mesh of this.shells.children.slice(0, 2)) {
+      const {base, indices} = mesh.userData.cortex;
+      const geo = mesh.geometry,
+        {position, normal} = geo.attributes;
+      for (let i = 0; i < indices.length; i++) {
+        const j = (indices[i] + base) * 3;
+        position.setXYZ(i, points[j], points[j + 1], points[j + 2]);
+        normal.setXYZ(i, normals[j], normals[j + 1], normals[j + 2]);
+      }
+      position.needsUpdate = normal.needsUpdate = true;
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+      geo.boundsTree.refit();
+    }
+    this.inflated = enabled;
+    this.setAnatomy(this.spread, this.showCerebellum);
+  }
+
+  displayParts(atlas, settings, focus, hover) {
+    this.partMode = !!atlas;
+    this.shells.visible = !atlas;
+    this.parts.display(atlas, settings, focus, hover);
+    this.setAnatomy(this.spread, this.showCerebellum);
+  }
+
+  arrangeShells(spread, cerebellum) {
+    for (const mesh of this.shells.children) {
+      const pose = shellPose(mesh.name, spread, cerebellum);
+      mesh.visible = pose.visible && (!this.inflated || !!mesh.userData.cortex);
+      mesh.position.x = pose.x;
+      mesh.rotation.z = pose.rotation;
+      mesh.updateMatrixWorld(true);
+    }
+    const anatomical = !spread && !this.inflated && !this.partMode;
+    this.marker.visible = anatomical && this.showMarker;
+    if (this.points) this.points.visible = anatomical;
+    this.deep.visible = anatomical;
+    if (this.focusMesh) this.focusMesh.visible = anatomical && this.glass;
+  }
+
+  setAnatomy(spread, cerebellum) {
+    const changed = this.spread !== spread;
+    this.spread = spread;
+    this.showCerebellum = cerebellum;
+    this.arrangeShells(spread, cerebellum);
+    if (changed) this.resize();
+    this.updateGlass();
+    this.invalidate();
+  }
+
   setCursor(point, visible = true) {
-    this.marker.visible = visible;
+    this.showMarker = visible;
+    this.marker.visible = !this.spread && !this.inflated && !this.partMode && visible;
     this.marker.position.set(point[0], point[1], point[2]);
     this.invalidate();
   }
@@ -625,7 +729,12 @@ export class BrainScene {
     if (!this.material) return;
     const onShow = new Set(this.slotAtlases.filter(Boolean).map(atlas => atlas.id));
     const deepAtlas = onShow.has(this.activeAtlasId) && (this.deepShare.get(this.activeAtlasId) || 0) > 0.6;
-    const glass = this.userGlass ?? (this.focusDeep || this.pointCount > 0 || deepAtlas);
+    if (this.points) this.points.visible = !this.spread && !this.inflated && !this.partMode;
+    const glass =
+      !this.spread &&
+      !this.inflated &&
+      !this.partMode &&
+      (this.userGlass ?? (this.focusDeep || this.pointCount > 0 || deepAtlas));
     if (glass !== this.glass) {
       this.glass = glass;
       this.material.uniforms.uGlass.value = glass ? 1 : 0;
@@ -692,6 +801,7 @@ export class BrainScene {
   }
 
   applyCamera(view) {
+    if (this.spread && !view) view = [0, -100, 0, 960, 0, 15, 8];
     this.flight = null;
     this.reportWhenSettled = false;
     this.controls.enableDamping = false;
@@ -713,10 +823,11 @@ export class BrainScene {
   }
 
   setView(name) {
-    if (name === 'home') {
-      this.controls.target.copy(CENTRE);
-      this.camera.position.copy(CENTRE).addScaledVector(this.camera.position.clone().sub(CENTRE).normalize(), DISTANCE);
-      this.flyDirection(HOME);
+    if (this.spread || name === 'home') {
+      // Use the canonical pose. Mutating camera.position before computing
+      // its direction used to collapse the radius to zero on reset.
+      this.applyCamera(null);
+      this.reportCamera();
       return;
     }
     this.flyDirection(new THREE.Vector3(...VIEWS[name]));
@@ -724,6 +835,7 @@ export class BrainScene {
 
   /** Turn the brain so a point faces the viewer, keeping the camera a little above the horizon. */
   faceTowards(point) {
+    if (this.spread || this.inflated || this.partMode) return;
     const outward = new THREE.Vector3(point[0], point[1], point[2]).sub(CENTRE);
     if (outward.length() < 22) return;
     outward.normalize();
@@ -743,18 +855,40 @@ export class BrainScene {
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
     this.raycaster.setFromCamera(ndc, this.camera);
+    if (this.partMode) return this.parts.pick(this.raycaster);
     let hit = null;
     let solid = false;
     if (this.glass) {
       const solids = this.deep.children.filter(mesh => mesh.visible);
-      if (this.focusMesh) solids.push(this.focusMesh);
+      if (this.focusMesh?.visible) solids.push(this.focusMesh);
       hit = this.raycaster.intersectObjects(solids, false)[0] || null;
       solid = Boolean(hit);
     }
-    hit ||= this.raycaster.intersectObjects(this.shells.children, false)[0] || null;
+    hit ||=
+      this.raycaster.intersectObjects(
+        this.shells.children.filter(mesh => mesh.visible),
+        false,
+      )[0] || null;
     if (!hit) return null;
     const normal = hit.face.normal;
-    return {surface: [hit.point.x, hit.point.y, hit.point.z], normal: [normal.x, normal.y, normal.z], solid};
+    // The ray intersection is in world space, while the face normal is local.
+    // Undo the display pose before the inward label lookup.
+    const local = hit.object.worldToLocal(hit.point.clone());
+    const cortex = hit.object.userData.cortex;
+    if (cortex) {
+      const weights = hit.barycoord.toArray();
+      const ids = [hit.face.a, hit.face.b, hit.face.c].map(i => cortex.indices[i] + cortex.base);
+      const vertex = ids[weights.indexOf(Math.max(...weights))];
+      if (this.inflated) {
+        // Interpolate in the original triangle, never in display coordinates.
+        const p = ids.map(id => new THREE.Vector3().fromArray(this.vertexPositions, 3 * id));
+        const n = THREE.Triangle.getNormal(...p, new THREE.Vector3());
+        const surface = p.reduce((v, x, i) => v.addScaledVector(x, weights[i]), new THREE.Vector3());
+        return {vertex, surface: surface.toArray(), normal: n.toArray(), solid};
+      }
+      return {vertex, surface: local.toArray(), normal: normal.toArray(), solid};
+    }
+    return {surface: local.toArray(), normal: [normal.x, normal.y, normal.z], solid};
   }
 
   bindPointer() {
@@ -806,6 +940,7 @@ export class BrainScene {
       r.setPixelRatio(1);
       r.setSize(width, height, false);
       return views.map(view => {
+        if (this.spread) this.arrangeShells(view === 'current', this.showCerebellum);
         cam.copy(saved, false);
         cam.aspect = width / height;
         if (view !== 'current') {
@@ -823,6 +958,7 @@ export class BrainScene {
         return {src: uri, width, height, view};
       });
     } finally {
+      if (this.spread) this.arrangeShells(true, this.showCerebellum);
       cam.copy(saved, false);
       cam.updateProjectionMatrix();
       r.setPixelRatio(ratio);
@@ -838,6 +974,7 @@ export class BrainScene {
 
   dispose() {
     this.disposed = true;
+    this.parts.clear();
     cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);

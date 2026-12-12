@@ -3,35 +3,45 @@ import {Download, Layers, Search, ArrowUpRight} from 'lucide-react';
 import {getStudy, searchLiterature} from '../engine/metaClient.js';
 import {useDebounced} from '../app/hooks.js';
 import {setState, setFocus, focusPaper, useStore, addLayer, removeLayer, setCursor} from '../app/store.js';
-import {pickText, mobilePanel, openLearning} from '../app/learning.js';
+import {pickText, mobilePanel, openLearning, locate} from '../app/learning.js';
 import {publications} from '../data/publications.js';
-import {studyColor, canPlace, matchText} from '../engine/reading.js';
+import RecentTables from './RecentTables.jsx';
+import {studyColor, canPlace, matchText, matchesReading, findGuides, isSynthesis} from '../engine/reading.js';
 import {downloadCsv} from '../engine/export.js';
 import {useT, formatPoint} from '../app/i18n.js';
 import {Reference} from './NotesTab.jsx';
 import {ReadingButton, SaveItem} from './SaveItem.jsx';
+import {CitationCount} from './PaperFilters.jsx';
 import {Scope} from './Scope.jsx';
 
-export function Books({ids, curated, lang}) {
+export function Books({ids, curated, lang, expanded = false}) {
   const zh = lang === 'zh';
   return (
     <ul className="book-list">
-      {ids.map(id => {
+      {ids.map((id, index) => {
         const paper = curated.papers.find(p => p.id === id);
         const ref = curated.references[paper?.ref];
         if (!ref) return null;
         return (
           <li key={id}>
             <div className="paper-meta">
-              <Reference reference={ref} /> ·{' '}
-              {paper.modalities.map(k => curated.modalities[k]?.[lang] || k).join(' / ')}
+              <Reference reference={ref} /> · {paper.type[lang]} · {ref.journal} · <CitationCount n={ref.cited} />
             </div>
             <b className="book-title">{ref.title}</b>
             <div className="reading-row">
-              <details>
+              <details open={(expanded && index === 0) || undefined}>
                 <summary>{zh ? '研究与局限' : 'Study and limits'}</summary>
                 <p>{ref.summary[lang]}</p>
-                <p className="tab-foot">{paper.population?.[lang]}</p>
+                {paper.limits && <p className="shelf-hint">{paper.limits[lang]}</p>}
+                <p>
+                  {paper.modalities.map(k => curated.modalities[k]?.[lang] || k).join(' / ')}{' '}
+                  {ref.doi && (
+                    <a href={'https://doi.org/' + ref.doi} target="_blank" rel="noreferrer">
+                      DOI {ref.doi}
+                    </a>
+                  )}
+                </p>
+                <p className="tab-foot">{paper.population?.[lang] || ''}</p>
                 {paper.regions.length > 0 && (
                   <p>
                     {zh ? '阅读关联' : 'Reading links'} ·{' '}
@@ -126,7 +136,7 @@ export function comparisonRow(key, curated, db, scope, lang, t) {
         zh ? '、' : ', ',
       ),
       limits:
-        translated(p.strength, lang) +
+        (translated(p.limits, lang) || translated(p.strength, lang)) +
         ' · ' +
         (zh ? '解剖关联仅用于阅读，未投影坐标。' : 'Anatomical reading links only. No projected coordinates.'),
       source: ref.doi
@@ -143,7 +153,7 @@ export function comparisonRow(key, curated, db, scope, lang, t) {
     title: p.title,
     type: 'Neurosynth v7',
     authors: [p.authors, p.year].filter(Boolean).join(' · '),
-    source: 'https://pubmed.ncbi.nlm.nih.gov/' + id + '/',
+    source: 'https://pubmed.ncbi.nlm.nih.gov/' + (p.pubmedId || id) + '/',
     pmid: id,
     coordinates:
       (zh ? '峰值数 ' : 'Peaks ') +
@@ -284,18 +294,73 @@ function Comparison({curated, lang, reading}) {
     </section>
   );
 }
+function Guide({guide, curated, lang}) {
+  const zh = lang === 'zh';
+  const place = curated.structures[guide.target];
+  const [compare, setCompare] = useState(false);
+  return (
+    <article className="reading-guide">
+      <button className="text-action" onClick={() => openLearning('papers', 'guides')}>
+        {zh ? '← 阅读专题' : '← Reading guides'}
+      </button>
+      <h3>{guide.question[lang]}</h3>
+      <p>{guide.focus[lang]}</p>
+      <div className="guide-links">
+        {guide.id === 'parcellation' && (
+          <button className="btn" onClick={() => setState({panel: 'library', detail: null})}>
+            {zh ? '查看已收录图谱' : 'Available atlases'}
+          </button>
+        )}
+        {place?.atlas.map(([id, n]) => (
+          <button className="btn" key={id} onClick={() => locate(id, n, {tab: 'papers'})}>
+            {zh ? '在图谱查看' : 'View on atlas'} · {place.name[lang]}
+          </button>
+        ))}
+        {guide.id === 'faces' && (
+          <button className="btn" onClick={() => open('e:axelrod2015-rffa')}>
+            {zh ? '核对 FFA 原表' : 'Check FFA tables'}
+          </button>
+        )}
+        <button className="btn" onClick={() => setCompare(!compare)} aria-expanded={compare}>
+          {compare ? (zh ? '返回导读' : 'Read individually') : zh ? '并排看前三篇' : 'Compare first three'}
+        </button>
+      </div>
+      {compare ? (
+        <Comparison curated={curated} lang={lang} reading={guide.readings.slice(0, 3).map(id => 'c:' + id)} />
+      ) : (
+        <Books ids={guide.readings} curated={curated} lang={lang} expanded />
+      )}
+    </article>
+  );
+}
+function GuideIndex({items, lang}) {
+  return (
+    <div className="guide-index">
+      {items.map(g => (
+        <button className="chapter-link" key={g.id} onClick={() => openLearning('papers', 'guide:' + g.id)}>
+          <span>
+            <span>{g.name[lang]}</span>
+            <b>{g.question[lang]}</b>
+          </span>
+          <ArrowUpRight aria-hidden="true" size={16} />
+        </button>
+      ))}
+    </div>
+  );
+}
 export function PaperDesk({curated, lang}) {
   const zh = lang === 'zh',
     reading = useStore(s => s.reading),
     detail = useStore(s => s.detail);
   const [q, query] = useState(''),
     [method, choose] = useState(''),
-    [limit, more] = useState(8);
+    [limit, more] = useState(8),
+    [order, sort] = useState('review');
   const [matches, show] = useState({}),
     [attempt, retry] = useState(0);
   const needle = useDebounced(q.trim(), 200);
   useEffect(() => {
-    if (needle.length < 2) return;
+    if (needle.length < 2 || method || detail) return;
     let alive = true;
     searchLiterature(needle).then(
       r => {
@@ -308,7 +373,7 @@ export function PaperDesk({curated, lang}) {
     return () => {
       alive = false;
     };
-  }, [needle, attempt]);
+  }, [needle, attempt, method, detail]);
   const overlay = useStore(s => (s.focus?.type === 'studies' ? s.focus.ids : null));
   if (detail === 'overlay' && overlay) {
     return (
@@ -323,21 +388,32 @@ export function PaperDesk({curated, lang}) {
       </>
     );
   }
+  const guides = findGuides(curated, q);
+  const guide = curated.guides?.find(g => detail === 'guide:' + g.id);
+  if (guide) return <Guide key={guide.id} guide={guide} curated={curated} lang={lang} />;
+  if (detail === 'guides')
+    return (
+      <>
+        <button className="text-action" onClick={() => openLearning('papers')}>
+          {zh ? '← 返回对照' : '← Back to comparison'}
+        </button>
+        <GuideIndex items={curated.guides || []} lang={lang} />
+      </>
+    );
   const ids = curated.papers
-    .filter(p => {
-      const r = curated.references[p.ref];
+    .filter(
+      p =>
+        (!method || (method === 'review' ? isSynthesis(p) : p.modalities.includes(method))) &&
+        matchesReading(curated, p, q),
+    )
+    .sort((a, b) => {
+      const l = curated.references[a.ref],
+        r = curated.references[b.ref];
+      if (order === 'year') return r.year - l.year;
       return (
-        (!method || p.modalities.includes(method)) &&
-        matchText(q, [
-          r.title,
-          r.authors,
-          r.doi,
-          r.pmid,
-          r.year,
-          r.summary.zh,
-          r.summary.en,
-          ...p.regions.flatMap(r => Object.values(curated.structures[r.structure]?.name || {})),
-        ])
+        (order === 'review' ? Number(isSynthesis(b)) - Number(isSynthesis(a)) : 0) ||
+        (r.cited ?? -1) - (l.cited ?? -1) ||
+        r.year - l.year
       );
     })
     .map(p => p.id);
@@ -347,7 +423,7 @@ export function PaperDesk({curated, lang}) {
         <button className="text-action" onClick={() => openLearning('papers')}>
           {zh ? '返回对照' : 'Back to comparison'}
         </button>
-        <Books curated={curated} lang={lang} ids={[detail.slice(2)]} />
+        <Books curated={curated} lang={lang} ids={[detail.slice(2)]} expanded />
       </>
     );
   const records = publications.filter(
@@ -355,6 +431,13 @@ export function PaperDesk({curated, lang}) {
   );
   return (
     <>
+      {!q.trim() && !method && (
+        <button className="guide-shortcut" onClick={() => openLearning('papers', 'guides')}>
+          {zh ? '从综述开始' : 'Start with a review'} · {curated.guides?.length} {zh ? '个阅读专题' : 'reading guides'}{' '}
+          <ArrowUpRight size={15} />
+        </button>
+      )}
+      {!method && <RecentTables search={q} />}
       {!!reading.length && <Comparison curated={curated} reading={reading} lang={lang} />}
       {!reading.length && (
         <div className="paper-empty">
@@ -398,6 +481,7 @@ export function PaperDesk({curated, lang}) {
           }}
         >
           <option value="">{zh ? '全部方法' : 'All methods'}</option>
+          <option value="review">{zh ? '综述与荟萃分析' : 'Reviews & meta-analyses'}</option>
           {Object.entries(curated.modalities)
             .filter(([k]) => curated.papers.some(p => p.modalities.includes(k)))
             .map(([k, v]) => (
@@ -407,6 +491,7 @@ export function PaperDesk({curated, lang}) {
             ))}
         </select>
       </div>
+      {!method && q.trim() && guides.length > 0 && <GuideIndex items={guides} lang={lang} />}
       {!method && q.trim().length >= 2 && (
         <>
           <h4 className="section-title">Neurosynth v7</h4>
@@ -445,9 +530,26 @@ export function PaperDesk({curated, lang}) {
           <ReadingButton item={'e:' + r.id} compact />
         </div>
       ))}
-      <h4 className="section-title">
-        {zh ? '整理文献' : 'Curated reading'} · {ids.length}
-      </h4>
+      <div className="reading-row paper-controls">
+        <h4>
+          {zh ? '整理文献' : 'Curated reading'} · {ids.length}
+        </h4>
+        <select
+          aria-label={zh ? '整理文献排序' : 'Curated order'}
+          value={order}
+          onChange={e => {
+            sort(e.target.value);
+            more(8);
+          }}
+        >
+          <option value="review">{zh ? '综述优先' : 'Reviews first'}</option>
+          <option value="cited">{zh ? '被引最多' : 'Most cited'}</option>
+          <option value="year">{zh ? '最新发表' : 'Newest'}</option>
+        </select>
+      </div>
+      <p className="tab-foot">
+        Europe PMC · {curated.citationDate} · {zh ? '整篇论文被引数' : 'Whole-paper citations'}
+      </p>
       <Books ids={ids.slice(0, limit)} curated={curated} lang={lang} />
       {ids.length > limit && (
         <button className="btn" onClick={() => more(limit + 12)}>

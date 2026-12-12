@@ -10,7 +10,13 @@ import {classicRevision} from './classic.mjs';
 
 const app = JSON.parse(readFileSync('package.json'));
 const out = resolve('dist-public');
-const base = '/Brian-Learning/';
+const domain = process.env.PAGES_DOMAIN?.trim().toLowerCase();
+if (domain)
+  assert.ok(
+    domain.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain),
+    'PAGES_DOMAIN expects a hostname',
+  );
+const base = domain ? '/' : '/Brian-Learning/';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const git = (...args) => execFileSync('git', args, {encoding: 'utf8'}).trim();
 const read = path => readFileSync(join(out, path));
@@ -111,6 +117,7 @@ if (!process.argv.includes('--verify')) {
   assert.deepEqual(source(), before);
   notices();
   packSources(before.originCommit);
+  if (domain) save('CNAME', domain + '\n');
   save('.nojekyll', '');
   save('.gitattributes', '* -text\n');
   save('build-source.json', before);
@@ -124,6 +131,9 @@ if (!process.argv.includes('--verify')) {
 const receipt = JSON.parse(read('build-files.json'));
 const provenance = JSON.parse(read('build-source.json'));
 assert.ok(provenance.clean);
+assert.equal(provenance.base, base);
+if (domain) assert.equal(read('CNAME').toString().trim(), domain);
+else assert.ok(!receipt.files.CNAME);
 assert.equal(receipt.version, app.version);
 assert.equal(receipt.originCommit, provenance.originCommit);
 assert.equal(provenance.originCommit, git('rev-parse', 'HEAD'));

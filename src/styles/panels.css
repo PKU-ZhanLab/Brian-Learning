@@ -624,6 +624,11 @@ button.conc-row:hover {
   color: var(--ink);
 }
 
+.overlap-table .link-row {
+  min-height: 30px;
+  width: 100%;
+}
+
 .link-row > span {
   overflow: hidden;
   text-overflow: ellipsis;

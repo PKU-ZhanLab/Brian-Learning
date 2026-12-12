@@ -1,0 +1,38 @@
+{
+  "sha256": {
+    "fsaverage/surf/lh.sphere.reg": "fddcf0eeecc6e0f62142164f7c0ac24fda1f0be8cb653d3f037970184c5ba98f",
+    "lh.sphere.reg": "01f2670101398b6eb4fb48917e3a37d0a94a44680bdc807c488eb3eb99082daa",
+    "lh.inflated": "51328fc38d644f85da3dde655c4ba3aa5b5dec4a997c0673d118512f5f92d5a1",
+    "dk/lh.pial": "4ff8f8a4b9d4e06dcf89ab02f37ebbf99da1b18068c47a453ab60ef295c1b6a3",
+    "dk/lh.white": "79c8a150554aed223be890f5f1fd53c9a34ad2ff5e17a060a2cb635528bf0741",
+    "fsaverage/label/lh.aparc.annot": "39b1acde9a32b4227631eb51cbcd8dff84e2138c57bf9f96d74026f2c17f1480",
+    "fsaverage/label/lh.HCPMMP1.annot": "d4da634644b4c595dbda23963e01752059f0e7714be70169eb84e25e09ba2b44",
+    "fsaverage/label/lh.aparc.a2009s.annot": "8ce931d3c87d9dfd369ac739fa32c04ab9b8335afab0e6d77f569b43d8c0b70e",
+    "fsaverage/label/lh.DKTatlas40.annot": "12b61a6ae32c93c5b519ca97bf6e4d254b0466435959edfbda9520fe838c406d",
+    "fsaverage/surf/rh.sphere.reg": "fddcf0eeecc6e0f62142164f7c0ac24fda1f0be8cb653d3f037970184c5ba98f",
+    "rh.sphere.reg": "807adaf1be612048d518a419023b1a2b974d59117d19c52343e7793c29debaee",
+    "rh.inflated": "7aff967be23324595c2c7df378d5169166fad2336ba7139c8c37b6a69810536a",
+    "dk/rh.pial": "7e373de50a8b1982b0539ef1de7d79b1e8ed218e83e5b980620662ff90ba9f91",
+    "dk/rh.white": "7d8cfadbec87689aae9a71d71a60c3c904d2e1c61a52604f18619e9ef3820598",
+    "fsaverage/label/rh.aparc.annot": "6a326aed325d313e6e0d10f67630efcd8d3b8343c50d3e108e005f626614badb",
+    "fsaverage/label/rh.HCPMMP1.annot": "744eff4e57ce8121c43851eea425475baf92d9ba8686299a7435517ab972e9a2",
+    "fsaverage/label/rh.aparc.a2009s.annot": "f0de8093fc336ddea7fdefde91449f552accdb198dd51a559718262adf317aac",
+    "fsaverage/label/rh.DKTatlas40.annot": "2afd35f85c0a8823be4090624c7c18cee58015c52455160857e9f6bb5e4d469f"
+  },
+  "validation": {
+    "lh": {
+      "vertices": 147943,
+      "display": 41425,
+      "maxPialErrorMm": 0.0008539528572468638,
+      "sphereMaxChord": 0.005905160149967908,
+      "dkTransferAgreement": 0.9715661744500528
+    },
+    "rh": {
+      "vertices": 147683,
+      "display": 41352,
+      "maxPialErrorMm": 0.0008539751260037766,
+      "sphereMaxChord": 0.005913265645687964,
+      "dkTransferAgreement": 0.9684216603163607
+    }
+  }
+}

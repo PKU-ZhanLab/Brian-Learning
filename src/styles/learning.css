@@ -731,3 +731,244 @@
     min-height: 36px;
   }
 }
+
+/* Keep navigation, evidence type and impact visible before expanding a record. */
+.guide-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  gap: 0 24px;
+}
+.guide-index .chapter-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.guide-index .chapter-link b {
+  display: block;
+  color: var(--ink);
+  font-size: var(--t-body);
+  margin-top: 4px;
+}
+.guide-index .chapter-link:hover b,
+.guide-index .chapter-link:focus-visible b {
+  color: var(--cobalt);
+}
+.guide-index svg {
+  flex: none;
+}
+.guide-links,
+.guide-shortcut {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+.guide-shortcut,
+.guide-inline {
+  color: var(--cobalt);
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+  min-height: 32px;
+}
+.guide-shortcut {
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+.guide-shortcut:hover {
+  text-decoration: underline;
+}
+.recent-tables {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.recent-tables a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recent-tables summary {
+  cursor: pointer;
+}
+.table-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 0 12px;
+}
+.table-points button {
+  font-variant-numeric: tabular-nums;
+}
+.reading-guide h3 {
+  margin: 10px 0 4px;
+}
+.reading-guide .book-list {
+  counter-reset: reading;
+}
+.reading-guide .book-list li {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.reading-guide .book-list .paper-meta:before {
+  counter-increment: reading;
+  content: counter(reading, decimal-leading-zero);
+  font-weight: 600;
+  color: var(--cobalt);
+}
+.reading-guide .paper-meta,
+.reading-guide .note-scope,
+.reading-guide .shelf-hint,
+.book-list a {
+  overflow-wrap: anywhere;
+}
+.book-list a {
+  white-space: normal;
+}
+.topic-filter {
+  margin: 0 0 14px;
+}
+.topic-row,
+.paper-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.paper-controls {
+  margin: 8px 0;
+}
+.paper-controls select,
+.function-more,
+.topic-pick {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--field);
+  font: inherit;
+  font-size: var(--t-small);
+  padding: 5px 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+.paper-controls select {
+  flex: 1 1 42%;
+  text-overflow: ellipsis;
+}
+.hub .paper-controls select {
+  flex: 0 1 auto;
+}
+.function-more {
+  color: var(--cobalt);
+  width: auto;
+  max-width: 9.5em;
+  text-overflow: ellipsis;
+}
+.topic-pick[aria-pressed='true'] {
+  background: var(--cobalt-wash);
+  color: var(--cobalt);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.topic-pick:hover,
+.paper-controls select:hover {
+  border-color: var(--cobalt);
+}
+.paper-note,
+.clear-papers {
+  color: var(--ink-2);
+  margin: 6px 0;
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+.paper-note summary,
+.clear-papers {
+  cursor: pointer;
+  color: var(--cobalt);
+}
+.paper-note p {
+  margin: 6px 0;
+}
+.curated .curated-item {
+  padding: 7px 0;
+}
+.curated .curated-item details {
+  margin-top: 0;
+}
+.curated .curated-item summary {
+  list-style: none;
+  display: block;
+  width: 100%;
+  line-height: 1.4;
+}
+.curated .curated-item summary::-webkit-details-marker {
+  display: none;
+}
+.curated-item summary .paper-meta {
+  align-items: center;
+  gap: 3px 6px;
+  margin: 0 0 3px;
+}
+.curated-item summary .paper-meta:after {
+  content: '+';
+  color: var(--cobalt);
+  font-weight: 600;
+  margin-left: auto;
+}
+.curated-item details[open] summary .paper-meta:after {
+  content: '−';
+}
+.curated-item summary .paper-title {
+  font-size: var(--t-base);
+  overflow-wrap: anywhere;
+}
+.curated-item summary:hover .paper-title,
+.curated-item details[open] summary .paper-title {
+  color: var(--cobalt);
+}
+.curated-item .chip.indirect {
+  color: var(--rose);
+  border-color: currentColor;
+}
+.curated-item .note-scope {
+  margin: 5px 0 10px;
+}
+.curated-item .reading-row,
+.desk-actions {
+  flex-wrap: wrap;
+}
+.citation {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .function-more,
+  .topic-pick,
+  .paper-controls select {
+    min-height: 39px;
+  }
+  .guide-index .chapter-link {
+    padding: 12px 0;
+  }
+  .paper-controls select {
+    padding: 4px 5px;
+  }
+  .curated-item summary .paper-meta {
+    gap: 3px 5px;
+  }
+}
+
+.guide-index .chapter-link {
+  margin-left: 0;
+  width: 100%;
+}
+.title-hit {
+  color: var(--cobalt);
+}

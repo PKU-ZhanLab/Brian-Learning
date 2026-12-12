@@ -7,6 +7,30 @@
     "thalamus", "striatum",
     "jhu-labels", "jhu-tracts"
   ],
+  "hcp": {
+    "name":{"en":"HCP-MMP1.0 · Glasser","zh":"HCP-MMP1.0 多模态皮层分区"},
+    "short":"HCP-MMP","kind":"func","coverage":"cortex","alignment":"surface",
+    "cite":"Glasser MF et al. A multi-modal parcellation of human cerebral cortex. Nature 536, 171–178 (2016). fsaverage projection by Mills (2016).",
+    "doi":"10.1038/nature18933","license":"WU-Minn HCP Open Access Data Use Terms (derived group parcellation). See HCP-TERMS.txt",
+    "source":"https://doi.org/10.6084/m9.figshare.3498446",
+    "about":{"zh":"每侧 180 区。由 Mills 的 fsaverage 表面版本经球面配准转移。切片与 ROI 为模板皮层带内近似投影。","en":"180 areas per side. Transferred from the Mills fsaverage projection by spherical registration. Slices and ROIs approximate the template cortical ribbon."}
+  },
+  "destrieux": {
+    "name":{"en":"Destrieux · FreeSurfer aparc.a2009s","zh":"Destrieux 脑沟与脑回 · aparc.a2009s"},
+    "short":"Destrieux","kind":"macro","coverage":"cortex","alignment":"surface",
+    "cite":"Destrieux C et al. Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature. NeuroImage 53, 1–15 (2010).",
+    "doi":"10.1016/j.neuroimage.2010.06.010","license":"FreeSurfer Software License, Part B. MGH attribution retained.",
+    "source":"https://surfer.nmr.mgh.harvard.edu/fswiki/CorticalParcellation",
+    "about":{"zh":"每侧 74 区，分别标记脑沟和脑回。源自 fsaverage，经球面配准，体积为模板近似投影。","en":"74 regions per side, distinguishing sulci and gyri. Spherical transfer from fsaverage with approximate template volume projection."}
+  },
+  "dkt": {
+    "name":{"en":"Desikan–Killiany–Tourville · DKT","zh":"DKT 皮层图谱 · DKTatlas40"},
+    "short":"DKT","kind":"macro","coverage":"cortex","alignment":"surface",
+    "cite":"Klein A, Tourville J. 101 labeled brain images and a consistent human cortical labeling protocol. Front Neurosci 6, 171 (2012).",
+    "doi":"10.3389/fnins.2012.00171","license":"FreeSurfer Software License, Part B. DKTatlas40 fsaverage annotations via BigBrain Project.",
+    "source":"https://bigbrain-ftp.loris.ca/bigbrain-ftp/BigBrainRelease.2015/Surface_Parcellations/fsaverage/DKT/",
+    "about":{"zh":"每侧 31 区，使用修订后的沟回边界。源自 fsaverage，经球面配准，体积为模板近似投影。","en":"31 regions per side with revised gyral boundaries. Spherical transfer from fsaverage with approximate template volume projection."}
+  },
   "dk": {
     "name": {"en": "Desikan–Killiany", "zh": "Desikan–Killiany 皮层图谱"},
     "short": "DK",

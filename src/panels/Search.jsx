@@ -2,7 +2,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {Search as SearchIcon} from 'lucide-react';
 import {loadCurated} from '../data/curated.js';
 import {openLearning} from '../app/learning.js';
-import {matchText} from '../engine/reading.js';
+import {matchText, findGuides, matchesReading, cleanQuery} from '../engine/reading.js';
 import {findRecords} from '../data/publications.js';
 import {
   addAtlasLayer,
@@ -44,7 +44,8 @@ function searchRegions(registry, layers, query, limit = 9) {
       const zh = region.zh || '';
       const abbr = (region.abbr || '').toLowerCase();
       let score = 0;
-      if (abbr && abbr === needle) score = 95;
+      if (region.src?.toLowerCase() === needle) score = 99;
+      else if (abbr && abbr === needle) score = 95;
       else if (name === needle || zh === needle) score = 100;
       else if (name.startsWith(needle) || zh.startsWith(needle)) score = 80;
       else if (new RegExp(`(^|[\\s_(])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(name)) score = 70;
@@ -179,7 +180,11 @@ export default function Search() {
       if (
         atlasName(atlas, 'en').toLowerCase().includes(needle) ||
         atlasName(atlas, 'zh').includes(text) ||
-        atlas.short.toLowerCase().includes(needle)
+        atlas.short.toLowerCase().includes(needle) ||
+        (atlas.id === 'hcp' && ['glasser', 'hcp', 'mmp', 'hcp-mmp', 'hcp-mmp1.0'].includes(needle)) ||
+        (atlas.id === 'dkt' && ['aparc.dktatlas', 'dktatlas40', 'dktatlas40.annot'].includes(needle)) ||
+        (atlas.id === 'destrieux' && ['a2009s', 'aparc.a2009s.annot'].includes(needle)) ||
+        (atlas.id === 'dk' && ['freesurfer', 'aparc', 'aparc.annot', 'desikan killiany'].includes(needle))
       ) {
         out.push({
           kind: 'atlas',
@@ -200,6 +205,40 @@ export default function Search() {
         note: record.method + ' · ' + record.title,
         run: () => setFocus({type: 'sources', id: record.id}),
       });
+    }
+    if (books) {
+      const guides = findGuides(books, text),
+        explicit = /综述|导读|专题|review|reading/i.test(text);
+      for (const g of guides.slice(0, explicit ? 6 : 2))
+        out.push({
+          kind: 'book',
+          key: 'g' + g.id,
+          group: lang === 'zh' ? '阅读专题' : 'Reading guides',
+          title: g.question[lang],
+          note: g.name[lang],
+          run: () => openLearning('papers', 'guide:' + g.id),
+        });
+      const exact = cleanQuery(text).toLowerCase();
+      const matches = books.papers
+        .filter(p => matchesReading(books, p, text))
+        .sort((a, b) => {
+          const rank = p => {
+            const r = books.references[p.ref];
+            return Number([r.doi?.toLowerCase(), String(r.pmid), r.title.toLowerCase()].includes(exact));
+          };
+          return rank(b) - rank(a) || (books.references[b.ref].cited ?? -1) - (books.references[a.ref].cited ?? -1);
+        });
+      for (const p of matches.slice(0, 4)) {
+        const r = books.references[p.ref];
+        out.push({
+          kind: 'book',
+          key: 'c' + p.id,
+          group: lang === 'zh' ? '整理文献' : 'Curated reading',
+          title: r.title,
+          note: r.authors.split(',')[0] + ' · ' + r.year,
+          run: () => openLearning('papers', 'c:' + p.id),
+        });
+      }
     }
     for (const paper of literature.query === text ? literature.papers : []) {
       out.push({
@@ -252,6 +291,8 @@ export default function Search() {
       event.preventDefault();
       run(results[active]);
     } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setQuery('');
       setOpen(false);
       inputRef.current?.blur();
     }
@@ -285,7 +326,7 @@ export default function Search() {
         aria-label={t('search.placeholder')}
         onChange={event => {
           setQuery(event.target.value);
-          setOpen(true);
+          setOpen(document.activeElement === inputRef.current);
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}

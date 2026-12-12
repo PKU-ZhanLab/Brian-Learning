@@ -1,5 +1,6 @@
 // One small store for the whole app. State is replaced, never mutated, so
 // selectors can return stored references and React re-renders only on change.
+import {countActions} from './usage.js';
 import {useSyncExternalStore} from 'react';
 import {decodeUrl, encodeUrl, checkView, isPrivateView} from './url.js';
 import {DEFAULT_THEME, THEMES} from './theme.js';
@@ -38,6 +39,11 @@ const initial = {
   hover: null,
   layout: 'both',
   glass: null,
+  parts: null,
+  inflated: false,
+  spread: false,
+  cerebellum: null,
+  paperFilters: null,
   fly: null,
   camera: null,
   pins: [],
@@ -84,8 +90,17 @@ export function setState(patch) {
   if (!changed) return;
   const previous = state;
   state = {...state, ...next};
+  if (
+    state.parts &&
+    (pickingAtlas() !== state.parts.atlasId ||
+      state.spread ||
+      state.inflated ||
+      ['paper', 'studies'].includes(state.focus?.type))
+  )
+    state.parts = null;
   if (state.focus !== previous.focus && !sameFocus(previous.focus, state.focus)) {
     if (!('overlay' in next)) state.overlay = null;
+    if (!('paperFilters' in next)) state.paperFilters = null;
     if (state.glass === false && !('glass' in next)) state.glass = null;
     if (!('unavailableView' in next)) state.unavailableView = null;
   }
@@ -102,11 +117,23 @@ export function setState(patch) {
     state.dirty = true;
   if (
     state.registry &&
-    ['layers', 'activeAtlas', 'sampling', 'scope', 'lang', 'plane', 'convention', 'glass'].some(
-      k => previous[k] !== state[k],
-    )
+    [
+      'layers',
+      'activeAtlas',
+      'sampling',
+      'scope',
+      'lang',
+      'plane',
+      'convention',
+      'glass',
+      'parts',
+      'inflated',
+      'spread',
+      'cerebellum',
+    ].some(k => previous[k] !== state[k])
   )
     replaceHistorySoon();
+  countActions(previous, state);
   for (const subscriber of subscribers) subscriber();
 }
 
@@ -315,10 +342,10 @@ export function focusAt(point, atlasId = pickingAtlas()) {
 
 const roundPoint = point => point.map(v => Math.round(v * 10) / 10);
 
-export function setCursor(point, {focus = false, push = false} = {}) {
+export function setCursor(point, {focus = false, push = false, surfaceFocus} = {}) {
   const cursor = roundPoint(point);
   if (focus) {
-    const target = focusAt(cursor);
+    const target = surfaceFocus || focusAt(cursor);
     setState({cursor, focus: target});
     if (push) pushHistory();
     else replaceHistorySoon();
@@ -441,6 +468,11 @@ export function viewState(view) {
     activeAtlas: 'dk',
     layout: 'both',
     glass: null,
+    parts: null,
+    inflated: false,
+    spread: false,
+    cerebellum: null,
+    paperFilters: null,
     tab: 'function',
     overlay: null,
     sampling: 'auto',
