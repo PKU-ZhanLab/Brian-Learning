@@ -1,5 +1,5 @@
-NeuroAtlas 5.1.0 · application and conversion sources
-https://github.com/PKU-ZhanLab/Brian-Learning/tree/830da9bc6bfa0c800997eb54f2bf4554bff2be48
+NeuroAtlas 5.3.0 · application and conversion sources
+https://github.com/PKU-ZhanLab/Brian-Learning/tree/40b86d20bb093899406a45ea90869fddcb5b2c8b
 Local source archive: neuroatlas.zip
 Atlas downloads and digests: ../data/licenses/downloads.json
 Literature inputs: ../data/licenses/literature-downloads.json
