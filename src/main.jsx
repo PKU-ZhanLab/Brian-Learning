@@ -32,17 +32,31 @@ class Failsafe extends Component {
     return (
       <main className="boot" role="alert">
         <h1>NeuroAtlas</h1>
-        <p>{zh ? '页面出了一个错误，当前视图无法继续显示。重新载入会回到链接所记录的视图。' : 'Something broke and this view cannot continue. Reloading returns you to the view saved in the link.'}</p>
-        <button className="btn btn-primary" onClick={() => location.reload()}>{zh ? '重新载入' : 'Reload'}</button>
+        <p>
+          {zh
+            ? '页面出了一个错误，当前视图无法继续显示。重新载入会回到链接所记录的视图。'
+            : 'Something broke and this view cannot continue. Reloading returns you to the view saved in the link.'}
+        </p>
+        <button className="btn btn-primary" onClick={() => location.reload()}>
+          {zh ? '重新载入' : 'Reload'}
+        </button>
       </main>
     );
   }
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <Failsafe>
-      <App />
-    </Failsafe>
-  </StrictMode>,
-);
+// Keep old published links and complete 4.x projects in their original reader.
+const params = new URLSearchParams(location.search);
+const legacy =
+  ['result', 'region', 'atlas', 'workspace', 'paper'].some(key => params.has(key)) ||
+  new URLSearchParams(location.hash.slice(1)).has('view');
+if (legacy) {
+  location.replace(import.meta.env.BASE_URL + 'classic/' + location.search + location.hash);
+} else
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <Failsafe>
+        <App />
+      </Failsafe>
+    </StrictMode>,
+  );

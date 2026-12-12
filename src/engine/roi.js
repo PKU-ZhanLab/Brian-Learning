@@ -3,7 +3,7 @@
 //   mask                 — the same region on the shared 2 mm grid, for overlap
 //                          and literature queries
 import {getLoadedAtlas, refLabels} from '../data/registry.js';
-import {REF_GRID, REF_SIZE, maskCount, refIndex, sphereMask} from './grid.js';
+import {REF_GRID, REF_SIZE, maskCount, sphereMask} from './grid.js';
 
 const cache = new Map();
 const LIMIT = 16;
@@ -12,6 +12,7 @@ export function focusKey(focus) {
   if (!focus) return '';
   if (focus.type === 'region') return `r:${focus.atlasId}:${focus.regionId}`;
   if (focus.type === 'sphere') return `s:${focus.center.join(',')}:${focus.radius}`;
+  if (focus.type === 'sources') return 'e:' + focus.id;
   if (focus.type === 'paper') return `p:${focus.study}`;
   if (focus.type === 'term') return `t:${focus.term}`;
   return focus.type;
@@ -35,19 +36,12 @@ function remember(key, build) {
 function regionMask(atlas, region) {
   const labels = refLabels(atlas);
   const mask = new Uint8Array(REF_SIZE);
-  let count = 0;
-  for (let i = 0; i < REF_SIZE; i++) {
-    if (labels[i] === region.id) {
-      mask[i] = 1;
-      count++;
-    }
-  }
-  if (!count) {
-    // Nuclei smaller than a 2 mm voxel still need somewhere to live.
-    const index = refIndex(region.c[0], region.c[1], region.c[2]);
-    if (index >= 0) mask[index] = 1;
-  }
+  for (let i = 0; i < REF_SIZE; i++) mask[i] = +(labels[i] === region.id);
   return mask;
+}
+
+export function clearRoiCache() {
+  cache.clear();
 }
 
 /** ROI for a region or sphere focus; null until its atlas has loaded. */
@@ -58,7 +52,7 @@ export function resolveRoi(focus) {
     const region = atlas?.byId.get(focus.regionId);
     if (!region) return null;
     return remember(focusKey(focus), () => {
-      let mask;
+      let mask, sampledCount;
       return {
         key: focusKey(focus),
         type: 'region',
@@ -69,6 +63,9 @@ export function resolveRoi(focus) {
         value: region.id,
         mm3: region.mm3,
         anchor: region.c,
+        get sampledCount() {
+          return (sampledCount ??= maskCount(this.mask));
+        },
         get mask() {
           mask ||= regionMask(atlas, region);
           return mask;
@@ -88,6 +85,7 @@ export function resolveRoi(focus) {
         data: mask,
         value: 1,
         mask,
+        sampledCount: maskCount(mask),
         mm3: maskCount(mask) * 8,
         anchor: focus.center,
       };
@@ -125,9 +123,12 @@ export function overlapWithAtlas(mask, maskVoxels, atlas) {
 }
 
 export function dice(maskA, maskB) {
-  let a = 0, b = 0, both = 0;
+  let a = 0,
+    b = 0,
+    both = 0;
   for (let i = 0; i < REF_SIZE; i++) {
-    const inA = maskA[i], inB = maskB[i];
+    const inA = maskA[i],
+      inB = maskB[i];
     if (inA) a++;
     if (inB) b++;
     if (inA && inB) both++;

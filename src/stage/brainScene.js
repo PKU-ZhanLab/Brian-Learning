@@ -1,5 +1,6 @@
 // The 3D brain, kept outside React: a three.js scene that the Brain3D component
 // feeds with store state. MNI axes are used directly (x right, y anterior, z up).
+import {listenForCanvasTap} from './canvas-tap.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {acceleratedRaycast, computeBoundsTree, disposeBoundsTree} from 'three-mesh-bvh';
@@ -29,7 +30,8 @@ const VIEWS = {
   bottom: [0, 0.002, -1],
 };
 
-const whenIdle = callback => (window.requestIdleCallback ? window.requestIdleCallback(callback, {timeout: 1200}) : setTimeout(callback, 60));
+const whenIdle = callback =>
+  window.requestIdleCallback ? window.requestIdleCallback(callback, {timeout: 1200}) : setTimeout(callback, 60);
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class BrainScene {
@@ -64,7 +66,14 @@ export class BrainScene {
     this.controls.minDistance = 110;
     this.controls.maxDistance = 1100;
     this.controls.addEventListener('change', () => this.invalidate());
-    this.controls.addEventListener('end', () => this.reportCamera());
+    this.controls.addEventListener('start', () => {
+      this.flight = null;
+    });
+    this.controls.addEventListener('end', () => {
+      this.reportCamera();
+      this.reportWhenSettled = true;
+      this.invalidate();
+    });
     this.controls.update();
 
     this.material = null;
@@ -103,22 +112,30 @@ export class BrainScene {
     this.bindPointer();
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(host);
-    this.resize();
-    const loop = () => {
+    // OrbitControls emits change on input. Continue only for damping or a
+    // camera flight; an idle tab should have no animation loop.
+    this.draw = () => {
+      this.frame = 0;
       if (this.disposed) return;
-      this.frame = requestAnimationFrame(loop);
       this.stepFlight();
-      if (this.controls.update() || this.needsRender) {
+      const moved = this.controls.update();
+      if (moved || this.needsRender) {
         this.needsRender = false;
         this.renderer.render(this.scene, this.camera);
         this.callbacks.onCamera?.(this.camera);
       }
+      if (this.flight || moved) this.invalidate();
+      else if (this.reportWhenSettled) {
+        this.reportWhenSettled = false;
+        this.reportCamera();
+      }
     };
-    loop();
+    this.resize();
   }
 
   invalidate() {
     this.needsRender = true;
+    if (this.draw && !this.disposed && !this.frame) this.frame = requestAnimationFrame(this.draw);
   }
 
   resize() {
@@ -135,6 +152,7 @@ export class BrainScene {
   async load(registry) {
     const entries = ['left', 'right', 'cerebellum', 'brainstem'];
     const surfaces = await Promise.all(entries.map(name => loadSurface(registry.surfaces[name].file)));
+    if (this.disposed) return;
     const vertexTotal = surfaces.reduce((sum, surface) => sum + surface.vertices, 0);
     const triangleTotal = surfaces.reduce((sum, surface) => sum + surface.triangles, 0);
 
@@ -147,7 +165,8 @@ export class BrainScene {
     this.vertexNormals = new Float32Array(vertexTotal * 3);
     this.shellSamples = new Int32Array(vertexTotal * DEPTHS.length);
     const isCortex = new Uint8Array(vertexTotal).fill(1);
-    let vertexBase = 0, cornerAt = 0;
+    let vertexBase = 0,
+      cornerAt = 0;
     surfaces.forEach((surface, n) => {
       const {positions, indices} = surface;
       if (signedVolume(positions, indices) < 0) {
@@ -173,7 +192,10 @@ export class BrainScene {
         const o = v * 3;
         DEPTHS.forEach((depth, d) => {
           this.shellSamples[(vertexBase + v) * DEPTHS.length + d] = refIndex(
-            positions[o] - normals[o] * depth, positions[o + 1] - normals[o + 1] * depth, positions[o + 2] - normals[o + 2] * depth);
+            positions[o] - normals[o] * depth,
+            positions[o + 1] - normals[o + 1] * depth,
+            positions[o + 2] - normals[o + 2] * depth,
+          );
         });
       }
       for (let t = 0; t < indices.length; t += 3) {
@@ -274,7 +296,12 @@ export class BrainScene {
     this.hemisphere.color.setHex(theme.sky);
     this.hemisphere.groundColor.setHex(theme.earth);
     this.headlight.color.setHex(theme.key);
-    const rose = new THREE.Color().setRGB(theme.rose[0] / 255, theme.rose[1] / 255, theme.rose[2] / 255, THREE.SRGBColorSpace);
+    const rose = new THREE.Color().setRGB(
+      theme.rose[0] / 255,
+      theme.rose[1] / 255,
+      theme.rose[2] / 255,
+      THREE.SRGBColorSpace,
+    );
     this.focusMaterial.color.copy(rose);
     this.focusMaterial.emissive.copy(rose).multiplyScalar(0.22);
     this.pointMaterial.color.copy(rose);
@@ -282,6 +309,7 @@ export class BrainScene {
     this.invalidate();
     if (!this.material) return;
     const uniforms = this.material.uniforms;
+    uniforms.uBrush.value = theme.ground ? 1 : 0;
     uniforms.uBase.value.set(...theme.cortex);
     uniforms.uSulcus.value.set(...theme.sulcus);
     uniforms.uRose.value.set(theme.rose[0] / 255, theme.rose[1] / 255, theme.rose[2] / 255);
@@ -296,7 +324,11 @@ export class BrainScene {
     if (!this.material) return;
     const uniforms = this.material.uniforms;
     const {labels: labelTexture, maps: mapTexture, lut, size} = this.material.userData;
-    const shown = layers.filter(layer => layer.kind === 'atlas' && layer.visible && getLoadedAtlas(layer.atlasId)).slice(-SLOTS);
+    const hasMap = layers.some(layer => layer.kind === 'map' && layer.visible && layer.opacity > 0);
+    const shown = layers
+      .filter(layer => layer.kind === 'atlas' && layer.visible && layer.opacity > 0 && getLoadedAtlas(layer.atlasId))
+      .slice(-SLOTS);
+    this.shownLayers = shown;
     const lutData = lut.image.data;
     const labelData = labelTexture.image.data;
     let labelsChanged = false;
@@ -310,7 +342,7 @@ export class BrainScene {
       }
       const atlas = getLoadedAtlas(layer.atlasId);
       uniforms.uMode.value[slot] = layer.mode === 'outline' ? 2 : 1;
-      uniforms.uOpacity.value[slot] = layer.opacity;
+      uniforms.uOpacity.value[slot] = layer.opacity * (hasMap ? 0.2 : 1);
       this.slotAtlases[slot] = atlas;
       if (this.slotKeys[slot] !== atlas.id) {
         this.slotKeys[slot] = atlas.id;
@@ -332,7 +364,7 @@ export class BrainScene {
     }
     if (labelsChanged) labelTexture.needsUpdate = true;
 
-    const maps = layers.filter(layer => layer.kind === 'map' && layer.visible).slice(-MAP_SLOTS);
+    const maps = layers.filter(layer => layer.kind === 'map' && layer.visible && layer.opacity > 0).slice(-MAP_SLOTS);
     const mapData = mapTexture.image.data;
     let mapsChanged = false;
     for (let slot = 0; slot < MAP_SLOTS; slot++) {
@@ -345,15 +377,27 @@ export class BrainScene {
       const key = `${layer.id}:${layer.version || 0}`;
       if (this.mapKeys[slot] !== key) {
         this.mapKeys[slot] = key;
-        const scale = layer.max > 0 ? 255 / layer.max : 0;
-        const positions = this.vertexPositions, normals = this.vertexNormals;
+        const positions = this.vertexPositions,
+          normals = this.vertexNormals;
         for (let v = 0; v < this.vertexTotal; v++) {
           const o = v * 3;
           // The strongest of two depths, so a map just under the grey matter still shows.
-          const near = sampleLinear(layer.grid || REF_GRID, layer.data, positions[o] - normals[o] * 1.5, positions[o + 1] - normals[o + 1] * 1.5, positions[o + 2] - normals[o + 2] * 1.5);
-          const far = sampleLinear(layer.grid || REF_GRID, layer.data, positions[o] - normals[o] * 3, positions[o + 1] - normals[o + 1] * 3, positions[o + 2] - normals[o + 2] * 3);
-          const value = Math.max(near, far, 0);
-          mapData[slot * size + v] = Math.min(255, Math.round(value * scale));
+          const near = sampleLinear(
+            layer.grid || REF_GRID,
+            layer.data,
+            positions[o] - normals[o] * 1.5,
+            positions[o + 1] - normals[o + 1] * 1.5,
+            positions[o + 2] - normals[o + 2] * 1.5,
+          );
+          const far = sampleLinear(
+            layer.grid || REF_GRID,
+            layer.data,
+            positions[o] - normals[o] * 3,
+            positions[o + 1] - normals[o + 1] * 3,
+            positions[o + 2] - normals[o + 2] * 3,
+          );
+          const value = layer.signed ? (Math.abs(near) >= Math.abs(far) ? near : far) : Math.max(near, far, 0);
+          mapData[slot * size + v] = value;
         }
         mapsChanged = true;
       }
@@ -412,7 +456,8 @@ export class BrainScene {
       for (let v = 0; v < this.vertexTotal; v++) if (this.isCortex[v]) shown[under[v]]++;
       const bounds = labelBounds(labels, atlas.maxId);
       const parts = [];
-      let vertexTotal = 0, indexTotal = 0;
+      let vertexTotal = 0,
+        indexTotal = 0;
       for (const region of atlas.regions) {
         const size = sizes[region.id];
         // A surface region meets roughly 0.4 to 1.2 vertices per 2 mm voxel; one that
@@ -431,7 +476,8 @@ export class BrainScene {
       const colors = new Float32Array(vertexTotal * 3);
       const indices = new Uint32Array(indexTotal);
       const tint = new THREE.Color();
-      let vertexAt = 0, indexAt = 0;
+      let vertexAt = 0,
+        indexAt = 0;
       for (const {mesh, region} of parts) {
         positions.set(mesh.positions, vertexAt * 3);
         tint.setRGB(region.color[0] / 255, region.color[1] / 255, region.color[2] / 255, THREE.SRGBColorSpace);
@@ -451,6 +497,11 @@ export class BrainScene {
       geometry.computeVertexNormals();
       geometry.computeBoundsTree();
       const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({vertexColors: true}));
+      const layer = this.shownLayers.find(l => l.atlasId === atlas.id);
+      if (layer) {
+        mesh.material.opacity = layer.mode === 'outline' ? Math.min(layer.opacity, 0.55) : layer.opacity;
+        mesh.material.transparent = mesh.material.opacity < 0.999;
+      }
       this.deepMeshes.set(atlas.id, mesh);
       this.deep.add(mesh);
       this.updateGlass();
@@ -542,7 +593,8 @@ export class BrainScene {
     this.invalidate();
   }
 
-  setCursor(point) {
+  setCursor(point, visible = true) {
+    this.marker.visible = visible;
     this.marker.position.set(point[0], point[1], point[2]);
     this.invalidate();
   }
@@ -594,6 +646,7 @@ export class BrainScene {
       return;
     }
     this.flight = {from, to, distance, start: performance.now(), duration: 520};
+    this.invalidate();
   }
 
   stepFlight() {
@@ -608,7 +661,10 @@ export class BrainScene {
       direction.copy(from).applyAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * eased);
     } else {
       const sin = Math.sin(angle) || 1;
-      direction.copy(from).multiplyScalar(Math.sin((1 - eased) * angle) / sin).addScaledVector(to, Math.sin(eased * angle) / sin);
+      direction
+        .copy(from)
+        .multiplyScalar(Math.sin((1 - eased) * angle) / sin)
+        .addScaledVector(to, Math.sin(eased * angle) / sin);
     }
     this.camera.position.copy(this.controls.target).addScaledVector(direction.normalize(), distance);
     this.invalidate();
@@ -623,14 +679,23 @@ export class BrainScene {
     const offset = this.camera.position.clone().sub(this.controls.target);
     const distance = offset.length();
     offset.normalize();
-    return [Math.round(offset.x * 100), Math.round(offset.y * 100), Math.round(offset.z * 100), Math.round(distance)];
+    const result = [offset.x * 100, offset.y * 100, offset.z * 100, distance];
+    if (!this.controls.target.equals(CENTRE)) result.push(...this.controls.target.toArray());
+    return result.map(n => Number(n.toFixed(3)));
   }
 
   applyCamera(view) {
-    const direction = new THREE.Vector3(view[0], view[1], view[2]);
-    if (direction.lengthSq() < 1) return;
+    this.flight = null;
+    this.reportWhenSettled = false;
+    this.controls.enableDamping = false;
+    this.controls.update(); // flush residual damping before applying a saved pose
+    this.controls.enableDamping = true;
+    if (view?.length === 7) this.controls.target.fromArray(view, 4);
+    else this.controls.target.copy(CENTRE);
+    const direction = view ? new THREE.Vector3(view[0], view[1], view[2]) : HOME.clone();
+    if (!direction.lengthSq()) return;
     direction.normalize();
-    const distance = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, view[3] || DISTANCE));
+    const distance = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, view?.[3] || DISTANCE));
     this.camera.position.copy(this.controls.target).addScaledVector(direction, distance);
     this.controls.update();
     this.invalidate();
@@ -666,7 +731,10 @@ export class BrainScene {
 
   pick(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    );
     this.raycaster.setFromCamera(ndc, this.camera);
     let hit = null;
     let solid = false;
@@ -684,22 +752,18 @@ export class BrainScene {
 
   bindPointer() {
     const canvas = this.canvas;
-    let down = null;
+    let pressedAt = 0;
     let hoverQueued = false;
     let last = null;
     this.onPointerDown = event => {
-      down = {x: event.clientX, y: event.clientY, at: performance.now()};
+      pressedAt = performance.now();
       this.callbacks.onHover?.(null);
     };
-    this.onPointerUp = event => {
-      if (!down) return;
-      const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
-      const quick = performance.now() - down.at < 600;
-      down = null;
-      if (moved > 5 || !quick) return;
+    this.stopTap = listenForCanvasTap(canvas, event => {
+      if (performance.now() - pressedAt >= 600) return;
       const point = this.pick(event.clientX, event.clientY);
       if (point) this.callbacks.onPick?.(point);
-    };
+    });
     this.onPointerMove = event => {
       if (event.buttons || event.pointerType === 'touch') return;
       last = event;
@@ -717,7 +781,6 @@ export class BrainScene {
       this.callbacks.onHover?.(null);
     };
     canvas.addEventListener('pointerdown', this.onPointerDown);
-    canvas.addEventListener('pointerup', this.onPointerUp);
     canvas.addEventListener('pointermove', this.onPointerMove);
     canvas.addEventListener('pointerleave', this.onPointerLeave);
   }
@@ -732,7 +795,7 @@ export class BrainScene {
     cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
-    this.canvas.removeEventListener('pointerup', this.onPointerUp);
+    this.stopTap?.();
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
     this.canvas.removeEventListener('pointerleave', this.onPointerLeave);
     this.controls.dispose();
@@ -740,6 +803,16 @@ export class BrainScene {
       for (const key of ['labels', 'focus', 'maps', 'lut']) this.material.userData[key].dispose();
       this.material.dispose();
     }
+    this.scene.traverse(object => {
+      if (object.geometry) {
+        object.geometry.disposeBoundsTree?.();
+        object.geometry.dispose();
+      }
+      if (object.material && object.material !== this.material) object.material.dispose();
+    });
+    this.pointGeometry.dispose();
+    this.pointMaterial.dispose();
+    this.focusMaterial.dispose();
     this.renderer.dispose();
     this.canvas.remove();
   }

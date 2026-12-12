@@ -1,8 +1,10 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useState, useRef} from 'react';
 import {CircleDot, Copy} from 'lucide-react';
 import {focusRegion, focusSphere, getState, setCursor, setHover, toast, useStore} from '../app/store.js';
+import {useMediaQuery} from '../app/hooks.js';
 import {atlasName, regionName, useT} from '../app/i18n.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
+import Sources from './Sources.jsx';
 import RoiView from './RoiView.jsx';
 import PaperView from './PaperView.jsx';
 import TermView from './TermView.jsx';
@@ -11,23 +13,28 @@ import CompareView from './CompareView.jsx';
 const AXES = ['x', 'y', 'z'];
 
 function CoordinateInput({axis, value}) {
-  const [text, setText] = useState(String(Math.round(value)));
-  useEffect(() => setText(String(Math.round(value))), [value]);
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
   const commit = raw => {
+    if (raw.trim() === '' || raw.replace('−', '-') === String(value)) {
+      setText(String(value));
+      return;
+    }
     const number = Number(String(raw).replace('−', '-'));
     if (!Number.isFinite(number) || Math.abs(number) > 130) {
-      setText(String(Math.round(value)));
+      setText(String(value));
       return;
     }
     const next = [...getState().cursor];
-    next[axis] = number;
+    next[axis] = Math.round(number * 10) / 10;
+    setText(String(next[axis]));
     setCursor(next, {focus: true, push: true});
   };
   return (
     <label className="coord">
       <span>{AXES[axis]}</span>
       <input
-        inputMode="numeric"
+        inputMode="decimal"
         value={text.replace('-', '−')}
         onChange={event => setText(event.target.value)}
         onBlur={event => commit(event.target.value)}
@@ -35,7 +42,7 @@ function CoordinateInput({axis, value}) {
           if (event.key === 'Enter') event.currentTarget.blur();
           if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
-            commit(Math.round(value) + (event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 5 : 1));
+            commit(String(value + (event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 5 : 1)));
           }
         }}
         aria-label={`${AXES[axis]} (mm)`}
@@ -44,7 +51,8 @@ function CoordinateInput({axis, value}) {
   );
 }
 
-function Here() {
+function Here({compact = false}) {
+  const [all, setAll] = useState(false);
   const t = useT();
   const lang = useStore(state => state.lang);
   const cursor = useStore(state => state.cursor);
@@ -55,14 +63,22 @@ function Here() {
   const libraryReady = useStore(state => state.libraryReady);
 
   const rows = useMemo(() => {
-    const inLayers = [...layers].reverse().filter(layer => layer.kind === 'atlas').map(layer => layer.atlasId);
-    const order = [...new Set([...inLayers, ...registry.atlases.map(atlas => atlas.id)])];
+    const inLayers = [...layers]
+      .reverse()
+      .filter(layer => layer.kind === 'atlas')
+      .map(layer => layer.atlasId);
+    const order = [
+      ...new Set([
+        ...(focus?.type === 'region' ? [focus.atlasId] : []),
+        ...inLayers,
+        ...registry.atlases.map(atlas => atlas.id),
+      ]),
+    ];
     const out = [];
     for (const id of order) {
       const listed = inLayers.includes(id);
       const meta = registry.byId.get(id);
-      // The six Schaefer variants would crowd the table; outside the layer stack one stands for all.
-      if (!listed && meta.family === 'schaefer' && id !== 'schaefer400-7') continue;
+      if (!meta) continue;
       const atlas = getLoadedAtlas(id);
       if (!atlas) continue;
       const regionId = labelAt(atlas, cursor[0], cursor[1], cursor[2]);
@@ -70,11 +86,11 @@ function Here() {
       out.push({atlas, region: regionId ? atlas.byId.get(regionId) : null, listed});
     }
     return out;
-  }, [cursor, layers, registry, tick]);
+  }, [cursor, layers, registry, tick, focus]);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(cursor.map(v => Math.round(v)).join(', '));
+      await navigator.clipboard.writeText(cursor.join(', '));
       toast('copied');
     } catch {
       /* clipboard unavailable: the numbers are selectable in the inputs */
@@ -82,21 +98,47 @@ function Here() {
   };
 
   const labelled = rows.filter(row => row.region);
+  const short = useMediaQuery('(max-width:940px), (max-height:799px)');
+  const minRows = compact || short ? 0 : 4;
+  const visible = labelled.slice(0, minRows);
+  const shown = all ? rows : visible;
   return (
     <section className="here">
       <div className="here-coords" title={t('here.space')}>
-        {AXES.map((_, axis) => <CoordinateInput key={axis} axis={axis} value={cursor[axis]} />)}
+        {AXES.map((_, axis) => (
+          <CoordinateInput key={axis} axis={axis} value={cursor[axis]} />
+        ))}
         <span className="here-unit">mm</span>
         <span className="here-tools">
-          <button className="icon-btn" onClick={copy} title={t('here.copy')} aria-label={t('here.copy')}><Copy size={14} strokeWidth={1.8} /></button>
-          <button className="icon-btn" onClick={() => focusSphere(cursor)} title={t('here.sphere')} aria-label={t('here.sphere')}><CircleDot size={15} strokeWidth={1.8} /></button>
+          <button className="icon-btn" onClick={copy} title={t('here.copy')} aria-label={t('here.copy')}>
+            <Copy size={14} strokeWidth={1.8} />
+          </button>
+          <button
+            className="icon-btn"
+            onClick={() => focusSphere(cursor)}
+            title={t('here.sphere')}
+            aria-label={t('here.sphere')}
+          >
+            <CircleDot size={15} strokeWidth={1.8} />
+          </button>
         </span>
       </div>
-      <h2>{t('here.title')}</h2>
-      {labelled.length === 0 && libraryReady && <p className="here-none">{t('here.none')}</p>}
-      <ul className="conc" onPointerLeave={() => setHover(null)}>
-        {rows.map(({atlas, region}) => {
-          const current = focus?.type === 'region' && focus.atlasId === atlas.id && region && focus.regionId === region.id;
+      <button className="conc-toggle" aria-busy={!libraryReady} aria-expanded={all} onClick={() => setAll(!all)}>
+        <span>{t('here.title')}</span>
+        <span title={!libraryReady ? t('here.loading') : undefined}>
+          {!libraryReady ? t('common.loading') : t(all ? 'here.less' : 'here.more', {n: labelled.length})}{' '}
+          {all ? '−' : '+'}
+        </span>
+      </button>
+      {all && labelled.length === 0 && libraryReady && <p className="here-none">{t('here.none')}</p>}
+      <ul
+        style={!all && !libraryReady && minRows ? {minHeight: minRows * 25} : undefined}
+        className={'conc' + (all ? ' expanded' : '')}
+        onPointerLeave={() => setHover(null)}
+      >
+        {shown.map(({atlas, region}) => {
+          const current =
+            focus?.type === 'region' && focus.atlasId === atlas.id && region && focus.regionId === region.id;
           return (
             <li key={atlas.id}>
               {region ? (
@@ -122,7 +164,7 @@ function Here() {
           );
         })}
       </ul>
-      {!libraryReady && <p className="here-none">{t('here.loading')}</p>}
+      {all && <p className="muted">{t('focus.localHelp')}</p>}
     </section>
   );
 }
@@ -136,7 +178,9 @@ function FocusBody() {
     // First load: the opening selection appears as soon as its atlas arrives.
     return (
       <section className="focus" aria-busy="true">
-        <p className="tab-lead" role="status">{t('app.loading')}</p>
+        <p className="tab-lead" role="status">
+          {t('app.loading')}
+        </p>
         <div className="skeleton" style={{width: '62%', height: 22}} />
         <div className="skeleton" style={{width: '40%', marginTop: 12}} />
       </section>
@@ -150,17 +194,32 @@ function FocusBody() {
       </section>
     );
   }
+  if (focus.type === 'sources') return <Sources id={focus.id} />;
   if (focus.type === 'paper') return <PaperView key={focus.study} pmid={focus.study} />;
   if (focus.type === 'term') return <TermView key={focus.term} term={focus.term} />;
   if (focus.type === 'compare') return <CompareView />;
-  return <RoiView />;
+  return (
+    <RoiView>
+      <Here />
+    </RoiView>
+  );
 }
 
 export default function Inspector() {
+  const scope = useStore(s => s.scope);
+  const focus = useStore(s => s.focus);
+  const ref = useRef(null);
+  const key =
+    focus?.type === 'region'
+      ? focus.atlasId + ':' + focus.regionId
+      : focus?.type + ':' + (focus?.study || focus?.term || focus?.id || '');
+  useEffect(() => {
+    if (ref.current) ref.current.parentElement.scrollTop = 0;
+  }, [key]);
   return (
-    <div className="inspector">
-      <Here />
-      <FocusBody />
+    <div className="inspector" ref={ref}>
+      {['paper', 'term'].includes(focus?.type) && <Here compact />}
+      <FocusBody key={scope} />
     </div>
   );
 }

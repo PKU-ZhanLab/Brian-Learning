@@ -22,7 +22,9 @@ export function erfc(x) {
   if (x < 0) return 2 - erfc(-x);
   if (x > 3) {
     const x2 = x * x;
-    return (Math.exp(-x2) / (x * Math.sqrt(Math.PI))) * (1 - 1 / (2 * x2) + 3 / (4 * x2 * x2) - 15 / (8 * x2 * x2 * x2));
+    return (
+      (Math.exp(-x2) / (x * Math.sqrt(Math.PI))) * (1 - 1 / (2 * x2) + 3 / (4 * x2 * x2) - 15 / (8 * x2 * x2 * x2))
+    );
   }
   const t = 1 / (1 + 0.3275911 * x);
   const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
@@ -45,4 +47,11 @@ export function fdrThreshold(absZ, q) {
     if (twoTailedP(z) <= (q * rank) / m) threshold = z;
   }
   return threshold;
+}
+
+// A display cutoff is not evidence of a significant voxel. Keep a missing
+// FDR boundary explicit and require an opt-in before showing a manual map.
+export function displayMap({threshold, max}) {
+  const corrected = Number.isFinite(threshold) && threshold > 0;
+  return {corrected, threshold: corrected ? threshold : Math.min(max, 3.3), visible: corrected};
 }

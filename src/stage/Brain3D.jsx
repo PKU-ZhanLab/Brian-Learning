@@ -1,14 +1,21 @@
 import {useEffect, useRef, useState} from 'react';
 import {Camera, RotateCcw, ScanEye} from 'lucide-react';
 import * as THREE from 'three';
-import {getState, setCursor, setHover, setState, setView, syncUrlSoon, useStore} from '../app/store.js';
-import {useFocusRoi, useLatest} from '../app/hooks.js';
+import {pickingAtlas, getState, setCursor, setHover, setState, setView, syncUrlSoon, useStore} from '../app/store.js';
+import {useCursorVisible, useFocusRoi, useLatest} from '../app/hooks.js';
 import {regionName, useT} from '../app/i18n.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
 import {saveBlob} from '../engine/export.js';
 import {BrainScene} from './brainScene.js';
 
-const VIEW_BUTTONS = [['left', 'L'], ['right', 'R'], ['front', 'A'], ['back', 'P'], ['top', 'S'], ['bottom', 'I']];
+const VIEW_BUTTONS = [
+  ['left', 'L'],
+  ['right', 'R'],
+  ['front', 'A'],
+  ['back', 'P'],
+  ['top', 'S'],
+  ['bottom', 'I'],
+];
 const DEPTHS = [1, 2.5, 4];
 const AXES = [
   ['R', new THREE.Vector3(1, 0, 0)],
@@ -18,7 +25,7 @@ const AXES = [
 
 /** Where under the picked surface point the active atlas first has a label. */
 function resolvePick(hit) {
-  const atlas = getLoadedAtlas(getState().activeAtlas);
+  const atlas = getLoadedAtlas(pickingAtlas());
   const {surface, normal, solid} = hit;
   if (atlas && !solid) {
     for (const depth of DEPTHS) {
@@ -40,7 +47,8 @@ function updateCompass(svg, camera) {
     direction.copy(axis).transformDirection(camera.matrixWorldInverse);
     const line = svg.children[n * 2];
     const text = svg.children[n * 2 + 1];
-    const x = 28 + direction.x * 16, y = 28 - direction.y * 16;
+    const x = 28 + direction.x * 16,
+      y = 28 - direction.y * 16;
     line.setAttribute('x2', x.toFixed(1));
     line.setAttribute('y2', y.toFixed(1));
     line.setAttribute('opacity', (0.45 + 0.55 * Math.max(0, direction.z + 0.6)).toFixed(2));
@@ -66,8 +74,10 @@ export default function Brain3D() {
   const fly = useStore(state => state.fly);
   const lang = useStore(state => state.lang);
   const activeAtlas = useStore(state => state.activeAtlas);
+  const epoch = useStore(s => s.viewEpoch);
   const langRef = useLatest(lang);
   const roi = useFocusRoi();
+  const showCursor = useCursorVisible();
 
   useEffect(() => {
     let scene;
@@ -83,7 +93,16 @@ export default function Brain3D() {
           const {atlas, region} = resolvePick(hit);
           setHover(region ? {atlasId: atlas.id, regionId: region.id} : null);
           const rect = hostRef.current.getBoundingClientRect();
-          setTip(region ? {x: clientX - rect.left, y: clientY - rect.top, text: regionName(region, langRef.current), swatch: region.color} : null);
+          setTip(
+            region
+              ? {
+                  x: clientX - rect.left,
+                  y: clientY - rect.top,
+                  text: regionName(region, langRef.current),
+                  swatch: region.color,
+                }
+              : null,
+          );
         },
         onGlass: setGlassOn,
         onCamera: camera => updateCompass(compassRef.current, camera),
@@ -94,6 +113,7 @@ export default function Brain3D() {
       });
     } catch {
       setStatus('failed');
+      setView({layout: 'slices', webglUnavailable: true});
       return undefined;
     }
     sceneRef.current = scene;
@@ -102,11 +122,14 @@ export default function Brain3D() {
     scene.load(getState().registry).then(
       () => {
         if (sceneRef.current !== scene) return;
-        const saved = getState().camera;
-        if (saved) scene.applyCamera(saved);
         setStatus('ready');
+        setState({webglUnavailable: false});
       },
-      () => sceneRef.current === scene && setStatus('failed'),
+      () => {
+        if (sceneRef.current !== scene) return;
+        setStatus('failed');
+        setView({layout: 'slices', webglUnavailable: true});
+      },
     );
     return () => {
       scene.dispose();
@@ -114,6 +137,9 @@ export default function Brain3D() {
     };
   }, [langRef]);
 
+  useEffect(() => {
+    if (status === 'ready') sceneRef.current?.applyCamera(getState().camera);
+  }, [epoch, status]);
   useEffect(() => sceneRef.current?.setTheme(theme), [theme, status]);
   useEffect(() => {
     if (status === 'ready') sceneRef.current?.setLayers(layers);
@@ -122,14 +148,15 @@ export default function Brain3D() {
   useEffect(() => sceneRef.current?.setHover(hover), [hover, layers, tick, status]);
   useEffect(() => {
     if (status !== 'ready') return;
-    // An explicit "solid" choice lasts until the next selection.
-    if (getState().glass === false) setState({glass: null});
     sceneRef.current?.setFocus(roi);
   }, [roi, status]);
-  useEffect(() => sceneRef.current?.setCursor(cursor), [cursor, status]);
+  useEffect(() => sceneRef.current?.setCursor(cursor, showCursor), [cursor, status, showCursor]);
   useEffect(() => sceneRef.current?.setUserGlass(glass), [glass, status]);
   useEffect(() => {
-    if (fly && status === 'ready') sceneRef.current?.faceTowards(fly.point);
+    if (fly && status === 'ready') {
+      sceneRef.current?.faceTowards(fly.point);
+      setState({fly: null});
+    }
   }, [fly, status]);
 
   const save = async () => {
@@ -139,21 +166,48 @@ export default function Brain3D() {
 
   return (
     <>
-      <div className={`brain-host${status === 'ready' ? ' is-ready' : ''}`} ref={hostRef} role="application" aria-label={t('view.3d.aria')} />
-      {status === 'loading' && <p className="stage-note" role="status">{t('stage.loading3d')}</p>}
+      <div
+        className={`brain-host${status === 'ready' ? ' is-ready' : ''}`}
+        ref={hostRef}
+        role="application"
+        aria-label={t('view.3d.aria')}
+      />
+      {status === 'loading' && (
+        <p className="stage-note" role="status">
+          {t('stage.loading3d')}
+        </p>
+      )}
       {status === 'failed' && <p className="stage-note">{t('stage.webgl')}</p>}
       {status === 'ready' && (
         <>
           <div className="brain-tools">
             <div className="seg" role="group">
               {VIEW_BUTTONS.map(([id, letter]) => (
-                <button key={id} onClick={() => sceneRef.current?.setView(id)} title={t(`stage.view.${id}`)} aria-label={t(`stage.view.${id}`)}>{letter}</button>
+                <button
+                  key={id}
+                  onClick={() => sceneRef.current?.setView(id)}
+                  title={t(`stage.view.${id}`)}
+                  aria-label={t(`stage.view.${id}`)}
+                >
+                  {letter}
+                </button>
               ))}
             </div>
-            <button className="icon-btn" onClick={() => sceneRef.current?.setView('home')} title={t('stage.reset')} aria-label={t('stage.reset')}>
+            <button
+              className="icon-btn"
+              onClick={() => sceneRef.current?.setView('home')}
+              title={t('stage.reset')}
+              aria-label={t('stage.reset')}
+            >
               <RotateCcw size={15} strokeWidth={1.8} />
             </button>
-            <button className="icon-btn" aria-pressed={glassOn} onClick={() => setView({glass: !glassOn})} title={t('stage.glass')} aria-label={t('stage.glass')}>
+            <button
+              className="icon-btn"
+              aria-pressed={glassOn}
+              onClick={() => setView({glass: !glassOn})}
+              title={t('stage.glass')}
+              aria-label={t('stage.glass')}
+            >
               <ScanEye size={16} strokeWidth={1.8} />
             </button>
             <button className="icon-btn" onClick={save} title={t('bar.screenshot')} aria-label={t('bar.screenshot')}>
@@ -163,7 +217,9 @@ export default function Brain3D() {
           <svg className="brain-compass" viewBox="0 0 56 56" ref={compassRef} aria-hidden="true">
             {AXES.map(([letter]) => [
               <line key={`${letter}-line`} x1="28" y1="28" x2="28" y2="28" />,
-              <text key={`${letter}-text`} textAnchor="middle">{letter}</text>,
+              <text key={`${letter}-text`} textAnchor="middle">
+                {letter}
+              </text>,
             ])}
           </svg>
         </>

@@ -13,7 +13,8 @@
 */
 
 :root {
-  --font-ui: 'Alegreya Sans', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-ui:
+    'Alegreya Sans', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   --font-dense: var(--font-ui);
   --font-plate: 'Spectral', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
 
@@ -85,7 +86,7 @@
   --line-soft: #2f3b52;
   --ink: #ece7ef;
   --ink-2: #bdbbcf;
-  --ink-3: #9497b1;
+  --ink-3: #b6b9cd;
   --cobalt: #93a8ff;
   --cobalt-ink: #1b2140;
   --cobalt-wash: rgba(147, 168, 255, 0.15);
@@ -98,4 +99,43 @@
   --overlay: rgba(16, 20, 34, 0.6);
   --shade: rgba(8, 10, 24, 0.45);
   --tick: rgba(236, 231, 239, 0.5);
+}
+
+/* A quiet neutral ground for reading labels and comparing study overlays. */
+[data-theme='atlas'] {
+  color-scheme: light;
+  --surface: #fcfcfa;
+  --field: #fff;
+  --surface-2: #f0f4f1;
+  --surface-3: #dce8e2;
+  --line: #d0dcd6;
+  --line-soft: #e2e9e4;
+  --stage: #edf2ef;
+  --veil: #f6f8f6;
+  --ink: #182f32;
+  --ink-2: #395456;
+  --ink-3: #506767;
+  --cobalt: #0a6759;
+  --cobalt-ink: #fff;
+  --cobalt-wash: #e2f1eb;
+  --rose: #ac4027;
+  --rose-wash: #f8e7df;
+  --sun: #dd793b;
+  --sun-ink: #924418;
+  --warn: #8a460c;
+  --overlay: rgba(19, 44, 42, 0.32);
+  --shade: rgba(18, 52, 43, 0.22);
+  --tick: rgba(36, 65, 64, 0.45);
+}
+:root {
+  --radius: 6px;
+  --t-micro: 12.5px;
+  --t-small: 13.5px;
+  --t-base: 14.5px;
+  --t-body: 15.5px;
+  --t-lead: 18px;
+  --bar-h: 58px;
+  --left-w: clamp(274px, 20vw, 330px);
+  --right-w: clamp(360px, 28.5vw, 458px);
+  --mount: 0px;
 }

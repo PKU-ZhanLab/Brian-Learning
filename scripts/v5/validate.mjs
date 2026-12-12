@@ -1,0 +1,120 @@
+// Validate the shipped bytes, not just the fixtures in the unit tests.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {join} from 'node:path';
+import {makeGrid, worldToIndex, resampleToRef, REF_SIZE} from '../../src/engine/grid.js';
+import {spatialPopulation} from '../../src/engine/cohort.js';
+
+const base = process.argv[2] || 'public';
+const data = name => readFileSync(join(base, 'data', name));
+const json = name => JSON.parse(data(name));
+const raw = meta => {
+  const bytes = data(meta.file);
+  assert.equal(bytes.length, meta.bytes, meta.file);
+  const content = gunzipSync(bytes);
+  if (meta.sha256) assert.equal(createHash('sha256').update(content).digest('hex'), meta.sha256, meta.file);
+  if (meta.rawBytes) assert.equal(content.length, meta.rawBytes, meta.file);
+  return content;
+};
+const packed = JSON.parse(gunzipSync(data('v5/labels.json.gz')));
+const registry = json('v5/registry.json');
+const declarations = JSON.parse(readFileSync('scripts/v5/atlas_meta.json'));
+assert.equal(registry.atlases.length, 21);
+assert.equal(Object.keys(packed).length, 21);
+assert.equal(new Set(registry.atlases.map(a => a.id)).size, 21);
+let labels = 0;
+const losses = [];
+for (const a of registry.atlases) {
+  assert.equal(a.license, declarations[a.family || a.id].license, a.id + ' licence');
+  assert.ok(a.cite && a.source && a.name.zh && a.name.en, a.id + ' attribution');
+  assert.deepEqual(json(a.labels), packed[a.id], a.id + ' label list');
+  assert.equal(packed[a.id].length, a.count);
+  const b = raw(a);
+  const values = a.dtype === 'uint16' ? new Uint16Array(b.buffer, b.byteOffset, b.length / 2) : b;
+  const grid = makeGrid(a.shape, a.affine);
+  assert.equal(values.length, grid.size);
+  const counts = new Uint32Array(65536);
+  for (let i = 0; i < grid.size; i++) counts[values[i]]++;
+  const sampled = new Set(resampleToRef(grid, values));
+  for (const r of packed[a.id]) {
+    labels++;
+    assert.ok(r.id > 0 && r.name && r.zh && r.n > 0, a.id + ' #' + r.id);
+    assert.equal(counts[r.id], r.n, a.id + ' #' + r.id + ' count');
+    assert.equal(Math.round(grid.voxelVolume * r.n), r.mm3, a.id + ' #' + r.id + ' volume');
+    assert.equal(values[worldToIndex(grid, ...r.c)], r.id, a.id + ' #' + r.id + ' anchor');
+    if (!sampled.has(r.id)) losses.push(a.id + ':' + r.id);
+    counts[r.id] = 0;
+  }
+  assert.equal(
+    counts.slice(1).some(n => n > 0),
+    false,
+    a.id + ' unknown ids',
+  );
+}
+assert.equal(labels, 2169);
+assert.deepEqual(losses, ['aal3:134']);
+for (const t of Object.values(registry.template))
+  assert.equal(
+    raw(t).length,
+    t.shape.reduce((a, b) => a * b),
+  );
+for (const s of Object.values(registry.surfaces).filter(x => x.file)) {
+  const buffer = raw(s);
+  const header = JSON.parse(buffer.subarray(4, 4 + buffer.readUInt32LE(0)));
+  assert.equal(header.vertices, s.vertices);
+  assert.equal(header.triangles, s.triangles);
+}
+const lit = json('v5/lit/index.json');
+const file = name => raw(lit.files[name]);
+const typed = (name, T) => {
+  const bytes = file(name);
+  return new T(bytes.buffer, bytes.byteOffset, bytes.length / T.BYTES_PER_ELEMENT);
+};
+const studies = JSON.parse(file('studies')),
+  terms = JSON.parse(file('terms'));
+const indices = typed('studyTerms', Uint16Array),
+  offsets = typed('studyTermOffsets', Uint32Array);
+const peakOffsets = typed('peakOffsets', Uint32Array);
+assert.equal(file('peaks').length, 6 * lit.peaks);
+assert.equal(peakOffsets.at(-1), lit.peaks);
+assert.equal(offsets.at(-1), lit.studyTermPairs);
+assert.equal(indices.length, lit.studyTermPairs);
+assert.equal(terms.length, lit.terms);
+for (const field of ['pmid', 'title', 'space', 'year', 'authors', 'doi'])
+  assert.equal(studies[field].length, lit.studies, field);
+for (let s = 0; s < lit.studies; s++) {
+  assert.ok([0, 1, 2].includes(studies.space[s]));
+  assert.ok(peakOffsets[s + 1] >= peakOffsets[s] && offsets[s + 1] >= offsets[s]);
+  for (let k = offsets[s]; k < offsets[s + 1]; k++) assert.ok(indices[k] < lit.terms);
+}
+for (const include of [false, true]) {
+  const population = spatialPopulation(studies, offsets, indices, terms.length, include);
+  assert.equal(population.size, include ? 14371 : 12539);
+  if (include) terms.forEach((term, n) => assert.equal(population.frequencies[n], term.n, term.t));
+}
+const curated = JSON.parse(gunzipSync(data('v5/curated.json.gz')));
+for (const item of Object.values(curated.structures)) {
+  for (const [id, n] of item.atlas)
+    assert.ok(
+      packed[id].some(r => r.id === n),
+      id + ' #' + n,
+    );
+  for (const claim of item.evidence) assert.ok(curated.references[claim.ref], claim.ref);
+}
+for (const item of curated.papers) assert.ok(curated.references[item.ref], item.ref);
+console.log(
+  JSON.stringify({
+    atlases: registry.atlases.length,
+    labels,
+    emptyAt2mm: losses,
+    referenceVoxels: REF_SIZE,
+    papers: lit.studies,
+    peaks: lit.peaks,
+    terms: terms.length,
+    spaces: lit.spaces,
+    curated: curated.papers.length,
+    structures: Object.keys(curated.structures).length,
+  }),
+);

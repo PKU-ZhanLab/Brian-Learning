@@ -1,7 +1,18 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Search as SearchIcon} from 'lucide-react';
-import {addAtlasLayer, focusPaper, focusRegion, focusTerm, setCursor, useStore} from '../app/store.js';
-import {useDebounced} from '../app/hooks.js';
+import {findRecords} from '../data/publications.js';
+import {
+  addAtlasLayer,
+  setFocus,
+  setState,
+  getState,
+  focusPaper,
+  focusRegion,
+  focusTerm,
+  setCursor,
+  useStore,
+} from '../app/store.js';
+import {useDebounced, useMediaQuery} from '../app/hooks.js';
 import {atlasName, formatCount, formatPoint, regionAltName, regionName, useT} from '../app/i18n.js';
 import {searchLiterature} from '../engine/metaClient.js';
 import TERM_ZH from '../app/terms.zh.json';
@@ -54,20 +65,27 @@ function searchRegions(registry, layers, query, limit = 9) {
 
 export default function Search() {
   const t = useT();
+  const scope = useStore(s => s.scope);
   const lang = useStore(state => state.lang);
   const registry = useStore(state => state.registry);
   const layers = useStore(state => state.layers);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const [literature, setLiterature] = useState({query: '', terms: [], papers: [], pending: false});
+  const narrow = useMediaQuery('(max-width:640px)');
   const inputRef = useRef(null);
   const boxRef = useRef(null);
   const debounced = useDebounced(query, 180);
 
   useEffect(() => {
     const onKey = event => {
-      if ((event.key === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || ''))) {
+      if (getState().panel) return;
+      if (
+        (event.key === 'k' && (event.metaKey || event.ctrlKey)) ||
+        (event.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || ''))
+      ) {
         event.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();
@@ -87,11 +105,11 @@ export default function Search() {
     setLiterature(previous => ({...previous, pending: true}));
     searchLiterature(text)
       .then(result => alive && setLiterature({query: text, ...result, pending: false}))
-      .catch(() => alive && setLiterature({query: text, terms: [], papers: [], pending: false}));
+      .catch(() => alive && setLiterature({query: text, terms: [], papers: [], pending: false, failed: true}));
     return () => {
       alive = false;
     };
-  }, [debounced]);
+  }, [debounced, scope, attempt]);
 
   const results = useMemo(() => {
     const text = query.trim();
@@ -99,22 +117,38 @@ export default function Search() {
     const out = [];
     const point = parseCoordinate(text);
     if (point) {
-      out.push({kind: 'point', key: 'point', group: '', title: formatPoint(point), note: t('search.goto'), run: () => setCursor(point, {focus: true, push: true})});
+      out.push({
+        kind: 'point',
+        key: 'point',
+        group: '',
+        title: formatPoint(point),
+        note: t('search.goto'),
+        run: () => setCursor(point, {focus: true, push: true}),
+      });
       return out;
     }
     for (const hit of searchRegions(registry, layers, text)) {
       out.push({
-        kind: 'region', key: `r${hit.atlas.id}${hit.region.id}`, group: t('search.regions'), swatch: hit.region.color,
-        title: regionName(hit.region, lang), alt: regionAltName(hit.region, lang), note: hit.atlas.short,
+        kind: 'region',
+        key: `r${hit.atlas.id}:${hit.region.id}`,
+        group: t('search.regions'),
+        swatch: hit.region.color,
+        title: regionName(hit.region, lang),
+        alt: regionAltName(hit.region, lang),
+        note: hit.atlas.short,
         run: () => focusRegion(hit.atlas.id, hit.region.id),
       });
     }
     const seenTerms = new Set();
-    for (const term of literature.terms) {
+    for (const term of literature.query === text ? literature.terms : []) {
       seenTerms.add(term.term);
       out.push({
-        kind: 'term', key: `t${term.term}`, group: t('search.terms'), title: termLabel(term.term, lang),
-        note: t('search.studies', {n: formatCount(term.n, lang)}), run: () => focusTerm(term.term),
+        kind: 'term',
+        key: `t${term.term}`,
+        group: t('search.terms'),
+        title: termLabel(term.term, lang),
+        note: t('search.studies', {n: formatCount(term.n, lang)}),
+        run: () => focusTerm(term.term),
       });
     }
     if (/[\u4e00-\u9fff]/.test(text)) {
@@ -122,19 +156,51 @@ export default function Search() {
       const glossed = Object.entries(TERM_ZH).filter(([term, zh]) => zh.includes(text) && !seenTerms.has(term));
       glossed.sort((a, b) => a[1].length - b[1].length || a[0].length - b[0].length);
       for (const [term] of glossed.slice(0, 6)) {
-        out.push({kind: 'term', key: `t${term}`, group: t('search.terms'), title: termLabel(term, lang), note: '', run: () => focusTerm(term)});
+        out.push({
+          kind: 'term',
+          key: `t${term}`,
+          group: t('search.terms'),
+          title: termLabel(term, lang),
+          note: '',
+          run: () => focusTerm(term),
+        });
       }
     }
     const needle = text.toLowerCase();
     for (const atlas of registry.atlases) {
-      if (atlasName(atlas, 'en').toLowerCase().includes(needle) || atlasName(atlas, 'zh').includes(text) || atlas.short.toLowerCase().includes(needle)) {
-        out.push({kind: 'atlas', key: `a${atlas.id}`, group: t('search.atlases'), title: atlasName(atlas, lang), note: t('search.add'), run: () => addAtlasLayer(atlas.id)});
+      if (
+        atlasName(atlas, 'en').toLowerCase().includes(needle) ||
+        atlasName(atlas, 'zh').includes(text) ||
+        atlas.short.toLowerCase().includes(needle)
+      ) {
+        out.push({
+          kind: 'atlas',
+          key: `a${atlas.id}`,
+          group: t('search.atlases'),
+          title: atlasName(atlas, lang),
+          note: t('search.add'),
+          run: () => addAtlasLayer(atlas.id),
+        });
       }
     }
-    for (const paper of literature.papers) {
+    for (const record of findRecords(needle)) {
       out.push({
-        kind: 'paper', key: `p${paper.pmid}`, group: t('search.papers'), title: paper.title,
-        note: `${paper.authors.split(',')[0]}${paper.authors.includes(',') ? ' et al.' : ''} ${paper.year || ''}`, run: () => focusPaper(paper.pmid),
+        kind: 'sources',
+        key: record.id,
+        group: t('entry.titleResults'),
+        title: record.label[lang === 'zh' ? 0 : 1],
+        note: record.method + ' · ' + record.title,
+        run: () => setFocus({type: 'sources', id: record.id}),
+      });
+    }
+    for (const paper of literature.query === text ? literature.papers : []) {
+      out.push({
+        kind: 'paper',
+        key: `p${paper.pmid}`,
+        group: t('search.papers'),
+        title: paper.title,
+        note: `${paper.authors.split(',')[0]}${paper.authors.includes(',') ? ' et al.' : ''} ${paper.year || ''}`,
+        run: () => focusPaper(paper.pmid),
       });
     }
     return out;
@@ -144,16 +210,18 @@ export default function Search() {
 
   const run = item => {
     item.run();
+    if (matchMedia('(max-width:940px)').matches) setState({sheet: item.kind === 'atlas' ? 'layers' : 'inspect'});
     setOpen(false);
     setQuery('');
     inputRef.current?.blur();
   };
 
   const onKeyDown = event => {
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setOpen(true);
-      setActive(index => Math.min(results.length - 1, index + 1));
+      setActive(index => Math.max(0, Math.min(results.length - 1, index + 1)));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setActive(index => Math.max(0, index - 1));
@@ -172,7 +240,8 @@ export default function Search() {
     if (!option) return;
     const top = option.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
     if (top < box.scrollTop) box.scrollTop = top;
-    else if (top + option.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + option.offsetHeight - box.clientHeight;
+    else if (top + option.offsetHeight > box.scrollTop + box.clientHeight)
+      box.scrollTop = top + option.offsetHeight - box.clientHeight;
   }, [active]);
 
   const showList = open && query.trim().length > 0;
@@ -185,10 +254,11 @@ export default function Search() {
         type="search"
         role="combobox"
         aria-expanded={showList}
-        aria-controls="search-results"
+        aria-controls={showList ? 'search-results' : undefined}
+        aria-activedescendant={showList && results[active] ? 'search-option-' + active : undefined}
         aria-autocomplete="list"
         value={query}
-        placeholder={t('search.placeholder')}
+        placeholder={t(narrow ? 'search.short' : 'search.placeholder')}
         aria-label={t('search.placeholder')}
         onChange={event => {
           setQuery(event.target.value);
@@ -201,7 +271,21 @@ export default function Search() {
       {open && !query.trim() && <p className="search-hint">{t('search.hint')}</p>}
       {showList && (
         <ul className="search-list" id="search-results" role="listbox" ref={boxRef}>
-          {results.length === 0 && !literature.pending && <li className="search-none">{t('search.none')}</li>}
+          {literature.failed && !literature.pending && (
+            <li className="search-none">
+              {t('toast.lit-failed')}{' '}
+              <button
+                className="text-action"
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => setAttempt(n => n + 1)}
+              >
+                {t('common.retry')}
+              </button>
+            </li>
+          )}
+          {results.length === 0 && !literature.pending && !literature.failed && (
+            <li className="search-none">{t('search.none')}</li>
+          )}
           {results.map((item, index) => {
             const header = item.group && item.group !== lastGroup ? item.group : null;
             lastGroup = item.group;
@@ -210,6 +294,9 @@ export default function Search() {
                 {header && <h3>{header}</h3>}
                 <button
                   role="option"
+                  id={'search-option-' + index}
+                  tabIndex={-1}
+                  onMouseDown={e => e.preventDefault()}
                   aria-selected={index === active}
                   className={`search-item kind-${item.kind}`}
                   onPointerEnter={() => setActive(index)}

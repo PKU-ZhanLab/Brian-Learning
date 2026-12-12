@@ -6,26 +6,58 @@ import {atlasName, useT} from '../app/i18n.js';
 const KINDS = ['user', 'macro', 'cyto', 'func', 'conn', 'wm', 'lobar'];
 
 export function Dialog({title, onClose, children, wide}) {
+  const t = useT();
   const ref = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const previous = document.activeElement;
     ref.current?.focus();
     const onKey = event => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRef.current();
+      }
+      if (event.key === 'Tab') {
+        const elements = [
+          ...ref.current.querySelectorAll(
+            'a[href], button:not(:disabled), input:not(:disabled), select, textarea, summary, [tabindex="0"]',
+          ),
+        ].filter(el => el.getClientRects().length);
+        if (!elements.length) return;
+        const first = elements[0],
+          last = elements.at(-1);
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
-  }, [onClose]);
+  }, []);
   return (
     <div className="scrim" onPointerDown={event => event.target === event.currentTarget && onClose()}>
-      <div className={`dialog${wide ? ' is-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-        <header className="dialog-head">
+      <div
+        className={`dialog${wide ? ' is-wide' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        ref={ref}
+      >
+        <div className="dialog-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><X size={16} /></button>
-        </header>
+          <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
+            <X size={16} />
+          </button>
+        </div>
         <div className="dialog-body">{children}</div>
       </div>
     </div>
@@ -63,17 +95,31 @@ export default function AtlasLibrary() {
                         <span>{t(`library.align.${atlas.alignment}`)}</span>
                         <span>{atlas.license}</span>
                       </p>
-                      {atlas.cite && <details>
-                        <summary>{t('library.cite')}</summary>
-                        <p>
-                          {atlas.cite}{' '}
-                          {atlas.doi && <a href={`https://doi.org/${atlas.doi}`} target="_blank" rel="noreferrer">doi:{atlas.doi}</a>}
-                        </p>
-                        <p><a href={atlas.source} target="_blank" rel="noreferrer">{t('library.source')}</a></p>
-                      </details>}
+                      {atlas.cite && (
+                        <details>
+                          <summary>{t('library.cite')}</summary>
+                          <p>
+                            {atlas.cite}{' '}
+                            {atlas.doi && (
+                              <a href={`https://doi.org/${atlas.doi}`} target="_blank" rel="noreferrer">
+                                doi:{atlas.doi}
+                              </a>
+                            )}
+                          </p>
+                          <p>
+                            <a href={atlas.source} target="_blank" rel="noreferrer">
+                              {t('library.source')}
+                            </a>
+                          </p>
+                        </details>
+                      )}
                     </div>
                     {added ? (
-                      <button className="btn library-toggle is-added" onClick={() => removeLayer(atlasLayerId(atlas.id))} title={t('library.remove')}>
+                      <button
+                        className="btn library-toggle is-added"
+                        onClick={() => removeLayer(atlasLayerId(atlas.id))}
+                        title={t('library.remove')}
+                      >
                         <Check size={14} strokeWidth={2.2} />
                         {t('library.added')}
                       </button>

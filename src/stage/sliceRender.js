@@ -60,7 +60,9 @@ export function pixelToWorld(frame, col, row, cursor) {
 
 function mapper(grid, frame) {
   const m = grid.inv;
-  const o = frame.origin, a = frame.du, b = frame.dv;
+  const o = frame.origin,
+    a = frame.du,
+    b = frame.dv;
   return [
     m[0] * o[0] + m[1] * o[1] + m[2] * o[2] + m[3],
     m[4] * o[0] + m[5] * o[1] + m[6] * o[2] + m[7],
@@ -82,13 +84,17 @@ function sampleNearest(out, W, H, grid, data, frame) {
   const {nx, ny, nz} = grid;
   let p = 0;
   for (let row = 0; row < H; row++) {
-    let fx = bx + row * vx, fy = by + row * vy, fz = bz + row * vz;
+    let fx = bx + row * vx,
+      fy = by + row * vy,
+      fz = bz + row * vz;
     for (let col = 0; col < W; col++, p++, fx += ux, fy += uy, fz += uz) {
       if (fx < -0.5 || fy < -0.5 || fz < -0.5) {
         out[p] = 0;
         continue;
       }
-      const i = (fx + 0.5) | 0, j = (fy + 0.5) | 0, k = (fz + 0.5) | 0;
+      const i = (fx + 0.5) | 0,
+        j = (fy + 0.5) | 0,
+        k = (fz + 0.5) | 0;
       out[p] = i >= nx || j >= ny || k >= nz ? 0 : data[i + nx * (j + ny * k)];
     }
   }
@@ -97,18 +103,27 @@ function sampleNearest(out, W, H, grid, data, frame) {
 function sampleLinearPlane(out, W, H, grid, data, frame) {
   const [bx, by, bz, ux, uy, uz, vx, vy, vz] = mapper(grid, frame);
   const {nx, ny, nz} = grid;
-  const sy = nx, sz = nx * ny;
-  const mx = nx - 1, my = ny - 1, mz = nz - 1;
+  const sy = nx,
+    sz = nx * ny;
+  const mx = nx - 1,
+    my = ny - 1,
+    mz = nz - 1;
   let p = 0;
   for (let row = 0; row < H; row++) {
-    let fx = bx + row * vx, fy = by + row * vy, fz = bz + row * vz;
+    let fx = bx + row * vx,
+      fy = by + row * vy,
+      fz = bz + row * vz;
     for (let col = 0; col < W; col++, p++, fx += ux, fy += uy, fz += uz) {
       if (fx < 0 || fy < 0 || fz < 0 || fx >= mx || fy >= my || fz >= mz) {
         out[p] = 0;
         continue;
       }
-      const i = fx | 0, j = fy | 0, k = fz | 0;
-      const dx = fx - i, dy = fy - j, dz = fz - k;
+      const i = fx | 0,
+        j = fy | 0,
+        k = fz | 0;
+      const dx = fx - i,
+        dy = fy - j,
+        dz = fz - k;
       const n = i + nx * (j + ny * k);
       const c00 = data[n] + (data[n + 1] - data[n]) * dx;
       const c10 = data[n + sy] + (data[n + sy + 1] - data[n + sy]) * dx;
@@ -207,7 +222,7 @@ function drawMap(pixels, W, H, item, frame) {
   for (let p = 0, n = W * H; p < n; p++) {
     const value = values[p];
     const magnitude = value < 0 ? -value : value;
-    if (magnitude < threshold) continue;
+    if (magnitude === 0 || magnitude < threshold) continue;
     const table = value < 0 ? negative : positive;
     if (!table) continue;
     const t = Math.min(1, (magnitude - threshold) / span);

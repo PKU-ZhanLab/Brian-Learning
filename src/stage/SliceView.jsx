@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {getState, setCursor, setHover, useStore} from '../app/store.js';
-import {useElementSize, useFocusRoi, useTemplate} from '../app/hooks.js';
+import {pickingAtlas, getState, setCursor, setHover, useStore} from '../app/store.js';
+import {useCursorVisible, useElementSize, useFocusRoi, useTemplate} from '../app/hooks.js';
 import {regionName, useT} from '../app/i18n.js';
 import {themeOf} from '../app/theme.js';
 import {getLoadedAtlas, labelAt} from '../data/registry.js';
@@ -16,11 +16,22 @@ const tones = new Map();
 function templateTone(theme) {
   if (!tones.has(theme)) {
     const [dark, mid, light] = theme.template;
-    tones.set(theme, ramp([[0, dark], [0.45, mid], [1, light]]));
+    tones.set(
+      theme,
+      ramp([
+        [0, dark],
+        [0.45, mid],
+        [1, light],
+      ]),
+    );
   }
   return tones.get(theme);
 }
 const AXIS_NAMES = ['x', 'y', 'z'];
+
+// Moving through a measured intersection must not dismiss the comparison.
+// Otherwise selecting a slice is an explicit new region lookup.
+const sliceCursor = (point, push = false) => setCursor(point, {focus: getState().focus?.type !== 'compare', push});
 
 const clampPoint = point => [
   Math.min(BOUNDS.x[1], Math.max(BOUNDS.x[0], point[0])),
@@ -28,7 +39,7 @@ const clampPoint = point => [
   Math.min(BOUNDS.z[1], Math.max(BOUNDS.z[0], point[2])),
 ];
 
-function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers) {
+function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers, showCursor) {
   const k = width / (frame.bu[1] - frame.bu[0]);
   const toX = value => (frame.flip ? frame.bu[1] - value : value - frame.bu[0]) * k;
   const toY = value => (frame.bv[1] - value) * k;
@@ -88,6 +99,7 @@ function drawOverlay(ctx, frame, cursor, width, height, dpr, theme, pointLayers)
     }
   }
 
+  if (!showCursor) return;
   // Crosshair, open at the centre so it never hides the voxel it marks.
   const cx = Math.round(toX(cursor[frame.u])) + 0.5 * dpr;
   const cy = Math.round(toY(cursor[frame.v])) + 0.5 * dpr;
@@ -118,10 +130,12 @@ export default function SliceView({view}) {
   const themeName = useStore(state => state.theme);
   const convention = useStore(state => state.convention);
   const hover = useStore(state => state.hover);
+  const intersection = useStore(s => s.intersection);
   const pins = useStore(state => state.pins);
   const tick = useStore(state => state.atlasTick);
   const lang = useStore(state => state.lang);
   const roi = useFocusRoi();
+  const showCursor = useCursorVisible();
   const [tip, setTip] = useState(null);
   const cache = useRef({key: '', frame: null, canvas: null});
   const frameRef = useRef(null);
@@ -160,43 +174,121 @@ export default function SliceView({view}) {
         canvas.width = geometry.width;
         canvas.height = geometry.height;
       }
-      const pinKeys = pins.map(pin => (pin.type === 'sphere' ? pin.center.join() + pin.radius : pin.atlasId + pin.regionId)).join('|');
+      const pinKeys = pins
+        .map(pin => (pin.type === 'sphere' ? pin.center.join() + pin.radius : pin.atlasId + pin.regionId))
+        .join('|');
       const key = [
-        cursor[w], frame.W, frame.H, themeName, convention, tick, Boolean(template), roi?.key || '',
-        hover ? hover.atlasId + hover.regionId : '', pinKeys,
-        layers.map(layer => `${layer.id}:${layer.visible}:${layer.opacity}:${layer.mode}:${layer.threshold}:${layer.version || 0}`).join('|'),
+        cursor[w],
+        showCursor,
+        intersection?.key || '',
+        frame.W,
+        frame.H,
+        themeName,
+        convention,
+        tick,
+        Boolean(template),
+        roi?.key || '',
+        hover ? hover.atlasId + hover.regionId : '',
+        pinKeys,
+        layers
+          .map(
+            layer =>
+              `${layer.id}:${layer.visible}:${layer.opacity}:${layer.mode}:${layer.threshold}:${layer.version || 0}`,
+          )
+          .join('|'),
       ].join('/');
       const store = cache.current;
       if (store.key !== key) {
         const items = [];
-        if (template) items.push({type: 'template', grid: template.grid, data: template.data, tone: templateTone(theme)});
-        for (const layer of layers) {
+        if (template)
+          items.push({type: 'template', grid: template.grid, data: template.data, tone: templateTone(theme)});
+        const hasMap = !!intersection || layers.some(l => l.kind === 'map' && l.visible && l.opacity > 0);
+        // Maps stay above anatomy in both renderers.
+        for (const layer of [...layers.filter(l => l.kind !== 'map'), ...layers.filter(l => l.kind === 'map')]) {
           if (!layer.visible) continue;
           if (layer.kind === 'atlas') {
             const atlas = getLoadedAtlas(layer.atlasId);
-            if (atlas) items.push({type: 'labels', grid: atlas.grid, data: atlas.data, lut: atlas.lut, opacity: layer.opacity, mode: layer.mode});
+            if (atlas)
+              items.push({
+                type: 'labels',
+                grid: atlas.grid,
+                data: atlas.data,
+                lut: atlas.lut,
+                opacity: layer.opacity * (hasMap ? 0.2 : 1),
+                mode: layer.mode,
+              });
           } else if (layer.kind === 'map') {
             items.push({
-              type: 'map', grid: layer.grid || REF_GRID, data: layer.data, threshold: layer.threshold, max: layer.max,
-              opacity: layer.opacity, positive: COLORMAPS[layer.cmap || 'hot'], negative: layer.signed ? COLORMAPS.cool : null,
+              type: 'map',
+              grid: layer.grid || REF_GRID,
+              data: layer.data,
+              threshold: layer.threshold,
+              max: layer.max,
+              opacity: layer.opacity,
+              positive: COLORMAPS[layer.cmap || 'hot'],
+              negative: layer.signed ? COLORMAPS.cool : null,
             });
           } else if (layer.kind === 'labels') {
-            items.push({type: 'labels', grid: layer.grid, data: layer.data, lut: layer.lut, opacity: layer.opacity, mode: layer.mode});
+            items.push({
+              type: 'labels',
+              grid: layer.grid,
+              data: layer.data,
+              lut: layer.lut,
+              opacity: layer.opacity,
+              mode: layer.mode,
+            });
           }
         }
         pins.forEach((pin, n) => {
           const pinned = resolveRoi(pin.type === 'sphere' ? pin : {type: 'region', ...pin});
-          if (pinned && pinned.key !== roi?.key) {
-            items.push({type: 'match', grid: pinned.grid, data: pinned.data, value: pinned.value, color: PIN_COLORS[n % PIN_COLORS.length], line: 1, thick: false});
+          if (pinned && pinned.key !== roi?.key && showCursor) {
+            items.push({
+              type: 'match',
+              grid: pinned.grid,
+              data: pinned.data,
+              value: pinned.value,
+              color: PIN_COLORS[n % PIN_COLORS.length],
+              line: 1,
+              thick: false,
+            });
           }
         });
+        if (intersection)
+          items.push({
+            type: 'match',
+            grid: intersection.grid,
+            data: intersection.mask,
+            value: 1,
+            color: [132, 46, 213],
+            fill: 0.88,
+            line: 1,
+            thick: true,
+          });
         if (hover) {
           const atlas = getLoadedAtlas(hover.atlasId);
           if (atlas && !(roi?.type === 'region' && roi.atlas === atlas && roi.value === hover.regionId)) {
-            items.push({type: 'match', grid: atlas.grid, data: atlas.data, value: hover.regionId, color: theme.hover, line: 0.85, thick: false});
+            items.push({
+              type: 'match',
+              grid: atlas.grid,
+              data: atlas.data,
+              value: hover.regionId,
+              color: theme.hover,
+              line: 0.85,
+              thick: false,
+            });
           }
         }
-        if (roi) items.push({type: 'match', grid: roi.grid, data: roi.data, value: roi.value, color: theme.rose, fill: 0.16, line: 1, thick: true});
+        if (roi)
+          items.push({
+            type: 'match',
+            grid: roi.grid,
+            data: roi.data,
+            value: roi.value,
+            color: theme.rose,
+            fill: 0.16,
+            line: 1,
+            thick: true,
+          });
 
         if (!store.canvas) store.canvas = document.createElement('canvas');
         if (store.canvas.width !== frame.W || store.canvas.height !== frame.H) {
@@ -217,7 +309,7 @@ export default function SliceView({view}) {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(store.canvas, 0, 0, geometry.width, geometry.height);
       const pointLayers = layers.filter(layer => layer.visible && layer.kind === 'points');
-      drawOverlay(ctx, frame, cursor, geometry.width, geometry.height, geometry.dpr, theme, pointLayers);
+      drawOverlay(ctx, frame, cursor, geometry.width, geometry.height, geometry.dpr, theme, pointLayers, showCursor);
     };
     if (!pending.current) {
       pending.current = requestAnimationFrame(() => {
@@ -225,7 +317,22 @@ export default function SliceView({view}) {
         drawRef.current?.();
       });
     }
-  }, [view, w, cursor, layers, themeName, convention, hover, pins, tick, template, roi, geometry]);
+  }, [
+    view,
+    w,
+    cursor,
+    showCursor,
+    layers,
+    themeName,
+    convention,
+    hover,
+    pins,
+    intersection,
+    tick,
+    template,
+    roi,
+    geometry,
+  ]);
 
   const pointFromEvent = event => {
     const frame = frameRef.current;
@@ -244,31 +351,39 @@ export default function SliceView({view}) {
     event.currentTarget.setPointerCapture(event.pointerId);
     dragging.current = true;
     setTip(null);
-    setCursor(point, {focus: true});
+    sliceCursor(point);
   };
 
   const onPointerMove = event => {
     const point = pointFromEvent(event);
     if (!point) return;
     if (dragging.current) {
-      setCursor(point, {focus: true});
+      sliceCursor(point);
       return;
     }
     if (event.pointerType === 'touch') return;
-    const state = getState();
-    const atlas = getLoadedAtlas(state.activeAtlas);
+    const atlas = getLoadedAtlas(pickingAtlas());
     const id = atlas ? labelAt(atlas, point[0], point[1], point[2]) : 0;
     const region = id ? atlas.byId.get(id) : null;
     setHover(region ? {atlasId: atlas.id, regionId: id} : null);
     const rect = event.currentTarget.getBoundingClientRect();
-    setTip(region ? {x: event.clientX - rect.left, y: event.clientY - rect.top, text: regionName(region, lang), swatch: region.color} : null);
+    setTip(
+      region
+        ? {
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top,
+            text: regionName(region, lang),
+            swatch: region.color,
+          }
+        : null,
+    );
   };
 
   const endDrag = event => {
     if (!dragging.current) return;
     dragging.current = false;
     const point = pointFromEvent(event);
-    if (point) setCursor(point, {focus: true, push: true});
+    if (point) sliceCursor(point, true);
   };
 
   const onLeave = () => {
@@ -284,7 +399,7 @@ export default function SliceView({view}) {
       const current = getState().cursor;
       const next = [...current];
       next[w] += (event.deltaY < 0 ? 1 : -1) * (event.shiftKey ? 5 : 1);
-      setCursor(clampPoint(next), {focus: true});
+      sliceCursor(clampPoint(next));
     };
     element.addEventListener('wheel', onWheel, {passive: false});
     return () => element.removeEventListener('wheel', onWheel);
@@ -303,12 +418,12 @@ export default function SliceView({view}) {
     else if (event.key === 'PageDown') next[frame.w] -= step;
     else return;
     event.preventDefault();
-    setCursor(clampPoint(next), {focus: true});
+    sliceCursor(clampPoint(next));
   };
 
   const flip = convention === 'radio';
   const sides = view === 'sagittal' ? ['P', 'A'] : flip ? ['R', 'L'] : ['L', 'R'];
-  const position = Math.round(cursor[w]);
+  const position = Number(cursor[w].toFixed(1));
 
   return (
     <div className="slice" ref={wrapRef}>
@@ -327,12 +442,22 @@ export default function SliceView({view}) {
       >
         <canvas ref={canvasRef} style={geometry ? {width: geometry.cssWidth, height: geometry.cssHeight} : undefined} />
         <span className="slice-tag">
-          {t(`view.${view}`)} <b className="num">{AXIS_NAMES[w]} {String(position).replace('-', '−')}</b>
+          {t(`view.${view}`)}{' '}
+          <b className="num">
+            {AXIS_NAMES[w]} {String(position).replace('-', '−')}
+          </b>
         </span>
-        <span className="slice-side slice-side-a" aria-hidden="true">{sides[0]}</span>
-        <span className="slice-side slice-side-b" aria-hidden="true">{sides[1]}</span>
+        <span className="slice-side slice-side-a" aria-hidden="true">
+          {sides[0]}
+        </span>
+        <span className="slice-side slice-side-b" aria-hidden="true">
+          {sides[1]}
+        </span>
         {tip && (
-          <span className="slice-tip" style={{left: Math.min(tip.x + 14, Math.max(0, (geometry?.cssWidth || 0) - 150)), top: tip.y + 16}}>
+          <span
+            className="slice-tip"
+            style={{left: Math.min(tip.x + 14, Math.max(0, (geometry?.cssWidth || 0) - 150)), top: tip.y + 16}}
+          >
             <i className="swatch" style={{background: `rgb(${tip.swatch.join(',')})`}} />
             {tip.text}
           </span>

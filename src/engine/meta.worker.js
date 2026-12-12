@@ -8,9 +8,13 @@
 //
 // All spatial work happens on the shared 2 mm MNI152 grid (91 x 109 x 91).
 import {fetchJson, fetchTyped} from '../data/fetch.js';
+import {spatialPopulation} from './cohort.js';
 import {associationZ, fdrThreshold} from './stats.js';
 
-const NX = 91, NY = 109, NZ = 91, SIZE = NX * NY * NZ;
+const NX = 91,
+  NY = 109,
+  NZ = 91,
+  SIZE = NX * NY * NZ;
 const KERNEL_MM = 6;
 
 let dbPromise = null;
@@ -32,12 +36,12 @@ async function load() {
   const index = await fetchJson('v5/lit/index.json');
   const files = index.files;
   const [studies, peaks, peakOffsets, terms, termOffsetsByStudy, termsByStudy, brain] = await Promise.all([
-    fetchJson(files.studies.file),
-    fetchTyped(files.peaks.file, 'int16'),
-    fetchTyped(files.peakOffsets.file, 'uint32'),
-    fetchJson(files.terms.file),
-    fetchTyped(files.studyTermOffsets.file, 'uint32'),
-    fetchTyped(files.studyTerms.file, 'uint16'),
+    fetchJson(files.studies.file, {sha256: files.studies.sha256}),
+    fetchTyped(files.peaks.file, 'int16', {sha256: files.peaks.sha256}),
+    fetchTyped(files.peakOffsets.file, 'uint32', {sha256: files.peakOffsets.sha256}),
+    fetchJson(files.terms.file, {sha256: files.terms.sha256}),
+    fetchTyped(files.studyTermOffsets.file, 'uint32', {sha256: files.studyTermOffsets.sha256}),
+    fetchTyped(files.studyTerms.file, 'uint16', {sha256: files.studyTerms.sha256}),
     fetchTyped('v5/template/brain-mask-2mm.bin.gz', 'uint8'),
   ]);
   const studyCount = studies.pmid.length;
@@ -63,9 +67,21 @@ async function load() {
     for (let n = termOffsetsByStudy[s]; n < termOffsetsByStudy[s + 1]; n++) studiesByTerm[fill[termsByStudy[n]]++] = s;
   }
 
-  return {
-    index, studies, peaks, peakOffsets, peakVoxel, terms, termOffsetsByStudy, termsByStudy,
-    studyOffsetsByTerm, studiesByTerm, brain, studyCount, peakCount, termCount,
+  const base = {
+    index,
+    studies,
+    peaks,
+    peakOffsets,
+    peakVoxel,
+    terms,
+    termOffsetsByStudy,
+    termsByStudy,
+    studyOffsetsByTerm,
+    studiesByTerm,
+    brain,
+    studyCount,
+    peakCount,
+    termCount,
     termIndex: new Map(terms.map((term, n) => [term.t, n])),
     pmidIndex: new Map(studies.pmid.map((pmid, n) => [pmid, n])),
     kernel: buildKernel(),
@@ -74,15 +90,31 @@ async function load() {
     rois: new Map(),
     maps: new Map(),
   };
+  const cohort = include => spatialPopulation(studies, termOffsetsByStudy, termsByStudy, termCount, include);
+  return {
+    reported: {...base, cohort: cohort(false)},
+    explore: {...base, cohort: cohort(true), rois: new Map(), maps: new Map()},
+  };
 }
 
-const database = () => (dbPromise ||= load());
+const database = () =>
+  (dbPromise ||= load().catch(error => {
+    dbPromise = null;
+    throw error;
+  }));
 
 function record(db, s, extra) {
   const meta = db.studies;
   return {
-    pmid: meta.pmid[s], doi: meta.doi[s], year: meta.year[s], journal: meta.journals[meta.journal[s]],
-    title: meta.title[s], authors: meta.authors[s], space: 'MTU'[meta.space[s]], peaks: meta.peaks[s], ...extra,
+    pmid: meta.pmid[s],
+    doi: meta.doi[s],
+    year: meta.year[s],
+    journal: meta.journals[meta.journal[s]],
+    title: meta.title[s],
+    authors: meta.authors[s],
+    space: 'MTU'[meta.space[s]],
+    peaks: meta.peaks[s],
+    ...extra,
   };
 }
 
@@ -100,6 +132,7 @@ function roiEntry(db, key, mask) {
   const hits = new Uint16Array(studyCount);
   let count = 0;
   for (let s = 0; s < studyCount; s++) {
+    if (!db.cohort.eligible[s]) continue;
     let n = 0;
     for (let p = peakOffsets[s]; p < peakOffsets[s + 1]; p++) {
       const voxel = peakVoxel[p];
@@ -120,7 +153,7 @@ function decode(db, {key, mask}) {
   const roi = roiEntry(db, key, mask);
   const {studyCount, termCount, termOffsetsByStudy, termsByStudy, terms} = db;
   const inside = roi.count;
-  const outside = studyCount - inside;
+  const outside = db.cohort.size - inside;
   if (inside < 5 || outside < 5) return {studies: inside, terms: []};
   const withTerm = new Uint32Array(termCount);
   for (let s = 0; s < studyCount; s++) {
@@ -130,10 +163,19 @@ function decode(db, {key, mask}) {
   const rows = [];
   for (let t = 0; t < termCount; t++) {
     const term = terms[t];
-    if (term.k === 'other' || term.n < 20 || withTerm[t] < 3) continue;
-    const z = associationZ(withTerm[t], inside, term.n, studyCount);
+    const frequency = db.cohort.frequencies[t];
+    if (term.k === 'other' || frequency < 20 || withTerm[t] < 3) continue;
+    const z = associationZ(withTerm[t], inside, frequency, db.cohort.size);
     if (z < 1.5) continue;
-    rows.push({term: term.t, kind: term.k, z, here: withTerm[t] / inside, elsewhere: (term.n - withTerm[t]) / outside, n: withTerm[t], total: term.n});
+    rows.push({
+      term: term.t,
+      kind: term.k,
+      z,
+      here: withTerm[t] / inside,
+      elsewhere: (frequency - withTerm[t]) / outside,
+      n: withTerm[t],
+      total: frequency,
+    });
   }
   rows.sort((a, b) => b.z - a.z);
   const perKind = {};
@@ -148,13 +190,19 @@ function decode(db, {key, mask}) {
 function matchText(db) {
   if (!db.haystack) {
     const meta = db.studies;
-    db.haystack = meta.title.map((title, s) => `${title}\n${meta.authors[s]}\n${meta.journals[meta.journal[s]]}\n${meta.year[s]}\n${meta.pmid[s]}`.toLowerCase());
+    db.haystack = meta.title.map((title, s) =>
+      `${title}\n${meta.authors[s]}\n${meta.journals[meta.journal[s]]}\n${meta.year[s]}\n${meta.pmid[s]}\n${meta.doi[s] || ''}`.toLowerCase(),
+    );
   }
   return db.haystack;
 }
 
 function tokens(query) {
-  return String(query || '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  return String(query || '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 8);
 }
 
 function roiPapers(db, {key, mask, query, sort = 'peaks', limit = 30}) {
@@ -173,12 +221,8 @@ function roiPapers(db, {key, mask, query, sort = 'peaks', limit = 30}) {
   return {total: ids.length, all: roi.count, papers: ids.slice(0, limit).map(s => record(db, s, {hits: roi.hits[s]}))};
 }
 
-function roiPmids(db, {key, mask}) {
-  const roi = roiEntry(db, key, mask);
-  const rows = [];
-  for (let s = 0; s < db.studyCount; s++) if (roi.hits[s]) rows.push(record(db, s, {hits: roi.hits[s]}));
-  rows.sort((a, b) => b.hits - a.hits || b.year - a.year);
-  return rows;
+function roiPmids(db, args) {
+  return roiPapers(db, {...args, limit: db.studyCount}).papers;
 }
 
 // ---- Term maps -------------------------------------------------------------
@@ -191,14 +235,19 @@ function activationCounts(db, list, length) {
   const {offsets, reach} = kernel;
   for (let n = 0; n < length; n++) {
     const s = list ? list[n] : n;
+    if (!db.cohort.eligible[s]) continue;
     for (let p = peakOffsets[s]; p < peakOffsets[s + 1]; p++) {
       const voxel = peakVoxel[p];
       if (voxel < 0) continue;
-      const i = voxel % NX, j = ((voxel / NX) | 0) % NY, k = (voxel / (NX * NY)) | 0;
+      const i = voxel % NX,
+        j = ((voxel / NX) | 0) % NY,
+        k = (voxel / (NX * NY)) | 0;
       const safe = i >= reach && j >= reach && k >= reach && i < NX - reach && j < NY - reach && k < NZ - reach;
       for (let o = 0; o < offsets.length; o += 4) {
         if (!safe) {
-          const ii = i + offsets[o], jj = j + offsets[o + 1], kk = k + offsets[o + 2];
+          const ii = i + offsets[o],
+            jj = j + offsets[o + 1],
+            kk = k + offsets[o + 2];
           if (ii < 0 || jj < 0 || kk < 0 || ii >= NX || jj >= NY || kk >= NZ) continue;
         }
         const target = voxel + offsets[o + 3];
@@ -219,21 +268,29 @@ function termMap(db, {term}) {
     return {...cached, data: cached.data.slice()};
   }
   db.allCounts ||= activationCounts(db, null, db.studyCount);
-  const start = db.studyOffsetsByTerm[t], end = db.studyOffsetsByTerm[t + 1];
-  const list = db.studiesByTerm.subarray(start, end);
+  const start = db.studyOffsetsByTerm[t],
+    end = db.studyOffsetsByTerm[t + 1];
+  const list = db.studiesByTerm.subarray(start, end).filter(s => db.cohort.eligible[s]);
   const termCounts = activationCounts(db, list, list.length);
   const data = new Float32Array(SIZE);
   const inBrain = [];
   let max = 0;
   for (let v = 0; v < SIZE; v++) {
     if (!db.brain[v] || !db.allCounts[v]) continue;
-    const z = associationZ(termCounts[v], list.length, db.allCounts[v], db.studyCount);
+    const z = associationZ(termCounts[v], list.length, db.allCounts[v], db.cohort.size);
     data[v] = z;
     inBrain.push(Math.abs(z));
     if (z > max) max = z;
   }
   const threshold = fdrThreshold(Float32Array.from(inBrain), 0.01);
-  const result = {term, studies: list.length, kind: db.terms[t].k, max, threshold: Number.isFinite(threshold) ? threshold : null, data};
+  const result = {
+    term,
+    studies: list.length,
+    kind: db.terms[t].k,
+    max,
+    threshold: Number.isFinite(threshold) ? threshold : null,
+    data,
+  };
   db.maps.set(term, result);
   if (db.maps.size > 6) db.maps.delete(db.maps.keys().next().value);
   return {...result, data: data.slice()};
@@ -247,6 +304,7 @@ function termPapers(db, {term, query, limit = 30}) {
   const ids = [];
   for (let n = db.studyOffsetsByTerm[t]; n < db.studyOffsetsByTerm[t + 1]; n++) {
     const s = db.studiesByTerm[n];
+    if (!db.cohort.eligible[s]) continue;
     if (haystack && !words.every(word => haystack[s].includes(word))) continue;
     ids.push(s);
   }
@@ -260,7 +318,8 @@ function termPapers(db, {term, query, limit = 30}) {
 function study(db, {pmid}) {
   const s = db.pmidIndex.get(Number(pmid));
   if (s === undefined) return {missing: true};
-  const start = db.peakOffsets[s], end = db.peakOffsets[s + 1];
+  const start = db.peakOffsets[s],
+    end = db.peakOffsets[s + 1];
   const points = new Float32Array((end - start) * 3);
   for (let p = start, n = 0; p < end; p++) {
     points[n++] = db.peaks[p * 3] / 10;
@@ -277,7 +336,10 @@ function study(db, {pmid}) {
 }
 
 function search(db, {query, limit = 8}) {
-  const text = String(query || '').trim().toLowerCase();
+  const text = String(query || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|(?:pmid|doi)\s*:?\s*)/, '');
   if (text.length < 2) return {terms: [], papers: []};
   const termHits = [];
   for (const term of db.terms) {
@@ -286,7 +348,7 @@ function search(db, {query, limit = 8}) {
     if (at < 0) continue;
     const boundary = at === 0 || term.t[at - 1] === ' ';
     const rank = (term.t === text ? 0 : at === 0 ? 1 : boundary ? 2 : 3) + (term.k === 'concept' ? 0 : 0.5);
-    termHits.push({term: term.t, n: term.n, kind: term.k, rank});
+    termHits.push({term: term.t, n: db.cohort.frequencies[db.termIndex.get(term.t)], kind: term.k, rank});
   }
   termHits.sort((a, b) => a.rank - b.rank || b.n - a.n);
 
@@ -309,7 +371,14 @@ function search(db, {query, limit = 8}) {
 }
 
 function info(db) {
-  return {studies: db.studyCount, peaks: db.peakCount, terms: db.termCount, source: db.index.source, built: db.index.built, kernel: KERNEL_MM};
+  return {
+    studies: db.studyCount,
+    peaks: db.peakCount,
+    terms: db.termCount,
+    source: db.index.source,
+    built: db.index.built,
+    kernel: KERNEL_MM,
+  };
 }
 
 const handlers = {info, decode, roiPapers, roiPmids, termMap, termPapers, study, search};
@@ -317,7 +386,7 @@ const handlers = {info, decode, roiPapers, roiPmids, termMap, termPapers, study,
 self.onmessage = async event => {
   const {id, method, args} = event.data;
   try {
-    const db = await database();
+    const db = (await database())[event.data.scope === 'explore' ? 'explore' : 'reported'];
     const result = handlers[method](db, args || {});
     const transfer = [];
     if (result?.data instanceof Float32Array) transfer.push(result.data.buffer);

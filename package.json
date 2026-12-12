@@ -1,6 +1,6 @@
 {
   "name": "neuroatlas",
-  "version": "5.0.0-alpha.1",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,15 @@
     "data:atlases": "conda run -n mne python scripts/v5/build_atlases.py && node scripts/v5/build_surfaces.mjs",
     "data:literature": "conda run -n mne python scripts/v5/build_literature.py",
     "data:curated": "node scripts/v5/build_curated.mjs",
-    "build:pages": "vite build --base=/Brian-Learning/"
+    "format": "prettier --write",
+    "validate": "node scripts/v5/validate.mjs",
+    "check": "npm test && npm run validate",
+    "test:browsers": "playwright test --browser=all",
+    "test:large": "node scripts/v5/check-large.mjs",
+    "build:pages": "npm run build:public",
+    "build:public": "node scripts/v5/release.mjs",
+    "verify:public": "node scripts/v5/release.mjs --verify",
+    "preview:public": "vite preview --outDir dist-public --base=/Brian-Learning/ --host 127.0.0.1 --port 4299 --strictPort"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",
@@ -25,8 +33,10 @@
     "three-mesh-bvh": "^0.9.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.64.1",
     "@vitejs/plugin-react": "^5.0.4",
+    "prettier": "3.10.2",
     "vite": "^7.1.12"
   }
 }

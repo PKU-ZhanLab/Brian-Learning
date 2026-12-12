@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {useStore} from './store.js';
+import {setState, useStore} from './store.js';
 import {loadTemplate} from '../data/registry.js';
 import {resolveRoi} from '../engine/roi.js';
 
@@ -7,17 +7,25 @@ let templateCache = null;
 
 export function useTemplate() {
   const [template, setTemplate] = useState(templateCache);
+  const retry = useStore(s => s.templateRetry);
   useEffect(() => {
     if (templateCache) return undefined;
     let alive = true;
-    loadTemplate().then(loaded => {
-      templateCache = loaded;
-      if (alive) setTemplate(loaded);
-    }).catch(() => {});
+    loadTemplate()
+      .then(loaded => {
+        templateCache = loaded;
+        if (alive) {
+          setTemplate(loaded);
+          setState({templateError: false});
+        }
+      })
+      .catch(() => {
+        if (alive) setState({templateError: true});
+      });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [retry]);
   return template;
 }
 
@@ -72,4 +80,19 @@ export function useMediaQuery(query) {
     return () => media.removeEventListener('change', update);
   }, [query]);
   return matches;
+}
+
+// Never present the previous cursor as one of a paper's reported locations.
+export function useCursorVisible() {
+  const focus = useStore(s => s.focus);
+  const layers = useStore(s => s.layers);
+  const cursor = useStore(s => s.cursor);
+  if (focus?.type === 'sources') return false;
+  if (focus?.type !== 'paper') return true;
+  const points = layers.find(l => l.id === 'points:paper' && l.visible && l.version === focus.study)?.points;
+  if (!points) return false;
+  for (let i = 0; i < points.length; i += 3) {
+    if (cursor.every((v, n) => Math.abs(points[i + n] - v) < 0.05)) return true;
+  }
+  return false;
 }

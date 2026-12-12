@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   timeout: 90_000,
   expect: {timeout: 30_000},
-  retries: process.env.CI ? 1 : 0,
+  retries: 0,
   workers: 2,
   outputDir: 'output/e2e-results',
   reporter: [['list']],
@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run preview',
     url: 'http://127.0.0.1:5191',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

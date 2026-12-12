@@ -21,8 +21,12 @@ export default function RegionList() {
     if (!atlas) return [];
     const needle = query.trim().toLowerCase();
     const matches = region =>
-      !needle || region.name.toLowerCase().includes(needle) || (region.zh || '').includes(needle) ||
-      (region.abbr || '').toLowerCase().includes(needle) || (region.src || '').toLowerCase().includes(needle) || String(region.id) === needle;
+      !needle ||
+      region.name.toLowerCase().includes(needle) ||
+      (region.zh || '').includes(needle) ||
+      (region.abbr || '').toLowerCase().includes(needle) ||
+      (region.src || '').toLowerCase().includes(needle) ||
+      String(region.id) === needle;
     const byNetwork = atlas.family === 'schaefer';
     const order = [];
     const map = new Map();
@@ -53,8 +57,9 @@ export default function RegionList() {
     const row = list?.querySelector('[aria-current="true"]');
     if (!row) return;
     const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
-    if (top < list.scrollTop + 28) list.scrollTop = Math.max(0, top - 28);
-    else if (top + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + row.offsetHeight - list.clientHeight;
+    if (top < list.scrollTop + 30 || top + row.offsetHeight > list.scrollTop + list.clientHeight - 14) {
+      list.scrollTop = Math.max(0, top - Math.floor(list.clientHeight * 0.42));
+    }
   }, [selectedId, activeAtlas]);
 
   if (!atlas) return null;
@@ -65,11 +70,20 @@ export default function RegionList() {
     <section className="regions">
       <header className="regions-head">
         {atlasLayers.length > 1 ? (
-          <select className="field regions-atlas" value={activeAtlas} onChange={event => setActiveAtlas(event.target.value)} aria-label={t('layers.use')}>
+          <select
+            className="field regions-atlas"
+            value={activeAtlas}
+            onChange={event => setActiveAtlas(event.target.value)}
+            aria-label={t('layers.use')}
+          >
             {[...atlasLayers].reverse().map(layer => (
-              <option key={layer.id} value={layer.atlasId}>{atlasName(registry.byId.get(layer.atlasId), lang)}</option>
+              <option key={layer.id} value={layer.atlasId}>
+                {atlasName(registry.byId.get(layer.atlasId), lang)}
+              </option>
             ))}
-            {!atlasLayers.some(layer => layer.atlasId === activeAtlas) && <option value={activeAtlas}>{atlasName(atlas, lang)}</option>}
+            {!atlasLayers.some(layer => layer.atlasId === activeAtlas) && (
+              <option value={activeAtlas}>{atlasName(atlas, lang)}</option>
+            )}
           </select>
         ) : (
           <h2>{atlasName(atlas, lang)}</h2>
@@ -87,7 +101,10 @@ export default function RegionList() {
         {groups.length === 0 && <p className="regions-none">{t('regions.none')}</p>}
         {groups.map(group => (
           <div key={group.key} className="regions-group">
-            <h3>{group.title}<span className="num">{group.regions.length}</span></h3>
+            <h3>
+              {group.title}
+              <span className="num">{group.regions.length}</span>
+            </h3>
             <ul>
               {group.regions.map(region => (
                 <li key={region.id}>

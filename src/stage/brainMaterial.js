@@ -33,7 +33,10 @@ void main() {
 }
 `;
 
-const layerCalls = Array.from({length: SLOTS}, (_, n) => `  layer(${n}, t0, t1, t2, winner, vBary, dbx, dby, col, hoverLine);`).join('\n');
+const layerCalls = Array.from(
+  {length: SLOTS},
+  (_, n) => `  layer(${n}, t0, t1, t2, winner, vBary, dbx, dby, col, hoverLine);`,
+).join('\n');
 
 const fragmentShader = /* glsl */ `
 precision highp float;
@@ -52,6 +55,7 @@ uniform float uFocusOn;
 uniform int uHoverSlot;
 uniform int uHoverId;
 uniform vec4 uMapA;
+uniform float uBrush;
 uniform vec4 uMapB;
 uniform vec3 uBase;
 uniform vec3 uSulcus;
@@ -152,10 +156,11 @@ void statMap(int slot, vec4 params, ivec2 t0, ivec2 t1, ivec2 t2, vec3 bary, ino
     texelFetch(uMaps, ivec3(t0, slot), 0).r,
     texelFetch(uMaps, ivec3(t1, slot), 0).r,
     texelFetch(uMaps, ivec3(t2, slot), 0).r);
-  float value = dot(corners, bary) * params.y;
-  if (value < params.x) return;
-  float t = clamp((value - params.x) / max(0.0001, params.y - params.x), 0.0, 1.0);
-  col = mix(col, hot(t), params.z * clamp(0.4 + t * 5.0, 0.0, 1.0));
+  float value = dot(corners, bary);
+  if (value == 0.0 || abs(value) < params.x) return;
+  float t = clamp((abs(value) - params.x) / max(1e-20, params.y - params.x), 0.0, 1.0);
+  vec3 shade = value < 0.0 ? mix(vec3(0.16,0.27,0.74), vec3(0.20,0.93,0.98), t) : hot(t);
+  col = mix(col, shade, params.z * clamp(0.4 + t * 5.0, 0.0, 1.0));
 }
 
 void main() {
@@ -180,7 +185,7 @@ ${layerCalls}
     ivec3 inside = ivec3(int(texelFetch(uFocus, t0, 0).r), int(texelFetch(uFocus, t1, 0).r), int(texelFetch(uFocus, t2, 0).r));
     float px = seamDistance(inside, winner, vBary, dbx, dby);
     if (inside[winner] != 0) {
-      col = mix(col, uRose, 0.14);
+      col = mix(col, uRose, mix(0.66,0.14,uBrush));
     } else {
       // Everything that is not selected steps back into the haze: less colour, a little darker.
       float grey = dot(col, vec3(0.299, 0.587, 0.114));
@@ -196,8 +201,8 @@ ${layerCalls}
   vec3 stroke = vWorld * vec3(0.24, 0.24, 0.62);
   float dab = noise3(stroke) - 0.5;
   float warmth = noise3(stroke * 0.55 + 31.7) - 0.5;
-  col *= 1.0 + 0.11 * dab;
-  col += vec3(0.04, 0.005, -0.04) * warmth;
+  col *= 1.0 + 0.11 * dab * uBrush;
+  col += vec3(0.04, 0.005, -0.04) * warmth * uBrush;
 
   // A headlight a little above the eye. Monet had no black: light is warm,
   // shadow is violet, and the sky lifts what the light misses.
@@ -231,10 +236,30 @@ function configure(texture, format, type, internalFormat) {
 export function createBrainMaterial(vertexCount) {
   const height = Math.max(1, Math.ceil(vertexCount / DATA_WIDTH));
   const size = DATA_WIDTH * height;
-  const labels = configure(new THREE.DataArrayTexture(new Uint16Array(size * SLOTS), DATA_WIDTH, height, SLOTS), THREE.RedIntegerFormat, THREE.UnsignedShortType, 'R16UI');
-  const focus = configure(new THREE.DataTexture(new Uint8Array(size), DATA_WIDTH, height), THREE.RedIntegerFormat, THREE.UnsignedByteType, 'R8UI');
-  const maps = configure(new THREE.DataArrayTexture(new Uint8Array(size * MAP_SLOTS), DATA_WIDTH, height, MAP_SLOTS), THREE.RedFormat, THREE.UnsignedByteType, 'R8');
-  const lut = configure(new THREE.DataTexture(new Uint8Array(LUT_WIDTH * SLOTS * 4), LUT_WIDTH, SLOTS), THREE.RGBAFormat, THREE.UnsignedByteType, 'RGBA8');
+  const labels = configure(
+    new THREE.DataArrayTexture(new Uint16Array(size * SLOTS), DATA_WIDTH, height, SLOTS),
+    THREE.RedIntegerFormat,
+    THREE.UnsignedShortType,
+    'R16UI',
+  );
+  const focus = configure(
+    new THREE.DataTexture(new Uint8Array(size), DATA_WIDTH, height),
+    THREE.RedIntegerFormat,
+    THREE.UnsignedByteType,
+    'R8UI',
+  );
+  const maps = configure(
+    new THREE.DataArrayTexture(new Float32Array(size * MAP_SLOTS), DATA_WIDTH, height, MAP_SLOTS),
+    THREE.RedFormat,
+    THREE.FloatType,
+    'R32F',
+  );
+  const lut = configure(
+    new THREE.DataTexture(new Uint8Array(LUT_WIDTH * SLOTS * 4), LUT_WIDTH, SLOTS),
+    THREE.RGBAFormat,
+    THREE.UnsignedByteType,
+    'RGBA8',
+  );
 
   const uniforms = {
     uLabels: {value: labels},
@@ -246,6 +271,7 @@ export function createBrainMaterial(vertexCount) {
     uFocusOn: {value: 0},
     uHoverSlot: {value: -1},
     uHoverId: {value: 0},
+    uBrush: {value: 0},
     uMapA: {value: new THREE.Vector4(0, 1, 0, 0)},
     uMapB: {value: new THREE.Vector4(0, 1, 0, 0)},
     uBase: {value: new THREE.Vector3(0.78, 0.8, 0.84)},

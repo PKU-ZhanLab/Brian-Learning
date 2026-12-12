@@ -11,7 +11,7 @@ relicense any of this data.
 |---|---|---|
 | `template/t1-1mm.bin.gz`, `template/brain-mask-2mm.bin.gz` | FSL MNI152 T1 (MNI152NLin6Asym), as distributed with FSL 5.0.1 | MNI/ICBM template terms; see `MNI152NLin6Asym-template-license-metadata.json` and `FSL-License-current.txt` |
 | `surface/pial-*.bin.gz` | FreeSurfer reconstruction of the FSL MNI152 template, CBIG repository | MIT (`CBIG-MIT.txt`); FreeSurfer attribution in `FreeSurfer-Part-B-NOTICE.txt` |
-| `surface/cerebellum.bin.gz`, `surface/brainstem.bin.gz` | Meshed from FSL atlas labels | FSL atlas terms |
+| `surface/cerebellum.bin.gz`, `surface/brainstem.bin.gz` | Meshed from cerebellar and Harvard–Oxford labels | CC BY-SA 4.0 |
 
 ## Atlases
 
@@ -20,15 +20,21 @@ The licence, citation and source of each atlas are recorded in
 
 - **MIT (CBIG distribution):** Desikan–Killiany, Yeo 7 and 17 networks, Schaefer 2018 (six variants).
 - **GNU GPL:** AAL, AAL3 (registered to MNI152NLin6Asym for this project).
-- **FSL atlas terms** (non-commercial conditions apply; see `FSL-License-current.txt`):
-  Harvard–Oxford cortical and subcortical, Jülich, Talairach Brodmann labels,
-  MNI structural, cerebellar lobules, Oxford thalamic connectivity,
-  Oxford–GSK–Imanova striatal connectivity, JHU white-matter labels and tracts.
+- **CC BY-SA 4.0:** Harvard–Oxford (Harvard Center for Morphometric Analysis)
+  cortical and subcortical atlases and cerebellar lobules (J. Diedrichsen).
+  Labels are reoriented, packed and translated. Derived surfaces are meshed
+  for display. See CC-BY-SA-4.0.txt and the source and citation per atlas.
+- **FSL terms:** Jülich, Oxford thalamic connectivity, Oxford–GSK–Imanova
+  striatal connectivity and JHU labels and tracts. Retain the main FSL terms
+  for Talairach and MNI structural labels distributed in the FSL collection.
+  Distribution of these assets is for non-commercial use without financial
+  return. See FSL-License-current.txt and FSL-License-bundled-5.0.1.txt.
+  The application code licence does not replace those conditions.
 
-The atlases added in version 5 (Harvard–Oxford cortical, full Jülich, MNI
-structural, cerebellum, thalamus, striatum, JHU tracts) are taken from the same
-FSL 5.0.1 distribution that earlier versions already used for the
-Harvard–Oxford subcortical, JHU label and Talairach atlases, under the same terms.
+Source: https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html . See also
+https://fsl.fmrib.ox.ac.uk/fsl/docs/other/datasets.html . The original
+distribution is FSL 5.0.1. Source mappings, hashes and transformations
+are recorded in data-sources/v5/ and scripts/v5/.
 
 ## Literature
 

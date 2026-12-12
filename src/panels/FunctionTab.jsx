@@ -1,3 +1,4 @@
+import {Scope} from './Scope.jsx';
 import {useEffect, useState} from 'react';
 import {focusTerm, useStore} from '../app/store.js';
 import {useDebounced, useLatest} from '../app/hooks.js';
@@ -34,19 +35,23 @@ export default function FunctionTab({roi}) {
 
   useEffect(() => setExpanded(false), [key, kind]);
 
-  if (state.status === 'error') {
+  if (state.key === roi.key && state.status === 'error') {
     return (
       <div>
         <p className="muted">{t('toast.lit-failed')}</p>
-        <button className="btn" style={{marginTop: 10}} onClick={() => setAttempt(n => n + 1)}>{t('common.retry')}</button>
+        <button className="btn" style={{marginTop: 10}} onClick={() => setAttempt(n => n + 1)}>
+          {t('common.retry')}
+        </button>
       </div>
     );
   }
-  if (!state.result) {
+  if (!state.result || state.key !== roi.key) {
     return (
       <div aria-busy="true">
         <p className="tab-lead">{t('fn.loading')}</p>
-        {[72, 58, 64, 44, 52].map((width, n) => <div key={n} className="skeleton" style={{width: `${width}%`, margin: '10px 0'}} />)}
+        {[72, 58, 64, 44, 52].map((width, n) => (
+          <div key={n} className="skeleton" style={{width: `${width}%`, margin: '10px 0'}} />
+        ))}
       </div>
     );
   }
@@ -59,17 +64,24 @@ export default function FunctionTab({roi}) {
 
   return (
     <div style={stale ? {opacity: 0.55} : undefined} aria-busy={stale}>
+      <Scope />
       {terms.length === 0 ? (
-        <p className="tab-lead">{t('fn.none')}</p>
+        <p className="tab-lead">{studies < 5 ? t('fn.none') : t('fn.noneTerms', {n: formatCount(studies, lang)})}</p>
       ) : (
         <>
           <p className="tab-lead">{t('fn.lead', {n: formatCount(studies, lang)})}</p>
           <div className="seg kind-switch" role="group">
             {KINDS.map(id => (
-              <button key={id} aria-pressed={kind === id} onClick={() => setKind(id)}>{t(`fn.kind.${id}`)}</button>
+              <button key={id} aria-pressed={kind === id} onClick={() => setKind(id)}>
+                {t(`fn.kind.${id}`)}
+              </button>
             ))}
           </div>
-          <div className="term-head"><span>{t('fn.col.term')}</span><span /><span>{t('fn.col.z')}</span></div>
+          <div className="term-head">
+            <span>{t('fn.col.term')}</span>
+            <span>{t('fn.freq')}</span>
+            <span>{t('fn.col.z')}</span>
+          </div>
           <ul>
             {shown.map(row => (
               <li key={row.term}>
@@ -79,15 +91,22 @@ export default function FunctionTab({roi}) {
                   title={`${t('fn.col.here')} ${percent(row.here)}, ${t('fn.col.else')} ${percent(row.elsewhere)}\n${t('fn.showMap')}`}
                 >
                   <span className="term-name">{termLabel(row.term, lang)}</span>
-                  <span className="term-bar"><i style={{width: `${Math.max(4, (row.z / top) * 100)}%`}} /></span>
+                  <span className="term-bar">
+                    <span className="num">
+                      {percent(row.here)} / {percent(row.elsewhere)}
+                    </span>
+                    <i style={{width: `${Math.max(4, (row.z / top) * 100)}%`}} />
+                  </span>
                   <span className="term-z num">{row.z.toFixed(1)}</span>
                 </button>
               </li>
             ))}
           </ul>
-          {rows.length === 0 && <p className="muted">—</p>}
+          {rows.length === 0 && <p className="muted">{t('fn.noTerms')}</p>}
           {rows.length > 12 && !expanded && (
-            <button className="btn btn-quiet" style={{marginTop: 6}} onClick={() => setExpanded(true)}>{t('papers.more', {n: rows.length - 12})}</button>
+            <button className="btn btn-quiet" style={{marginTop: 6}} onClick={() => setExpanded(true)}>
+              {t('fn.more', {n: rows.length - 12})}
+            </button>
           )}
         </>
       )}

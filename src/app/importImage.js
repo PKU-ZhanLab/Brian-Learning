@@ -1,50 +1,68 @@
-// Bring a person's own NIfTI image into the session. Nothing leaves the browser.
-import {addAtlasLayer, addLayer, focusRegion, getState, toast} from './store.js';
-import {translate} from './i18n.js';
-import {registerCustomAtlas} from '../data/registry.js';
-import {makeGrid} from '../engine/grid.js';
-import {readNifti} from '../engine/nifti.js';
+// No upload and no implicit registration. Parsing, hashing and label indexing
+// run off the UI thread. The selected File is retained for exact project export.
+import {addAtlasLayer, addLayer, focusRegion, getState, setState, toast} from './store.js';
+import {installImages} from '../data/registry.js';
+import {MAX_IMAGE_BYTES} from '../engine/nifti.js';
+import {imageSize, MAX_LOCAL_BYTES, MAX_IMAGES, prepareImage} from '../engine/localImage.js';
 
-let imported = 0;
-
-export async function importImage(file) {
-  const lang = getState().lang;
-  try {
-    const title = file.name.replace(/\.nii(\.gz)?$/i, '');
-    const image = await readNifti(file);
-    if (image.isLabels) {
-      const single = image.ids.length === 1;
-      const atlas = registerCustomAtlas({
-        title,
-        shape: image.shape,
-        affine: image.affine,
-        data: image.data,
-        ids: image.ids,
-        names: id => (single ? title : translate(lang, 'import.region', {id})),
-      });
-      addAtlasLayer(atlas.id, {layer: {mode: single ? 'outline' : 'fill'}});
-      if (single) focusRegion(atlas.id, atlas.regions[0].id);
-      toast('imported');
+export function loadCandidate(file, name, id, signal, derivation) {
+  if (file.size > MAX_IMAGE_BYTES) return Promise.reject(new Error('too-large'));
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../engine/image.worker.js', import.meta.url), {type: 'module'});
+    const close = () => {
+      signal?.removeEventListener('abort', cancel);
+      worker.terminate();
+    };
+    const cancel = () => {
+      close();
+      reject(new DOMException('Cancelled', 'AbortError'));
+    };
+    if (signal?.aborted) {
+      cancel();
       return;
     }
-    const values = Float32Array.from(image.data);
-    const peak = Math.max(Math.abs(image.min), Math.abs(image.max)) || 1;
-    addLayer({
-      id: `map:user-${++imported}`,
-      kind: 'map',
-      title,
-      data: values,
-      grid: makeGrid(image.shape, image.affine),
-      threshold: Math.round(peak * 0.3 * 10) / 10,
-      max: peak,
-      opacity: 0.9,
-      cmap: 'hot',
-      signed: image.min < 0,
-      visible: true,
-      version: imported,
-    });
-    toast('imported');
-  } catch {
-    toast('import-failed');
+    signal?.addEventListener('abort', cancel, {once: true});
+    worker.onmessage = ({data}) => {
+      close();
+      if (data.error) reject(new Error(data.error));
+      else resolve(data.candidate);
+    };
+    worker.onerror = () => {
+      close();
+      reject(new Error('invalid'));
+    };
+    worker.postMessage({file, name, id, derivation});
+  });
+}
+
+export function importImage(file, derivation, name) {
+  const id = 'user-' + (getState().images.length + 1);
+  setState({pendingImage: {file, name: name || file.name, id, derivation}, panel: 'import'});
+}
+
+export function acceptImage(candidate, declaration) {
+  const {pendingImage, images} = getState();
+  if (!pendingImage || pendingImage.id !== candidate.id) throw new Error('invalid');
+  const asset = prepareImage(candidate, pendingImage.file, declaration);
+  const nextImages = [...images, asset];
+  if (nextImages.length > MAX_IMAGES || nextImages.reduce((total, a) => total + imageSize(a), 0) > MAX_LOCAL_BYTES)
+    throw new Error('too-large');
+  const registry = installImages(nextImages);
+  setState(s => ({
+    registry,
+    atlasTick: s.atlasTick + 1,
+    images: nextImages,
+    panel: null,
+    pendingImage: null,
+    unavailableView: null,
+  }));
+  if (asset.atlas) {
+    const single = asset.atlas.regions.length === 1;
+    addAtlasLayer(asset.id, {layer: {mode: single ? 'outline' : 'fill'}});
+    focusRegion(asset.id, asset.atlas.regions[0].id);
+    if (getState().sheet) setState({sheet: 'inspect'});
+  } else {
+    addLayer(asset.layer);
   }
+  toast('imported');
 }

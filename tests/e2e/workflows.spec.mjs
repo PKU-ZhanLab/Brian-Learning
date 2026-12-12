@@ -3,7 +3,9 @@ import {maskToNifti} from '../../src/engine/export.js';
 import {sphereMask} from '../../src/engine/grid.js';
 
 test.beforeEach(async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('neuroatlas.prefs.v5', JSON.stringify({lang: 'en', theme: 'giverny'})));
+  await page.addInitScript(() =>
+    localStorage.setItem('neuroatlas.prefs.v5', JSON.stringify({lang: 'en', theme: 'giverny'})),
+  );
 });
 
 const inspector = page => page.getByLabel('Inspect');
@@ -16,7 +18,9 @@ test('an ROI is placed in every other atlas, with curated notes and evidence', a
   await inspector(page).getByRole('tab', {name: 'Across atlases'}).click();
   const juelich = inspector(page).locator('.overlap-table', {hasText: 'Jülich cytoarchitectonic'});
   await expect(juelich.getByText(/Primary motor cortex BA4/).first()).toBeVisible();
-  await expect(inspector(page).locator('.overlap-table', {hasText: 'Yeo 7 networks'}).getByText('Somatomotor')).toBeVisible();
+  await expect(
+    inspector(page).locator('.overlap-table', {hasText: 'Yeo 7 networks'}).getByText('Somatomotor'),
+  ).toBeVisible();
 
   await inspector(page).getByRole('tab', {name: 'Curated notes'}).click();
   await expect(inspector(page).getByText('Core function')).toBeVisible();
@@ -45,7 +49,11 @@ test('a deep region turns the cortex see-through', async ({page}) => {
   await expect(inspector(page).getByRole('heading', {name: 'Left Hippocampus'})).toBeVisible();
   const glass = page.getByRole('button', {name: 'See through to deep structures'});
   await expect(glass).toHaveAttribute('aria-pressed', 'true');
-  await expect(inspector(page).getByRole('button', {name: /^memory\b/}).first()).toBeVisible();
+  await expect(
+    inspector(page)
+      .getByRole('button', {name: /^memory\b/})
+      .first(),
+  ).toBeVisible();
 
   await page.goto('/#c=-40,-4,44&l=dk~f~85&a=dk&f=r~dk~23');
   await expect(inspector(page).getByRole('heading', {name: 'Left Precentral gyrus'})).toBeVisible();
@@ -56,22 +64,40 @@ test('an imported mask becomes an atlas that the literature can read', async ({p
   await page.goto('/');
   await expect(inspector(page).getByRole('heading', {name: 'Left Precentral gyrus'})).toBeVisible();
   const buffer = Buffer.from(await maskToNifti(sphereMask([-24, -4, -20], 8)).arrayBuffer());
-  await page.locator('input[type="file"]').setInputFiles({name: 'my-amygdala.nii', mimeType: 'application/octet-stream', buffer});
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({name: 'my-amygdala.nii', mimeType: 'application/octet-stream', buffer});
+  const preview = page.getByRole('dialog', {name: 'Native image preview'});
+  await expect(preview.getByRole('button', {name: 'Add to workspace'})).toBeDisabled();
+  await preview.getByRole('checkbox').check();
+  await preview.getByRole('button', {name: 'Add to workspace'}).click();
   await expect(inspector(page).getByRole('heading', {name: 'my-amygdala'})).toBeVisible();
   await expect(layers(page).locator('.layer', {hasText: 'my-amygdala'})).toBeVisible();
   await expect(inspector(page).locator('.conc')).toContainText('Left Amygdala');
-  await expect(inspector(page).getByRole('button', {name: /^(emotional|fear|fearful|amygdala)\b/}).first()).toBeVisible();
+  await expect(
+    inspector(page)
+      .getByRole('button', {name: /^(emotional|fear|fearful|amygdala)\b/})
+      .first(),
+  ).toBeVisible();
 });
 
-test('a phone shows the brain first and opens panels as sheets', async ({page}) => {
-  await page.setViewportSize({width: 390, height: 844});
-  await page.goto('/');
-  const openInspector = page.getByRole('button', {name: /Inspect/});
-  await expect(openInspector).toContainText('Left Precentral gyrus');
-  expect(await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollWidth <= innerWidth])).toEqual([0, 0, true]);
-  await expect(page.getByRole('banner')).toBeInViewport();
-  await openInspector.click();
-  await expect(inspector(page).getByRole('heading', {name: 'Left Precentral gyrus'})).toBeInViewport();
-  await page.getByRole('button', {name: 'Layers', exact: true}).click();
-  await expect(layers(page).getByRole('button', {name: 'Add atlas'})).toBeInViewport();
+// Set the dimensions when creating the context. Firefox can block while
+// resizing its initial, blank window before navigation on Windows.
+test.describe('narrow layout', () => {
+  test.use({viewport: {width: 390, height: 844}});
+  test('a phone shows the brain first and opens panels as sheets', async ({page}) => {
+    await page.goto('/');
+    const openInspector = page.getByRole('button', {name: /Inspect/});
+    await expect(openInspector).toContainText('Left Precentral gyrus');
+    expect(await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollWidth <= innerWidth])).toEqual([
+      0,
+      0,
+      true,
+    ]);
+    await expect(page.getByRole('banner')).toBeInViewport();
+    await openInspector.click();
+    await expect(inspector(page).getByRole('heading', {name: 'Left Precentral gyrus'})).toBeInViewport();
+    await page.getByRole('button', {name: 'Layers', exact: true}).click();
+    await expect(layers(page).getByRole('button', {name: 'Add atlas'})).toBeInViewport();
+  });
 });

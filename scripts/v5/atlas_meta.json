@@ -30,7 +30,7 @@
     "alignment": "published",
     "cite": "Desikan RS, et al. NeuroImage. 2006;31:968–980. Makris N, et al. Schizophr Res. 2006;83:155–171. Frazier JA, et al. Am J Psychiatry. 2005;162:1256–1265. Goldstein JM, et al. Biol Psychiatry. 2007;61:935–945.",
     "doi": "10.1016/j.neuroimage.2006.01.021",
-    "license": "FSL atlas terms (Harvard Center for Morphometric Analysis); attribution retained",
+    "license": "CC BY-SA 4.0 · Harvard Center for Morphometric Analysis (FSL)",
     "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
     "about": {
       "en": "48 cortical regions from 37 manually segmented brains; maximum-probability labels at a 25% threshold. The FSL 5.0.1 release is bilateral, so each region is split here at x = 0 into left and right.",
@@ -45,7 +45,7 @@
     "alignment": "published",
     "cite": "Frazier JA, et al. Am J Psychiatry. 2005;162:1256–1265. Makris N, et al. Schizophr Res. 2006;83:155–171. Goldstein JM, et al. Biol Psychiatry. 2007;61:935–945.",
     "doi": "10.1016/j.schres.2005.11.020",
-    "license": "FSL atlas terms (Harvard Center for Morphometric Analysis); attribution retained",
+    "license": "CC BY-SA 4.0 · Harvard Center for Morphometric Analysis (FSL)",
     "source": "https://fsl.fmrib.ox.ac.uk/fsl/docs/other/atlases.html",
     "about": {
       "en": "Thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens, brainstem and lateral ventricles; maximum-probability labels at a 25% threshold. The whole-tissue cortex and white-matter masks of the original are left out.",
@@ -105,7 +105,7 @@
     "alignment": "published",
     "cite": "Diedrichsen J, Balsters JH, Flavell J, Cussans E, Ramnani N. A probabilistic MR atlas of the human cerebellum. NeuroImage. 2009;46(1):39–46.",
     "doi": "10.1016/j.neuroimage.2009.01.045",
-    "license": "FSL atlas terms (J. Diedrichsen); attribution retained",
+    "license": "CC BY-SA 4.0 · J. Diedrichsen (FSL)",
     "source": "https://www.diedrichsenlab.org/imaging/propatlas.htm",
     "about": {
       "en": "28 lobules, hemispheric and vermal, from 20 brains aligned with FNIRT; maximum-probability labels at a 25% threshold.",

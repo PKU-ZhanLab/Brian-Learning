@@ -2,10 +2,32 @@
 //
 // Two lights on one subject, after Monet's series paintings. Nothing is black:
 // shadows on the brain and in the slices lean violet, light leans warm.
-export const THEMES = ['giverny', 'soleil'];
-export const DEFAULT_THEME = 'giverny';
+export const THEMES = ['atlas', 'giverny', 'soleil'];
+export const DEFAULT_THEME = 'atlas';
 
 export const THEME = {
+  atlas: {
+    meta: '#f9faf8',
+    rose: [194, 63, 37],
+    sun: [213, 88, 22],
+    ink: [25, 48, 49],
+    hover: [12, 63, 65],
+    tick: 'rgba(36,65,64,.35)',
+    tickText: 'rgba(36,65,64,.8)',
+    cortex: [0.9, 0.9, 0.88],
+    sulcus: [0.56, 0.59, 0.61],
+    light: [1.04, 1.025, 0.995],
+    shadow: [0.28, 0.34, 0.38],
+    bounce: [0.14, 0.18, 0.22],
+    sky: 0xfffcf4,
+    earth: 0x65757b,
+    key: 0xfffaf0,
+    template: [
+      [14, 25, 32],
+      [122, 137, 144],
+      [253, 252, 246],
+    ],
+  },
   giverny: {
     meta: '#f5f4f8',
     rose: [200, 66, 116],
@@ -26,18 +48,34 @@ export const THEME = {
     earth: 0x6a6299,
     key: 0xfff1de,
     // T1 template from deep violet through lilac grey to warm lead white.
-    template: [[34, 30, 70], [126, 120, 160], [251, 245, 232]],
+    template: [
+      [34, 30, 70],
+      [126, 120, 160],
+      [251, 245, 232],
+    ],
     // The pond: mist, water, lily pads, a little rose light.
     ground: {
       base: [207, 217, 233],
       top: [228, 231, 243],
       bottom: [178, 197, 222],
       strokes: [
-        [186, 202, 234], [212, 198, 234], [234, 210, 226], [178, 214, 204],
-        [166, 190, 226], [204, 224, 196], [238, 228, 204], [180, 180, 228],
+        [186, 202, 234],
+        [212, 198, 234],
+        [234, 210, 226],
+        [178, 214, 204],
+        [166, 190, 226],
+        [204, 224, 196],
+        [238, 228, 204],
+        [180, 180, 228],
       ],
       // Lily pads, deep water and the odd flower.
-      deep: [[110, 164, 146], [146, 144, 208], [104, 146, 198], [156, 186, 120], [226, 146, 176]],
+      deep: [
+        [110, 164, 146],
+        [146, 144, 208],
+        [104, 146, 198],
+        [156, 186, 120],
+        [226, 146, 176],
+      ],
       strength: 1,
     },
   },
@@ -57,17 +95,32 @@ export const THEME = {
     sky: 0xffeedd,
     earth: 0x3c4a70,
     key: 0xffe6cc,
-    template: [[24, 30, 54], [112, 120, 156], [246, 236, 220]],
+    template: [
+      [24, 30, 54],
+      [112, 120, 156],
+      [246, 236, 220],
+    ],
     ground: {
       base: [52, 67, 90],
       top: [70, 84, 104],
       bottom: [38, 50, 72],
       strokes: [
-        [74, 92, 116], [88, 98, 122], [60, 80, 104], [96, 108, 128],
-        [66, 74, 108], [82, 100, 110], [104, 104, 128], [58, 70, 96],
+        [74, 92, 116],
+        [88, 98, 122],
+        [60, 80, 104],
+        [96, 108, 128],
+        [66, 74, 108],
+        [82, 100, 110],
+        [104, 104, 128],
+        [58, 70, 96],
       ],
       // A few warm reflections of the sun on the water.
-      deep: [[214, 120, 64], [190, 104, 76], [120, 96, 112], [80, 104, 120]],
+      deep: [
+        [214, 120, 64],
+        [190, 104, 76],
+        [120, 96, 112],
+        [80, 104, 120],
+      ],
       strength: 0.9,
     },
   },

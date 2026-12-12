@@ -1,75 +1,27 @@
-# NeuroAtlas
+# NeuroAtlas 5
 
-[中文](README.md)
+[中文](README.md) · [User guide](docs/GUIDE_V5.md) · [Methods and release checks](docs/RELEASE_V5.md)
 
-Stack 21 human brain atlases on one brain. Click anywhere and NeuroAtlas answers three questions:
+A bilingual, browser-based brain atlas for neuroscience and medical education. Pick a brain region to read about its anatomy, follow the evidence to a paper, inspect its reported peaks, or compare two atlas definitions on a common grid.
 
-- **What is this place called?** The label at that coordinate in every atlas, side by side.
-- **What does it do?** The function terms that appear more often in studies reporting coordinates here than in the rest of the literature.
-- **Who reported it?** The papers with coordinates here, plus curated evidence tagged by method (fMRI, MEG, EEG, intracranial, single-unit, lesion and more).
+## Get started
 
-It works in the other direction too: open a paper to see which regions its coordinates fall in, or a function term to see its whole-brain association map.
+Choose **Explore** to try four questions with real data. Select a region on the surface or a slice, or search for a name, coordinates, a PMID, a DOI or a term. The inspector distinguishes the current point from the selected region. The Papers tab separates curated reading from automatic peak matches.
 
-Everything runs in the browser. There are no accounts and no server, and an image you import never leaves your machine.
+**Pin to compare** collects up to eight regions of interest. Review the source atlas and label, choose a grid, inspect the intersection in the slices and export the measurements. Keeping a result records the inputs and metrics separately from a later recalculation.
 
-## What you can do
+**Project** downloads a local file containing images, saved views, private notes and retained comparisons. A public URL shares reproducible public layers and settings. Local images are read on the device. A downloaded project can contain identifiable source files. Share it only with authorized recipients.
 
-| | |
-|---|---|
-| Stack atlases | Any number of atlases as layers, each with its own opacity, fill or outline, and position in the stack. The 3D cortex and three slice views stay in step. |
-| Compare across atlases | One click lists the label at that point in every atlas. The Across atlases tab gives the share and Dice of an ROI against regions of the other atlases. |
-| Decode function | Any ROI (an atlas region, a sphere, a mask you imported) gets its associated function terms computed on the spot. |
-| ROI ↔ literature | From ROI to papers, paper to coordinates, term to brain map and papers; each links to the others. |
-| Bring your own | Import a NIfTI label image or mask and it becomes a queryable atlas; import a statistical map and it becomes a thresholded layer. |
-| Compare and export | Pin up to 8 ROIs for pairwise Dice. Export an ROI as NIfTI, a paper list as CSV, the 3D view as PNG. |
-| Share | Layers, selection and view live in the URL; copy the link to share exactly what you see. |
-| Language and theme | Chinese and English; a morning (light) and an evening (dark) theme after Monet. |
+## Data and limits
 
-## Data
+The library contains 21 atlases with 2,169 labels, 82 anatomy entries, 73 curated papers, and 14,371 Neurosynth v7 studies with 507,714 coordinates. Default spatial queries use the 12,539 studies reporting MNI or Talairach space. The other 1,832 remain searchable by text. An explicit exploratory option assumes MNI for them. The selected population travels with the link and project.
 
-- **Atlases** (all in MNI152NLin6Asym space): Desikan–Killiany, Harvard–Oxford cortical and subcortical, AAL, AAL3, MNI lobes, cerebellar lobules, Jülich cytoarchitectonic, Brodmann (Talairach), Yeo 7/17 networks, Schaefer 100/200/400 (7/17 networks), Oxford thalamus, Oxford–GSK–Imanova striatum, JHU white-matter labels and tracts. Citation, source and licence for each are in the in-app atlas library.
-- **Literature**: Neurosynth v7, 14,371 studies and 507,714 coordinates, ODbL 1.0. Talairach coordinates are moved to MNI with the Lancaster transform.
-- **Curated**: 82 region entries and 73 method-tagged paper records in `data-sources/curated-v4/`.
+Same-grid comparisons retain source voxels. Mixed grids default to 1 mm nearest-neighbour labels and voxel-centre spheres. The 2 mm spatial index omits vanished labels. Statistical association cannot identify an individual's anatomy, establish causality or support a clinical diagnosis.
 
-Methods and limits are described in the app under Data and methods.
+## Development
 
-## Develop
+Use Node.js 22 or later, Git and npm. Install with `npm ci`, then start `npm run dev` and [open the workspace](http://127.0.0.1:5190/). Keep the pinned 4.3.1 Pages revision in the local Git object store. The build retrieves it from the upstream repository when necessary. Legacy projects and the original evidence editor open in `classic/`, and versioned public records remain at `results/`.
 
-Requires Node.js 22 or newer.
+Run `npm run check`, `npx playwright install chromium firefox webkit` and `npm run test:browsers`. A clean commit can produce a static Pages artifact using `npm run build:public` and `npm run verify:public`. Building does not publish it.
 
-```bash
-npm ci
-npm run dev        # http://127.0.0.1:5190
-npm test           # unit tests
-npm run build      # writes dist/, deployable to any static host
-npm run test:e2e   # browser tests against the production build
-```
-
-## Rebuild the data
-
-The built data are already in `public/data/v5/`; day-to-day development does not need this. Rebuilding needs a conda environment with numpy, scipy, pandas and nibabel (here: `mne`).
-
-```bash
-npm run data:atlases      # download and convert atlases, pack the cortical surfaces
-npm run data:literature   # download Neurosynth and build the literature database
-npm run data:curated      # export the curated content
-```
-
-Downloads are cached in `data-cache/` (not committed). The URL and checksum of every downloaded file are recorded in `data-sources/v5/`.
-
-## Layout
-
-```
-src/app      state, routing (URL), copy
-src/data     asset loading, atlas registry
-src/engine   grids and affines, ROIs, statistics, surface meshing, literature worker
-src/stage    3D scene and shader, slice compositor
-src/panels   layers, inspector, search, atlas library
-scripts/v5   data pipeline
-```
-
-Documents for the 4.x versions remain in `docs/` and describe the previous interface.
-
-## Licence
-
-Code is MIT-licensed (see `LICENSE-MIT`). Atlas and literature data carry their own licences; see the in-app notes and `public/data/licenses/`. Cite the original publications of the atlases and of Neurosynth when you use results.
+Code is [MIT licensed](LICENSE-MIT). Datasets and fonts retain their own licences. Some FSL assets are restricted to non-commercial use. See the [data notice](public/data/licenses/NOTICE-V5.md), [FSL terms](https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html) and [Neurosynth data](https://github.com/neurosynth/neurosynth-data).
