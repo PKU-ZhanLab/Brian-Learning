@@ -38,6 +38,9 @@ const initial = {
   hover: null,
   layout: 'both',
   glass: null,
+  spread: false,
+  cerebellum: null,
+  paperFilters: null,
   fly: null,
   camera: null,
   pins: [],
@@ -86,6 +89,7 @@ export function setState(patch) {
   state = {...state, ...next};
   if (state.focus !== previous.focus && !sameFocus(previous.focus, state.focus)) {
     if (!('overlay' in next)) state.overlay = null;
+    if (!('paperFilters' in next)) state.paperFilters = null;
     if (state.glass === false && !('glass' in next)) state.glass = null;
     if (!('unavailableView' in next)) state.unavailableView = null;
   }
@@ -102,7 +106,7 @@ export function setState(patch) {
     state.dirty = true;
   if (
     state.registry &&
-    ['layers', 'activeAtlas', 'sampling', 'scope', 'lang', 'plane', 'convention', 'glass'].some(
+    ['layers', 'activeAtlas', 'sampling', 'scope', 'lang', 'plane', 'convention', 'glass', 'spread', 'cerebellum'].some(
       k => previous[k] !== state[k],
     )
   )
@@ -441,6 +445,9 @@ export function viewState(view) {
     activeAtlas: 'dk',
     layout: 'both',
     glass: null,
+    spread: false,
+    cerebellum: null,
+    paperFilters: null,
     tab: 'function',
     overlay: null,
     sampling: 'auto',

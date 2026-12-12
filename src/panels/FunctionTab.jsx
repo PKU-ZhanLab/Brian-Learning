@@ -1,5 +1,6 @@
 import {Scope} from './Scope.jsx';
 import {useEffect, useState} from 'react';
+import {openLearning} from '../app/learning.js';
 import {focusTerm, useStore} from '../app/store.js';
 import {useDebounced, useLatest} from '../app/hooks.js';
 import {formatCount, useT} from '../app/i18n.js';
@@ -110,7 +111,12 @@ export default function FunctionTab({roi}) {
           )}
         </>
       )}
-      <p className="tab-foot">{t('fn.caveat')}</p>
+      <p className="tab-foot">
+        {t('fn.caveat')}{' '}
+        <button className="text-action" onClick={() => openLearning('papers', 'guide:inference')}>
+          {lang === 'zh' ? '能从峰值推断功能吗？' : 'Can a peak identify a function?'} ↗
+        </button>
+      </p>
     </div>
   );
 }

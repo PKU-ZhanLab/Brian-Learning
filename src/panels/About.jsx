@@ -25,7 +25,7 @@ const COPY = {
     ],
     curated: '人工整理的内容',
     curatedBody: [
-      '双语词典与论文来自早期版本的整理库。188 个结构中有 98 个可直接关联图谱，其余只供阅读。115 篇整理文献标记研究方法与阅读范围，可能与自动检索结果重复。教学概述尚未经过独立的解剖与文献复核。',
+      '双语词典沿用原有整理库，并增加了按问题组织的阅读专题。188 个结构中有 98 个可直接关联图谱，其余只供阅读。145 条整理记录标记研究方法与阅读范围，可能与自动检索结果重复。教学概述尚未经过独立的解剖与文献复核。',
     ],
     atlases: '图谱与许可',
     cite: '引用',
@@ -55,7 +55,7 @@ const COPY = {
     ],
     curated: 'Curated content',
     curatedBody: [
-      'The bilingual dictionary and reading records come from the earlier collection. Of 188 structures, 98 have a direct atlas match. The remaining entries support reading only. The 115 curated papers may overlap with automatic search results. The teaching text has not received independent anatomical and bibliographic review.',
+      'The bilingual dictionary is paired with new topic-based reading guides. Of 188 structures, 98 have a direct atlas match. The remaining entries support reading only. The 145 curated records may overlap with automatic search results. The teaching text has not received independent anatomical and bibliographic review.',
     ],
     atlases: 'Atlases and licences',
     cite: 'Citing',

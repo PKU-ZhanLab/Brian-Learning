@@ -1,0 +1,1552 @@
+{
+  "articles": [
+    {
+      "pmid": "20171926",
+      "year": 2010,
+      "doi": "10.1016/j.tics.2010.01.004",
+      "title": "The multiple-demand (MD) system of the primate brain: mental programs for intelligent behaviour",
+      "journal": "Trends Cogn Sci",
+      "authors": "Duncan J",
+      "volume": "14",
+      "pages": "172-179",
+      "review": true,
+      "topics": [
+        "control"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "跨任务的额顶活动提示，多需求系统能随目标调整当前处理的任务步骤。",
+        "en": "Frontal and parietal regions recruited across tasks may help organize the steps needed for a goal."
+      },
+      "limits": {
+        "zh": "多需求系统的边界不能沿额上回脑沟直接划定。",
+        "en": "Gyral boundaries cannot delineate the multiple-demand system."
+      },
+      "population": {
+        "zh": "灵长类研究综述",
+        "en": "Primate studies"
+      },
+      "structures": [
+        "superior-frontal-l",
+        "superior-frontal-r",
+        "rostral-middle-frontal-l",
+        "rostral-middle-frontal-r",
+        "caudal-middle-frontal-l",
+        "caudal-middle-frontal-r"
+      ]
+    },
+    {
+      "pmid": "23587692",
+      "year": 2013,
+      "doi": "10.1016/j.neuroimage.2013.04.011",
+      "title": "Subregions of the human superior frontal gyrus and their connections",
+      "journal": "Neuroimage",
+      "authors": "Li W, Qin W, Liu H, et al.",
+      "volume": "78",
+      "pages": "46-58",
+      "review": false,
+      "topics": [
+        "control"
+      ],
+      "modalities": [
+        "diffusion-MRI",
+        "fMRI"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "作者依据连接把额上回分成前内侧、背外侧和后部，后部与感觉运动区的联系更突出。",
+        "en": "Connectivity separated anteromedial, dorsolateral and posterior sectors. The posterior sector showed stronger links to sensorimotor regions."
+      },
+      "limits": {
+        "zh": "该研究的三个分区没有逐体素配准到本站的 DK 标签。",
+        "en": "These subdivisions have not been registered voxel by voxel to the DK label used here."
+      },
+      "population": {
+        "zh": "人脑扩散成像与静息态功能连接",
+        "en": "Human diffusion imaging and resting-state functional connectivity"
+      },
+      "structures": [
+        "superior-frontal-l",
+        "superior-frontal-r"
+      ]
+    },
+    {
+      "pmid": "28715955",
+      "year": 2017,
+      "doi": "10.1146/annurev-vision-102016-061214",
+      "title": "The Functional Neuroanatomy of Human Face Perception",
+      "journal": "Annu Rev Vis Sci",
+      "authors": "Grill-Spector K, Weiner KS, Kay K, Gomez J",
+      "volume": "3",
+      "pages": "167-196",
+      "review": true,
+      "topics": [
+        "face",
+        "visual"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "面孔选择区在腹侧视觉通路中形成网络。局部组织、白质连接与感受野提供不同层面的解释。",
+        "en": "Face-selective patches form a ventral visual network. Tissue structure, connections and receptive fields describe different aspects of its organization."
+      },
+      "limits": {
+        "zh": "梭状回内只有部分区域具有面孔选择性。",
+        "en": "Only parts of the fusiform gyrus are face-selective."
+      },
+      "population": {
+        "zh": "人类视觉成像研究综述",
+        "en": "Human visual neuroimaging studies"
+      },
+      "structures": [
+        "fusiform-l",
+        "fusiform-r",
+        "inferior-temporal-l",
+        "inferior-temporal-r",
+        "lateral-occipital-l",
+        "lateral-occipital-r"
+      ]
+    },
+    {
+      "pmid": "28575666",
+      "year": 2017,
+      "doi": "10.1016/j.cell.2017.05.011",
+      "title": "The Code for Facial Identity in the Primate Brain",
+      "journal": "Cell",
+      "authors": "Chang L, Tsao DY",
+      "volume": "169",
+      "pages": "1013-1028.e14",
+      "review": false,
+      "topics": [
+        "face",
+        "visual"
+      ],
+      "modalities": [
+        "single-unit",
+        "computational"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "猕猴面孔细胞对面孔特征空间中不同方向的投影敏感，群体响应可以用于重建面孔。",
+        "en": "Macaque face cells tracked projections onto feature axes. Population responses allowed the researchers to reconstruct faces."
+      },
+      "limits": {
+        "zh": "猕猴细胞的编码模型不能直接定位人类 FFA，也不能等同于人类 fMRI 解码。",
+        "en": "A macaque cell model neither localizes human FFA nor measures human fMRI decoding."
+      },
+      "population": {
+        "zh": "猕猴面孔斑块的单细胞记录",
+        "en": "Single-cell recordings in macaque face patches"
+      },
+      "structures": [
+        "fusiform-l",
+        "fusiform-r",
+        "inferior-temporal-l",
+        "inferior-temporal-r"
+      ]
+    },
+    {
+      "pmid": "23597720",
+      "year": 2013,
+      "doi": "10.1016/j.tics.2013.03.005",
+      "title": "Long-axis specialization of the human hippocampus",
+      "journal": "Trends Cogn Sci",
+      "authors": "Poppenk J, Evensmoen HR, Moscovitch M, Nadel L",
+      "volume": "17",
+      "pages": "230-240",
+      "review": true,
+      "topics": [
+        "memory",
+        "spatial"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "作者提出，沿海马前后轴的连接和亚区构成差异，可能使两端偏向不同的记忆计算。",
+        "en": "Connectivity and subfield variation along the hippocampus may bias anterior and posterior regions toward different memory computations."
+      },
+      "limits": {
+        "zh": "这是长轴分工的理论框架。完整海马掩膜无法验证某一段的计算。",
+        "en": "This is a proposed division of labour. A whole-hippocampus mask cannot test a segment-specific computation."
+      },
+      "population": {
+        "zh": "人类与动物海马研究综述",
+        "en": "Human and animal hippocampal studies"
+      },
+      "structures": [
+        "hippocampus-l",
+        "hippocampus-r",
+        "entorhinal-l",
+        "entorhinal-r"
+      ]
+    },
+    {
+      "pmid": "10716738",
+      "year": 2000,
+      "doi": "10.1073/pnas.070039597",
+      "title": "Navigation-related structural change in the hippocampi of taxi drivers",
+      "journal": "Proc Natl Acad Sci U S A",
+      "authors": "Maguire EA, Gadian DG, Johnsrude IS, et al.",
+      "volume": "97",
+      "pages": "4398-4403",
+      "review": false,
+      "topics": [
+        "memory",
+        "spatial",
+        "learning"
+      ],
+      "modalities": [
+        "structural-MRI"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "伦敦出租车司机和对照组的海马体积差异随位置变化。司机组后部较大，对照组在较前方区域较大。",
+        "en": "London taxi drivers had larger posterior hippocampal regions, while controls had larger regions farther anteriorly."
+      },
+      "limits": {
+        "zh": "横断面组间差异无法确定驾驶训练是否导致了变化。",
+        "en": "The cross-sectional design cannot establish that navigation training caused the differences."
+      },
+      "population": {
+        "zh": "伦敦持证出租车司机及未驾驶出租车的对照者",
+        "en": "Licensed London taxi drivers and non-taxi-driving controls"
+      },
+      "structures": [
+        "hippocampus-l",
+        "hippocampus-r"
+      ]
+    },
+    {
+      "pmid": "10845069",
+      "year": 2000,
+      "doi": "10.1146/annurev.neuro.23.1.393",
+      "title": "Plasticity and primary motor cortex",
+      "journal": "Annu Rev Neurosci",
+      "authors": "Sanes JN, Donoghue JP",
+      "volume": "23",
+      "pages": "393-415",
+      "review": true,
+      "topics": [
+        "motor",
+        "learning"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "运动技能学习和损伤后，初级运动皮层的表征与神经元响应都可能改变。",
+        "en": "Motor learning and injury can change representations and neuronal responses in primary motor cortex."
+      },
+      "limits": {
+        "zh": "多种物种与实验条件下的结果，不能用于预测个人的皮层重组。",
+        "en": "Evidence across species and tasks does not predict cortical reorganization in one person."
+      },
+      "population": {
+        "zh": "成年哺乳动物的神经记录与成像研究",
+        "en": "Neural recordings and imaging in adult mammals"
+      },
+      "structures": [
+        "precentral-l",
+        "precentral-r",
+        "paracentral-l",
+        "paracentral-r"
+      ]
+    },
+    {
+      "pmid": "37076628",
+      "year": 2023,
+      "doi": "10.1038/s41586-023-05964-2",
+      "title": "A somato-cognitive action network alternates with effector regions in motor cortex",
+      "journal": "Nature",
+      "authors": "Gordon EM, Chauvin RJ, Van AN, et al.",
+      "volume": "617",
+      "pages": "351-359",
+      "review": false,
+      "topics": [
+        "motor"
+      ],
+      "modalities": [
+        "fMRI"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "精细功能成像显示，足、手和口的运动区之间穿插着连接特征不同的区域，与动作协调有关。",
+        "en": "Precision fMRI identified intervening regions between foot, hand and mouth representations with distinct connectivity linked to coordinated action."
+      },
+      "limits": {
+        "zh": "群体中央前回标签不能界定单人的效应器区或其间的网络。",
+        "en": "A group precentral label does not resolve an individual’s effector zones or intervening networks."
+      },
+      "population": {
+        "zh": "人类精细功能成像和独立数据集",
+        "en": "Human precision fMRI and independent datasets"
+      },
+      "structures": [
+        "precentral-l",
+        "precentral-r",
+        "paracentral-l",
+        "paracentral-r"
+      ]
+    },
+    {
+      "pmid": "31492945",
+      "year": 2019,
+      "doi": "10.1038/s41583-019-0212-7",
+      "title": "The brain's default network: updated anatomy, physiology and evolving insights",
+      "journal": "Nat Rev Neurosci",
+      "authors": "Buckner RL, DiNicola LM",
+      "volume": "20",
+      "pages": "593-608",
+      "review": true,
+      "topics": [
+        "dmn",
+        "memory",
+        "social"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "个体高分辨率研究提示，传统默认网络内部包含多个相互交织的网络。记忆和社会推理涉及的部分可能不同。",
+        "en": "Individual mapping suggests interwoven networks within the conventional default network. Remembering and social reasoning may recruit different components."
+      },
+      "limits": {
+        "zh": "群体网络标签不足以区分相邻的个体子网络。",
+        "en": "A group network label cannot separate adjacent networks in an individual."
+      },
+      "population": {
+        "zh": "人类功能成像与比较解剖证据",
+        "en": "Human functional imaging and comparative anatomy"
+      },
+      "structures": [
+        "posterior-cingulate-l",
+        "posterior-cingulate-r",
+        "precuneus-l",
+        "precuneus-r",
+        "inferior-parietal-l",
+        "inferior-parietal-r",
+        "isthmus-cingulate-l",
+        "isthmus-cingulate-r"
+      ]
+    },
+    {
+      "pmid": "21653723",
+      "year": 2011,
+      "doi": "10.1152/jn.00338.2011",
+      "title": "The organization of the human cerebral cortex estimated by intrinsic functional connectivity",
+      "journal": "J Neurophysiol",
+      "authors": "Yeo BT, Krienen FM, Sepulcre J, et al.",
+      "volume": "106",
+      "pages": "1125-1165",
+      "review": false,
+      "topics": [
+        "dmn",
+        "anatomy",
+        "methods"
+      ],
+      "modalities": [
+        "fMRI"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "作者根据静息态信号的同步变化对大脑皮层聚类，得到不同粒度的功能网络划分。",
+        "en": "The authors clustered cortex using correlated resting activity and recovered functional networks at different resolutions."
+      },
+      "limits": {
+        "zh": "网络归属根据统计关联估计，不提供轴突传递方向。",
+        "en": "Statistical coupling does not specify axonal direction."
+      },
+      "population": {
+        "zh": "1,000 名受试者的静息态功能磁共振数据",
+        "en": "Resting-state fMRI from 1,000 participants"
+      },
+      "structures": [
+        "posterior-cingulate-l",
+        "posterior-cingulate-r",
+        "precuneus-l",
+        "precuneus-r",
+        "inferior-parietal-l",
+        "inferior-parietal-r"
+      ]
+    },
+    {
+      "pmid": "38609551",
+      "year": 2024,
+      "doi": "10.1038/s41583-024-00802-4",
+      "title": "The language network as a natural kind within the broader landscape of the human brain",
+      "journal": "Nat Rev Neurosci",
+      "authors": "Fedorenko E, Ivanova AA, Regev TI",
+      "volume": "25",
+      "pages": "289-312",
+      "review": true,
+      "topics": [
+        "language"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "左额叶和颞叶的核心语言网络支持词语提取和组合，并与处理感知、动作及其他任务需求的系统协作。",
+        "en": "A left frontal and temporal core supports word retrieval and combination while interacting with systems for perception, action and other demands."
+      },
+      "limits": {
+        "zh": "宏观解剖边界不能替代个体语言功能定位。",
+        "en": "Macroanatomy cannot replace an individual language localizer."
+      },
+      "population": {
+        "zh": "人类语言网络研究综述",
+        "en": "Studies of the human language network"
+      },
+      "structures": [
+        "pars-opercularis-l",
+        "pars-triangularis-l",
+        "superior-temporal-l",
+        "middle-temporal-l"
+      ]
+    },
+    {
+      "pmid": "21885736",
+      "year": 2011,
+      "doi": "10.1073/pnas.1112937108",
+      "title": "Functional specificity for high-level linguistic processing in the human brain",
+      "journal": "Proc Natl Acad Sci U S A",
+      "authors": "Fedorenko E, Behr MK, Kanwisher N",
+      "volume": "108",
+      "pages": "16428-16433",
+      "review": false,
+      "topics": [
+        "language",
+        "control"
+      ],
+      "modalities": [
+        "fMRI"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "先在个体内定位语言区，再测试算术、工作记忆、认知控制和音乐任务。这些任务在所选语言区引发的响应很小。",
+        "en": "After localizing language regions in each participant, the authors found little response there to arithmetic, working memory, cognitive control or music."
+      },
+      "limits": {
+        "zh": "结论取决于功能定位对比和测试任务，不能推广到整个额下回。",
+        "en": "The localizer and tested tasks constrain the result. It does not apply to the entire inferior frontal gyrus."
+      },
+      "population": {
+        "zh": "逐人定位语言区的功能磁共振研究",
+        "en": "Human fMRI with individual language localizers"
+      },
+      "structures": [
+        "pars-opercularis-l",
+        "pars-triangularis-l",
+        "middle-temporal-l"
+      ]
+    },
+    {
+      "pmid": "22524787",
+      "year": 2012,
+      "doi": "10.1146/annurev-neuro-062111-150525",
+      "title": "The attention system of the human brain: 20 years after",
+      "journal": "Annu Rev Neurosci",
+      "authors": "Petersen SE, Posner MI",
+      "volume": "35",
+      "pages": "73-89",
+      "review": true,
+      "topics": [
+        "attention",
+        "control"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "作者区分警觉、定向和执行控制，并讨论这些功能涉及的多个网络及其发育变化。",
+        "en": "The review distinguishes alerting, orienting and executive control and considers how their networks develop."
+      },
+      "limits": {
+        "zh": "这三项功能和背侧、腹侧网络属于不同划分层次。",
+        "en": "The three functions do not map one-to-one onto dorsal and ventral networks."
+      },
+      "population": {
+        "zh": "注意的行为、成像与发育研究",
+        "en": "Behavioural, imaging and developmental studies"
+      },
+      "structures": [
+        "superior-parietal-l",
+        "superior-parietal-r",
+        "inferior-parietal-l",
+        "inferior-parietal-r",
+        "caudal-middle-frontal-l",
+        "caudal-middle-frontal-r"
+      ]
+    },
+    {
+      "pmid": "16788060",
+      "year": 2006,
+      "doi": "10.1073/pnas.0604187103",
+      "title": "Spontaneous neuronal activity distinguishes human dorsal and ventral attention systems",
+      "journal": "Proc Natl Acad Sci U S A",
+      "authors": "Fox MD, Corbetta M, Snyder AZ, et al.",
+      "volume": "103",
+      "pages": "10046-10051",
+      "review": false,
+      "topics": [
+        "attention"
+      ],
+      "modalities": [
+        "fMRI"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "即使没有外部任务，静息态信号也能区分双侧背侧注意系统和偏右的腹侧注意系统。",
+        "en": "Spontaneous activity distinguished a bilateral dorsal system and a right-weighted ventral system even without an external task."
+      },
+      "limits": {
+        "zh": "静息态相关不能说明受试者在某一刻正在转移注意。",
+        "en": "Resting correlations do not identify when someone shifts attention."
+      },
+      "population": {
+        "zh": "人类无任务状态下的自发 BOLD 波动",
+        "en": "Spontaneous BOLD fluctuations in humans at rest"
+      },
+      "structures": [
+        "superior-parietal-l",
+        "superior-parietal-r",
+        "inferior-parietal-r",
+        "caudal-middle-frontal-l",
+        "caudal-middle-frontal-r"
+      ]
+    },
+    {
+      "pmid": "20959860",
+      "year": 2010,
+      "doi": "10.1038/nrn2920",
+      "title": "Emotion processing and the amygdala: from a 'low road' to 'many roads' of evaluating biological significance",
+      "journal": "Nat Rev Neurosci",
+      "authors": "Pessoa L, Adolphs R",
+      "volume": "11",
+      "pages": "773-783",
+      "review": true,
+      "topics": [
+        "limbic",
+        "visual"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "作者质疑单一快速皮层下通路的主导地位，提出杏仁核与皮层网络共同评估视觉刺激的生物学意义。",
+        "en": "The authors question the dominance of one subcortical route and discuss how the amygdala and cortex may jointly evaluate visual significance."
+      },
+      "limits": {
+        "zh": "多个通路的解释仍需按刺激与任务检验。",
+        "en": "The proposed roles of multiple routes depend on the stimuli and task."
+      },
+      "population": {
+        "zh": "情感视觉加工的解剖和生理证据",
+        "en": "Anatomical and physiological evidence on affective vision"
+      },
+      "structures": [
+        "amygdala-l",
+        "amygdala-r"
+      ]
+    },
+    {
+      "pmid": "19718036",
+      "year": 2009,
+      "doi": "10.1038/nn.2380",
+      "title": "Intact rapid detection of fearful faces in the absence of the amygdala",
+      "journal": "Nat Neurosci",
+      "authors": "Tsuchiya N, Moradi F, Felsen C, et al.",
+      "volume": "12",
+      "pages": "1224-1225",
+      "review": false,
+      "topics": [
+        "limbic",
+        "face"
+      ],
+      "modalities": [
+        "lesion",
+        "behavior"
+      ],
+      "type": {
+        "zh": "病灶研究",
+        "en": "Lesion study"
+      },
+      "summary": {
+        "zh": "一名双侧杏仁核损伤者难以识别面孔中的恐惧，但仍能快速检测到恐惧面孔。",
+        "en": "A person with bilateral amygdala damage had difficulty recognizing fear yet rapidly detected fearful faces."
+      },
+      "limits": {
+        "zh": "单例揭示两种任务可能分离，不能估计这种现象在群体中的比例。",
+        "en": "One case can reveal a dissociation but cannot estimate its prevalence."
+      },
+      "population": {
+        "zh": "一名双侧杏仁核完全损伤者",
+        "en": "One person with complete bilateral amygdala lesions"
+      },
+      "structures": [
+        "amygdala-l",
+        "amygdala-r"
+      ]
+    },
+    {
+      "pmid": "26505566",
+      "year": 2015,
+      "doi": "10.1038/nn.4134",
+      "title": "Measuring macroscopic brain connections in vivo",
+      "journal": "Nat Neurosci",
+      "authors": "Jbabdi S, Sotiropoulos SN, Haber SN, et al.",
+      "volume": "18",
+      "pages": "1546-1555",
+      "review": true,
+      "topics": [
+        "methods",
+        "anatomy"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "将活体成像与动物示踪研究对照，可以分清长程连接中哪些细节能被观测，哪些依赖模型。",
+        "en": "Comparing imaging with animal tracers helps separate observed features of long-range connections from model-dependent inferences."
+      },
+      "limits": {
+        "zh": "扩散成像不能逐条验证轴突走向和突触终点。",
+        "en": "Diffusion imaging cannot verify each axonal trajectory or synaptic endpoint."
+      },
+      "population": {
+        "zh": "人类活体成像与动物解剖示踪研究",
+        "en": "Human imaging and animal tracer evidence"
+      },
+      "structures": [
+        "corticospinal-l",
+        "corticospinal-r",
+        "uncinate-l",
+        "uncinate-r",
+        "superior-longitudinal-l",
+        "superior-longitudinal-r",
+        "inferior-longitudinal-l",
+        "inferior-longitudinal-r",
+        "inferior-fronto-occipital-l",
+        "inferior-fronto-occipital-r",
+        "corpus-callosum"
+      ]
+    },
+    {
+      "pmid": "29116093",
+      "year": 2017,
+      "doi": "10.1038/s41467-017-01285-x",
+      "title": "The challenge of mapping the human connectome based on diffusion tractography",
+      "journal": "Nat Commun",
+      "authors": "Maier-Hein KH, Neher PF, Houde JC, et al.",
+      "volume": "8",
+      "pages": "1349",
+      "review": false,
+      "topics": [
+        "methods",
+        "anatomy"
+      ],
+      "modalities": [
+        "diffusion-MRI",
+        "computational"
+      ],
+      "type": {
+        "zh": "原始研究",
+        "en": "Original study"
+      },
+      "summary": {
+        "zh": "20 个团队提交了 96 组重建。许多方法能找回大部分模拟束，也会产生大量并不存在的束。",
+        "en": "Across 96 submissions from 20 teams, many reconstructions recovered most simulated bundles while introducing numerous false bundles."
+      },
+      "limits": {
+        "zh": "模拟挑战中的错误率不能直接当作本站某条纤维束的错误率。",
+        "en": "Error rates on this phantom cannot be transferred to a specific atlas tract."
+      },
+      "population": {
+        "zh": "带已知纤维束的模拟人脑数据",
+        "en": "Simulated human brain with known tracts"
+      },
+      "structures": [
+        "corticospinal-l",
+        "corticospinal-r",
+        "uncinate-l",
+        "uncinate-r",
+        "superior-longitudinal-l",
+        "superior-longitudinal-r",
+        "inferior-longitudinal-l",
+        "inferior-longitudinal-r",
+        "inferior-fronto-occipital-l",
+        "inferior-fronto-occipital-r",
+        "corpus-callosum"
+      ]
+    },
+    {
+      "pmid": "16406760",
+      "year": 2006,
+      "doi": "10.1016/j.tics.2005.12.004",
+      "title": "Can cognitive processes be inferred from neuroimaging data?",
+      "journal": "Trends Cogn Sci",
+      "authors": "Poldrack RA",
+      "volume": "10",
+      "pages": "59-63",
+      "review": false,
+      "topics": [
+        "methods"
+      ],
+      "modalities": [
+        "computational"
+      ],
+      "type": {
+        "zh": "方法研究",
+        "en": "Methods study"
+      },
+      "summary": {
+        "zh": "由某处激活反推心理过程，证据强度取决于该区域响应的选择性和先验概率。",
+        "en": "Selectivity and prior probability determine how informative regional activity is about a mental process."
+      },
+      "limits": {
+        "zh": "单个位置报告过某任务的峰值，不能证明该任务正在发生。",
+        "en": "A peak reported for a task does not establish that the task is taking place."
+      },
+      "population": {
+        "zh": "基于 BrainMap 的贝叶斯方法讨论",
+        "en": "Bayesian analysis of BrainMap data"
+      },
+      "structures": []
+    },
+    {
+      "pmid": "21706013",
+      "year": 2011,
+      "doi": "10.1038/nmeth.1635",
+      "title": "Large-scale automated synthesis of human functional neuroimaging data",
+      "journal": "Nat Methods",
+      "authors": "Yarkoni T, Poldrack RA, Nichols TE, et al.",
+      "volume": "8",
+      "pages": "665-670",
+      "review": false,
+      "topics": [
+        "methods"
+      ],
+      "modalities": [
+        "computational"
+      ],
+      "type": {
+        "zh": "方法研究",
+        "en": "Methods study"
+      },
+      "summary": {
+        "zh": "作者把论文文本和坐标结合，构建可自动汇总大量研究的脑功能关联图。",
+        "en": "Combining terms with reported coordinates enabled automated synthesis of brain–behaviour associations across studies."
+      },
+      "limits": {
+        "zh": "词语关联受语料和自动提取影响。本站的区域词频榜没有逐项做多重比较校正。",
+        "en": "Associations depend on the corpus and extraction. The local ROI term ranking is uncorrected for multiple comparisons."
+      },
+      "population": {
+        "zh": "人类神经影像文献与报告坐标",
+        "en": "Published human neuroimaging studies and reported coordinates"
+      },
+      "structures": []
+    },
+    {
+      "pmid": "31958622",
+      "year": 2020,
+      "doi": "10.1016/j.conb.2019.12.007",
+      "title": "The neural mechanisms of face processing: cells, areas, networks, and models",
+      "journal": "Curr Opin Neurobiol",
+      "authors": "Freiwald WA",
+      "volume": "60",
+      "pages": "184-191",
+      "review": true,
+      "topics": [
+        "face",
+        "visual"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "综述把猕猴单细胞调谐、面孔斑块间的表征变化和反馈连接放在同一个框架中。",
+        "en": "The review relates macaque cell tuning to transformations and feedback between face patches."
+      },
+      "limits": {
+        "zh": "跨物种对照需要独立的功能和解剖依据。",
+        "en": "Cross-species correspondence requires independent functional and anatomical evidence."
+      },
+      "population": {
+        "zh": "以猕猴面孔加工研究为主",
+        "en": "Primarily macaque face processing"
+      },
+      "structures": [
+        "fusiform-l",
+        "fusiform-r",
+        "inferior-temporal-l",
+        "inferior-temporal-r"
+      ]
+    },
+    {
+      "pmid": "41061168",
+      "year": 2026,
+      "doi": "10.1146/annurev-psych-032825-032920",
+      "title": "Dense Phenotyping of Human Brain Network Organization Using Precision fMRI",
+      "journal": "Annu Rev Psychol",
+      "authors": "Gratton C, Braga RM",
+      "volume": "77",
+      "pages": "619-647",
+      "review": true,
+      "topics": [
+        "methods",
+        "dmn"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "反复扫描同一个人能揭示群体平均掩盖的网络细节，也有助于区分个体变异与测量噪声。",
+        "en": "Repeated scanning reveals network features obscured by averaging and helps distinguish individual variation from measurement noise."
+      },
+      "limits": {
+        "zh": "本应用展示群体图谱，无法据此恢复个体边界。",
+        "en": "Group atlases in this app cannot reconstruct individual boundaries."
+      },
+      "population": {
+        "zh": "人类精细功能磁共振研究综述",
+        "en": "Human precision fMRI studies"
+      },
+      "structures": [
+        "posterior-cingulate-l",
+        "posterior-cingulate-r",
+        "precuneus-l",
+        "precuneus-r",
+        "superior-frontal-l",
+        "superior-frontal-r"
+      ]
+    },
+    {
+      "pmid": "41083134",
+      "year": 2025,
+      "doi": "10.1016/j.neubiorev.2025.106417",
+      "title": "The cognitive neuroscience of memory representations",
+      "journal": "Neurosci Biobehav Rev",
+      "authors": "Rugg MD, Renoult L",
+      "volume": "179",
+      "pages": "106417",
+      "review": true,
+      "topics": [
+        "memory"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "情景记忆的提取可能结合过去经历的痕迹、已有知识和当前情境。作者从海马与皮层活动模式的再现解释这种联系。",
+        "en": "The review describes how hippocampal and cortical reinstatement may connect a past experience to recall shaped by prior knowledge and context."
+      },
+      "limits": {
+        "zh": "记忆表征的机制解释不能从一个海马峰值直接推断。",
+        "en": "A hippocampal peak alone cannot identify a mechanism of reinstatement."
+      },
+      "population": {
+        "zh": "情景记忆的理论与实证研究",
+        "en": "Theoretical and empirical work on episodic memory"
+      },
+      "structures": [
+        "hippocampus-l",
+        "hippocampus-r"
+      ]
+    },
+    {
+      "pmid": "22153367",
+      "year": 2011,
+      "doi": "10.1016/j.neuron.2011.11.001",
+      "title": "Inferring mental states from neuroimaging data: from reverse inference to large-scale decoding",
+      "journal": "Neuron",
+      "authors": "Poldrack RA",
+      "volume": "72",
+      "pages": "692-697",
+      "review": false,
+      "topics": [
+        "methods"
+      ],
+      "modalities": [
+        "computational"
+      ],
+      "type": {
+        "zh": "观点",
+        "en": "Perspective"
+      },
+      "summary": {
+        "zh": "文章讨论如何把由激活猜测心理状态的直觉，改写成可以验证预测能力的解码问题。",
+        "en": "The perspective reframes intuitive inferences about mental states as predictions whose accuracy can be tested."
+      },
+      "limits": {
+        "zh": "预测有效与因果机制成立是两个问题。",
+        "en": "Prediction accuracy and causal mechanism are separate questions."
+      },
+      "population": {
+        "zh": "神经影像与解码方法观点文章",
+        "en": "Perspective on neuroimaging and decoding"
+      },
+      "structures": []
+    },
+    {
+      "pmid": "25251486",
+      "year": 2015,
+      "doi": "10.1146/annurev-psych-010814-015031",
+      "title": "The cognitive neuroscience of working memory",
+      "journal": "Annu Rev Psychol",
+      "authors": "D'Esposito M, Postle BR",
+      "volume": "66",
+      "pages": "115-142",
+      "review": true,
+      "topics": [
+        "memory",
+        "control"
+      ],
+      "modalities": [
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "summary": {
+        "zh": "工作记忆可以借助参与感知和动作的表征。前额叶参与在相互竞争的信息与规则之间进行选择。",
+        "en": "Working memory can recruit perceptual and motor representations. Prefrontal control helps select between competing representations and rules."
+      },
+      "limits": {
+        "zh": "该模型讨论多种前额叶回路，不能单独证明右额上回存储工作记忆。",
+        "en": "The model involves multiple prefrontal circuits. It does not localize storage to the right superior frontal gyrus."
+      },
+      "population": {
+        "zh": "工作记忆的认知与神经影像研究",
+        "en": "Cognitive and neuroimaging studies of working memory"
+      },
+      "structures": [
+        "superior-frontal-l",
+        "superior-frontal-r",
+        "rostral-middle-frontal-l",
+        "rostral-middle-frontal-r",
+        "superior-parietal-l",
+        "superior-parietal-r"
+      ]
+    },
+    {
+      "pmid": "22178808",
+      "year": 2012,
+      "doi": "10.1016/j.neuroimage.2011.11.050",
+      "title": "Modelling neural correlates of working memory: a coordinate-based meta-analysis",
+      "journal": "Neuroimage",
+      "authors": "Rottschy C, Langner R, Dogan I, Reetz K, Laird AR, Schulz JB, Fox PT, Eickhoff SB",
+      "volume": "60",
+      "pages": "830-846",
+      "review": false,
+      "topics": [
+        "memory",
+        "control"
+      ],
+      "modalities": [
+        "fMRI",
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "荟萃分析",
+        "en": "Meta-analysis"
+      },
+      "summary": {
+        "zh": "多类工作记忆任务涉及双侧额顶网络。任务、材料和负荷改变了参与区域的组合。",
+        "en": "A bilateral frontoparietal network recurred across working memory tasks, with differences by paradigm, material and load."
+      },
+      "limits": {
+        "zh": "汇总实验的坐标一致性不能替代个体功能定位。",
+        "en": "Agreement across experiments does not localize a region in an individual."
+      },
+      "population": {
+        "zh": "健康受试者的 189 个功能磁共振实验",
+        "en": "189 fMRI experiments in healthy participants"
+      },
+      "structures": [
+        "superior-frontal-l",
+        "superior-frontal-r",
+        "rostral-middle-frontal-l",
+        "rostral-middle-frontal-r",
+        "superior-parietal-l",
+        "superior-parietal-r"
+      ]
+    },
+    {
+      "pmid": "15846822",
+      "year": 2005,
+      "doi": "10.1002/hbm.20131",
+      "title": "N-back working memory paradigm: a meta-analysis of normative functional neuroimaging studies",
+      "journal": "Hum Brain Mapp",
+      "authors": "Owen AM, McMillan KM, Laird AR, Bullmore E",
+      "volume": "25",
+      "pages": "46-59",
+      "review": false,
+      "topics": [
+        "memory",
+        "control"
+      ],
+      "modalities": [
+        "fMRI",
+        "review-mixed"
+      ],
+      "type": {
+        "zh": "荟萃分析",
+        "en": "Meta-analysis"
+      },
+      "summary": {
+        "zh": "不同 n-back 变式在额顶区域有共同的激活模式，也有随材料和监控目标而变化的部分。",
+        "en": "Different n-back variants shared a frontoparietal pattern but also differed by material and monitoring demands."
+      },
+      "limits": {
+        "zh": "原分析使用 Talairach 坐标。此条目只提供阅读，不向当前空间投影。",
+        "en": "The analysis used Talairach coordinates. This reading adds no coordinates to the atlas."
+      },
+      "population": {
+        "zh": "24 项 n-back 研究的 668 组坐标",
+        "en": "668 sets of coordinates from 24 n-back studies"
+      },
+      "structures": [
+        "superior-frontal-l",
+        "superior-frontal-r",
+        "rostral-middle-frontal-l",
+        "rostral-middle-frontal-r",
+        "superior-parietal-l",
+        "superior-parietal-r"
+      ]
+    },
+    {
+      "pmid": "27437579",
+      "year": 2016,
+      "doi": "10.1038/nature18933",
+      "title": "A multi-modal parcellation of human cerebral cortex",
+      "journal": "Nature",
+      "authors": "Glasser MF, Coalson TS, Robinson EC, et al.",
+      "volume": "536",
+      "pages": "171-178",
+      "review": false,
+      "topics": [
+        "anatomy",
+        "methods"
+      ],
+      "modalities": [
+        "structural-MRI",
+        "fMRI"
+      ],
+      "type": {
+        "zh": "图谱构建",
+        "en": "Atlas construction"
+      },
+      "summary": {
+        "zh": "HCP-MMP1.0 综合皮层结构、功能、连接和拓扑特征，在每侧半球划分 180 区。",
+        "en": "HCP-MMP1.0 combines architecture, function, connectivity and topography to delineate 180 areas per hemisphere."
+      },
+      "limits": {
+        "zh": "仅收录论文。本站未提供 HCP-MMP1.0 图层，不能用 DK 或 Schaefer 标签代替。",
+        "en": "Reading only. HCP-MMP1.0 is not an available layer. DK and Schaefer labels are not substitutes."
+      },
+      "population": {
+        "zh": "210 名健康青年组成的群体平均数据用于划分",
+        "en": "Parcellation based on a group average of 210 healthy young adults"
+      },
+      "structures": []
+    },
+    {
+      "pmid": "23227001",
+      "year": 2012,
+      "doi": "10.3389/fnins.2012.00171",
+      "title": "101 labeled brain images and a consistent human cortical labeling protocol",
+      "journal": "Front Neurosci",
+      "authors": "Klein A, Tourville J",
+      "volume": "6",
+      "pages": "171",
+      "review": false,
+      "topics": [
+        "anatomy",
+        "methods"
+      ],
+      "modalities": [
+        "structural-MRI"
+      ],
+      "type": {
+        "zh": "图谱构建",
+        "en": "Atlas construction"
+      },
+      "summary": {
+        "zh": "DKT 依据较稳定的解剖标志制定皮层标注规则，配套 Mindboggle-101 数据集。",
+        "en": "DKT uses anatomical landmarks to define a cortical labelling protocol for Mindboggle-101."
+      },
+      "limits": {
+        "zh": "此处介绍 DKT 的方法。本站的 DK 图层使用另一套标注规则。",
+        "en": "DKT is included as reading only. The DK layer uses a separate protocol."
+      },
+      "population": {
+        "zh": "101 名健康参与者的磁共振图像",
+        "en": "MR images of 101 healthy participants"
+      },
+      "structures": []
+    },
+    {
+      "pmid": "20547229",
+      "year": 2010,
+      "doi": "10.1016/j.neuroimage.2010.06.010",
+      "title": "Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+      "journal": "Neuroimage",
+      "authors": "Destrieux C, Fischl B, Dale A, Halgren E",
+      "volume": "53",
+      "pages": "1-15",
+      "review": false,
+      "topics": [
+        "anatomy",
+        "methods"
+      ],
+      "modalities": [
+        "structural-MRI"
+      ],
+      "type": {
+        "zh": "图谱构建",
+        "en": "Atlas construction"
+      },
+      "summary": {
+        "zh": "Destrieux 图谱先区分脑沟与脑回，再依据标准解剖命名细分，每侧有 74 个标签。",
+        "en": "The Destrieux atlas separates sulci and gyri before subdividing the surface into 74 labels per hemisphere."
+      },
+      "limits": {
+        "zh": "FreeSurfer 提供该分区。本站只有方法文献，没有导入 aparc.a2009s 标签。",
+        "en": "FreeSurfer provides this scheme. Only the paper is included here, without an aparc.a2009s layer."
+      },
+      "population": {
+        "zh": "人类皮层表面重建与人工标注",
+        "en": "Human cortical surface reconstructions and manual labelling"
+      },
+      "structures": []
+    }
+  ],
+  "guides": [
+    {
+      "id": "frontal",
+      "name": {
+        "zh": "额上回与认知控制",
+        "en": "Frontal control"
+      },
+      "question": {
+        "zh": "额上回为什么同时与运动和工作记忆有关？",
+        "en": "Why does the superior frontal gyrus appear in both movement and working memory?"
+      },
+      "focus": {
+        "zh": "先分清网络和脑回，再对照连接分区与左侧病灶。右侧只能借鉴病灶证据。",
+        "en": "Compare network and gyral boundaries with connectivity subdivisions. The lesion study concerns the left hemisphere only."
+      },
+      "target": "superior-frontal-r",
+      "structures": [
+        "superior-frontal-l",
+        "superior-frontal-r",
+        "caudal-middle-frontal-l",
+        "caudal-middle-frontal-r",
+        "rostral-middle-frontal-l",
+        "rostral-middle-frontal-r"
+      ],
+      "readings": [
+        "pm20171926",
+        "pm23587692",
+        "dubois2006",
+        "pm41061168"
+      ],
+      "keywords": "工作记忆 前额叶 额顶 多需求 MD executive working memory SFG"
+    },
+    {
+      "id": "faces",
+      "name": {
+        "zh": "面孔与梭状回",
+        "en": "Face perception"
+      },
+      "question": {
+        "zh": "梭状回里哪些区域对面孔有选择性？",
+        "en": "Which parts of the fusiform gyrus are face-selective?"
+      },
+      "focus": {
+        "zh": "比较人类功能定位和电刺激，再看猕猴单细胞。脑区的选择性、干预效应和细胞编码回答不同问题。",
+        "en": "Compare human localization and stimulation with macaque recordings. Selectivity, a perturbation effect and a cellular code answer different questions."
+      },
+      "target": "fusiform-r",
+      "structures": [
+        "fusiform-l",
+        "fusiform-r",
+        "inferior-temporal-l",
+        "inferior-temporal-r",
+        "lateral-occipital-l",
+        "lateral-occipital-r"
+      ],
+      "readings": [
+        "pm28715955",
+        "kanwisher1997",
+        "parvizi2012",
+        "pm31958622",
+        "pm28575666",
+        "gauthier2000"
+      ],
+      "keywords": "面孔 人脸 面部 视觉 专长 身份 识别 face recognition identity FFA fusiform"
+    },
+    {
+      "id": "memory",
+      "name": {
+        "zh": "海马与记忆",
+        "en": "Hippocampal memory"
+      },
+      "question": {
+        "zh": "海马的前后部承担同一种记忆功能吗？",
+        "en": "Do anterior and posterior hippocampus play the same role?"
+      },
+      "focus": {
+        "zh": "从长轴分工的假说出发，比较导航经验与体积的相关性和病灶后的记忆障碍。",
+        "en": "Compare a hypothesis about the long axis with navigation-related structural differences and memory impairment after surgery."
+      },
+      "target": "hippocampus-r",
+      "structures": [
+        "hippocampus-l",
+        "hippocampus-r",
+        "entorhinal-l",
+        "entorhinal-r"
+      ],
+      "readings": [
+        "pm23597720",
+        "pm10716738",
+        "scoville1957",
+        "pm41083134"
+      ],
+      "keywords": "空间导航 情景记忆 memory navigation hippocampus"
+    },
+    {
+      "id": "motor",
+      "name": {
+        "zh": "运动皮层",
+        "en": "Motor cortex"
+      },
+      "question": {
+        "zh": "运动皮层的身体地图是连续的吗？",
+        "en": "Is the body map continuous in motor cortex?"
+      },
+      "focus": {
+        "zh": "对照经典术中刺激和精细功能成像，观察不同方法怎样改变身体地图的解读。",
+        "en": "Compare intraoperative stimulation with precision fMRI to see what each method reveals about the body map."
+      },
+      "target": "precentral-l",
+      "structures": [
+        "precentral-l",
+        "precentral-r",
+        "paracentral-l",
+        "paracentral-r"
+      ],
+      "readings": [
+        "pm10845069",
+        "penfield1937",
+        "pm37076628",
+        "geyer1996"
+      ],
+      "keywords": "中央前回 运动 M1 motor precentral"
+    },
+    {
+      "id": "default",
+      "name": {
+        "zh": "默认模式网络",
+        "en": "Default network"
+      },
+      "question": {
+        "zh": "群体默认网络能代表一个人吗？",
+        "en": "How well does a group default network describe one person?"
+      },
+      "focus": {
+        "zh": "先看默认网络的更新，再比较群体聚类与个体精细成像。注意分区粒度。",
+        "en": "Compare whole-group clustering with dense sampling of individuals. Pay attention to spatial resolution."
+      },
+      "target": "posterior-cingulate-l",
+      "structures": [
+        "posterior-cingulate-l",
+        "posterior-cingulate-r",
+        "precuneus-l",
+        "precuneus-r",
+        "isthmus-cingulate-l",
+        "isthmus-cingulate-r"
+      ],
+      "readings": [
+        "pm31492945",
+        "pm21653723",
+        "pm41061168",
+        "raichle2001"
+      ],
+      "keywords": "默认模式 静息态 DMN default mode network Yeo"
+    },
+    {
+      "id": "language",
+      "name": {
+        "zh": "语言网络",
+        "en": "Language"
+      },
+      "question": {
+        "zh": "左额下回的活动都与语言有关吗？",
+        "en": "Is every left inferior frontal response about language?"
+      },
+      "focus": {
+        "zh": "先读核心语言网络的定义，再看逐人定位和经典病例各能限定到哪一层。",
+        "en": "Compare how individual functional localization and historical lesions constrain the language network."
+      },
+      "target": "pars-opercularis-l",
+      "structures": [
+        "pars-opercularis-l",
+        "pars-triangularis-l",
+        "middle-temporal-l",
+        "superior-temporal-l"
+      ],
+      "readings": [
+        "pm38609551",
+        "pm21885736",
+        "dronkers2007",
+        "hickok2007"
+      ],
+      "keywords": "语言 言语 布罗卡 language speech Broca"
+    },
+    {
+      "id": "attention",
+      "name": {
+        "zh": "空间注意",
+        "en": "Spatial attention"
+      },
+      "question": {
+        "zh": "没有任务时还能分出注意网络吗？",
+        "en": "Can we distinguish attention networks at rest?"
+      },
+      "focus": {
+        "zh": "先看定向和执行控制，再对比自发信号与眼动任务。",
+        "en": "Compare orienting and executive control, then contrast spontaneous signals with eye-movement tasks."
+      },
+      "target": "superior-parietal-r",
+      "structures": [
+        "superior-parietal-l",
+        "superior-parietal-r",
+        "inferior-parietal-l",
+        "inferior-parietal-r"
+      ],
+      "readings": [
+        "pm22524787",
+        "pm16788060",
+        "corbetta1998",
+        "corbetta2002"
+      ],
+      "keywords": "注意 顶叶 背侧 腹侧 attention orienting"
+    },
+    {
+      "id": "emotion",
+      "name": {
+        "zh": "杏仁核与情绪",
+        "en": "Emotion"
+      },
+      "question": {
+        "zh": "快速发现恐惧面孔等于认出恐惧吗？",
+        "en": "Does detecting a fearful face mean recognizing fear?"
+      },
+      "focus": {
+        "zh": "对比识别与快速检测的任务要求。两份病例报告不能直接当成两组独立样本。",
+        "en": "Compare recognition with rapid detection. Do not assume these case reports represent independent samples."
+      },
+      "target": "amygdala-r",
+      "structures": [
+        "amygdala-l",
+        "amygdala-r"
+      ],
+      "readings": [
+        "pm20959860",
+        "adolphs1994",
+        "pm19718036"
+      ],
+      "keywords": "情绪 恐惧 杏仁核 fear emotion amygdala"
+    },
+    {
+      "id": "tracts",
+      "name": {
+        "zh": "白质与纤维追踪",
+        "en": "Tractography"
+      },
+      "question": {
+        "zh": "追踪得到的纤维束有多可靠？",
+        "en": "How reliable is a reconstructed tract?"
+      },
+      "focus": {
+        "zh": "先看活体测量的局限，再用带已知答案的模拟挑战检验追踪方法。",
+        "en": "Start with the limits of in vivo mapping and test them against a simulation with known connections."
+      },
+      "target": "corticospinal-l",
+      "structures": [
+        "corticospinal-l",
+        "corticospinal-r",
+        "uncinate-l",
+        "uncinate-r",
+        "superior-longitudinal-l",
+        "superior-longitudinal-r",
+        "inferior-longitudinal-l",
+        "inferior-longitudinal-r",
+        "inferior-fronto-occipital-l",
+        "inferior-fronto-occipital-r",
+        "corpus-callosum"
+      ],
+      "readings": [
+        "pm26505566",
+        "pm29116093",
+        "wandell2016",
+        "lemon2008"
+      ],
+      "keywords": "白质 纤维束 弥散 扩散 追踪 DTI tractography white matter"
+    },
+    {
+      "id": "inference",
+      "name": {
+        "zh": "如何读功能词",
+        "en": "Reverse inference"
+      },
+      "question": {
+        "zh": "从一个峰值能推断心理活动吗？",
+        "en": "Can a peak identify a mental process?"
+      },
+      "focus": {
+        "zh": "先理解选择性和先验概率，再核对自动文本关联与真正的样本外预测有什么区别。",
+        "en": "Consider selectivity and prior probability, then distinguish text associations from out-of-sample predictions."
+      },
+      "target": "",
+      "structures": [],
+      "readings": [
+        "pm16406760",
+        "pm21706013",
+        "pm22153367"
+      ],
+      "keywords": "反向推断 逆向推断 元分析 解码 Neurosynth Poldrack decoding reverse inference"
+    },
+    {
+      "id": "working",
+      "name": {
+        "zh": "工作记忆",
+        "en": "Working memory"
+      },
+      "question": {
+        "zh": "工作记忆任务为什么常涉及额顶网络？",
+        "en": "Why do working memory tasks recruit frontal and parietal regions?"
+      },
+      "focus": {
+        "zh": "先区分维持内容与控制规则，再比较 n-back 和跨任务的荟萃分析。两篇分析可能包含相同实验。",
+        "en": "Separate stored information from control and compare n-back with broader meta-analyses. Their inputs may overlap."
+      },
+      "target": "superior-frontal-r",
+      "structures": [
+        "superior-frontal-l",
+        "superior-frontal-r",
+        "rostral-middle-frontal-l",
+        "rostral-middle-frontal-r",
+        "superior-parietal-l",
+        "superior-parietal-r"
+      ],
+      "readings": [
+        "pm25251486",
+        "pm15846822",
+        "pm22178808",
+        "dubois2006"
+      ],
+      "keywords": "working memory n-back 工作记忆 负荷 额顶网络"
+    },
+    {
+      "id": "parcellation",
+      "name": {
+        "zh": "皮层图谱",
+        "en": "Cortical atlases"
+      },
+      "question": {
+        "zh": "FreeSurfer 和 HCP 怎样划分皮层？",
+        "en": "How do FreeSurfer and HCP parcellate cortex?"
+      },
+      "focus": {
+        "zh": "当前可在脑上查看 DK。Destrieux、DKT 和 HCP-MMP1.0 只收录了论文。比较脑沟与脑回边界、解剖协议和多模态证据。",
+        "en": "The DK layer is available. Destrieux, DKT and HCP-MMP1.0 are readings only. Compare gyral boundaries, anatomical rules and multimodal evidence."
+      },
+      "target": "",
+      "structures": [],
+      "readings": [
+        "desikan2006",
+        "pm20547229",
+        "pm27437579",
+        "pm23227001"
+      ],
+      "keywords": "DK DKT Destrieux Glasser FreeSurfer HCP MMP1.0 aparc a2009s 解剖 皮层图谱"
+    }
+  ]
+}

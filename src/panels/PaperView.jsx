@@ -139,8 +139,9 @@ export default function PaperView({pmid}) {
       <h2 className="focus-title">{paper.title}</h2>
       <p className="paper-authors">{paper.authors}</p>
       <p className="paper-links">
-        <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/`} target="_blank" rel="noreferrer">
-          PubMed {paper.pmid}
+        <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pubmedId || paper.pmid}/`} target="_blank" rel="noreferrer">
+          PubMed {paper.pubmedId || paper.pmid}
+          {paper.pubmedId !== paper.pmid ? ' · Neurosynth ' + paper.pmid : ''}
         </a>
         {paper.doi && (
           <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noreferrer">

@@ -3,7 +3,7 @@
 //
 //   node scripts/v5/build_curated.mjs
 //
-// Source of truth: data-sources/curated-v4/. Nothing is rewritten here; the
+// Sources: data-sources/curated-v4 and data-sources/v5/reading.json. The
 // script only reshapes, pairs Chinese with English, and links structures to
 // atlas labels.
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -182,9 +182,36 @@ for (const debate of debates) {
   }
 }
 
+// New readings link to anatomy for study only. They do not add a single
+// coordinate to Neurosynth or change a reference mask.
+const reading = JSON.parse(readFileSync(join(root, 'data-sources/v5/reading.json'), 'utf8'));
+for (const item of reading.articles) {
+  const {pmid, type, topics, modalities, structures: sites, limits, population, review, ...citation} = item;
+  const id = 'pm' + pmid;
+  if (
+    Object.values(references).some(r => String(r.pmid) === pmid || r.doi?.toLowerCase() === citation.doi.toLowerCase())
+  )
+    throw new Error('Duplicate reading ' + pmid);
+  references[id] = {...citation, pmid, url: 'https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/'};
+  papers.push({
+    id,
+    ref: id,
+    type,
+    topics,
+    modalities,
+    population,
+    limits,
+    strength: pair('主题阅读', 'Background reading'),
+    regions: sites.map(structure => ({structure, relation: 'reading', direct: false, limits})),
+  });
+}
+const impact = JSON.parse(readFileSync(join(root, 'data-sources/v5/citations.json'), 'utf8'));
+for (const ref of Object.values(references)) ref.cited = impact.counts[ref.pmid] ?? null;
 const curated = {
+  citationDate: impact.date,
   schema: 'neuroatlas-curated-v5',
-  source: 'data-sources/curated-v4 (NeuroAtlas 4.x editorial content)',
+  source: 'data-sources/curated-v4 + data-sources/v5/reading.json',
+  guides: reading.guides,
   structures,
   papers,
   references,

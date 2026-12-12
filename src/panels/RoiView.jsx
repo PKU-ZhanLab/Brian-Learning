@@ -162,7 +162,7 @@ export default function RoiView({children}) {
           ) : (
             <>
               {tab === 'function' && <FunctionTab roi={roi} />}
-              {tab === 'papers' && <PapersTab roi={roi} />}
+              {tab === 'papers' && <PapersTab key={roi.key} roi={roi} />}
               {tab === 'overlap' && <OverlapTab roi={roi} />}
               {tab === 'notes' && <NotesTab roi={roi} />}
             </>

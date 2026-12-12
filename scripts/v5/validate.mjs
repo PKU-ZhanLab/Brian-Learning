@@ -96,7 +96,57 @@ for (const include of [false, true]) {
 }
 const curated = JSON.parse(gunzipSync(data('v5/curated.json.gz')));
 assert.equal(Object.keys(curated.structures).length, 188);
-assert.equal(curated.papers.length, 115);
+const citations = JSON.parse(readFileSync('data-sources/v5/citations.json'));
+assert.equal(citations.source, 'Europe PMC');
+assert.match(citations.date, /^\d{4}-\d{2}-\d{2}$/);
+assert.equal(curated.citationDate, citations.date);
+const expected = new Set([
+  ...studies.pmid.map(String),
+  ...Object.values(curated.references)
+    .map(r => String(r.pmid))
+    .filter(Boolean),
+]);
+assert.equal(Object.keys(citations.counts).length, expected.size);
+for (const id of expected)
+  assert.ok(Number.isSafeInteger(citations.counts[id]) && citations.counts[id] >= 0, 'Missing citation count ' + id);
+for (const [source, match] of Object.entries(citations.matchedByDoi)) {
+  assert.equal(studies.doi[studies.pmid.indexOf(+source)], match.doi);
+  assert.ok(!expected.has(String(match.pmid)));
+}
+for (const r of Object.values(curated.references)) assert.equal(r.cited, citations.counts[r.pmid] ?? null);
+const reading = JSON.parse(readFileSync('data-sources/v5/reading.json'));
+assert.equal(curated.papers.filter(p => !p.id.startsWith('pm')).length, 115);
+assert.equal(curated.papers.length, 115 + reading.articles.length);
+assert.equal(new Set(curated.papers.map(p => p.id)).size, curated.papers.length);
+assert.deepEqual(curated.guides, reading.guides);
+assert.equal(reading.articles.length, 30);
+assert.equal(reading.guides.length, 12);
+assert.equal(new Set(curated.guides.map(g => g.id)).size, curated.guides.length);
+const linked = new Set();
+for (const g of curated.guides) {
+  for (const id of g.structures) assert.ok(curated.structures[id], id);
+  if (g.target) assert.ok(g.structures.includes(g.target) && curated.structures[g.target].atlas.length, g.id);
+  assert.ok(g.readings.length >= 3 && new Set(g.readings).size === g.readings.length);
+  for (const ref of g.readings) {
+    assert.ok(
+      curated.papers.some(p => p.id === ref),
+      ref,
+    );
+    linked.add(ref);
+  }
+}
+for (const r of reading.articles) {
+  const key = 'pm' + r.pmid,
+    p = curated.papers.find(row => row.id === key);
+  assert.match(r.pmid, /^[1-9]\d+$/);
+  assert.match(r.doi, /^10\.\d+\//);
+  assert.equal(r.review, r.type.en === 'Review', key);
+  assert.ok(linked.has(key) && p.regions.every(x => !x.direct && x.relation === 'reading'), key);
+  assert.ok(p.modalities.every(m => curated.modalities[m]) && p.topics.every(t => curated.topics[t]), key);
+  assert.ok(p.limits.zh && p.limits.en && p.population.zh && p.population.en, key);
+  for (const field of ['doi', 'title', 'pmid', 'authors', 'year', 'summary'])
+    assert.deepEqual(curated.references[key][field], r[field], key);
+}
 assert.equal(Object.values(curated.structures).filter(s => s.atlas.length).length, 98);
 for (const [id, ref] of Object.entries(curated.references)) {
   assert.ok(ref.summary.en && ref.summary.zh, id);

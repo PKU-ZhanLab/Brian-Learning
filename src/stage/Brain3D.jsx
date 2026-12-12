@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {Camera, RotateCcw, ScanEye} from 'lucide-react';
+import {showCerebellum} from './anatomy.js';
+import {Camera, RotateCcw, ScanEye, UnfoldHorizontal, FoldHorizontal} from 'lucide-react';
 import * as THREE from 'three';
 import {pickingAtlas, getState, setCursor, setHover, setState, setView, syncUrlSoon, useStore} from '../app/store.js';
 import {useCursorVisible, useFocusRoi, useLatest} from '../app/hooks.js';
@@ -63,6 +64,7 @@ export default function Brain3D() {
   const hostRef = useRef(null);
   const sceneRef = useRef(null);
   const compassRef = useRef(null);
+  const medialRef = useRef(null);
   const [status, setStatus] = useState('loading');
   const [glassOn, setGlassOn] = useState(false);
   const [tip, setTip] = useState(null);
@@ -72,6 +74,12 @@ export default function Brain3D() {
   const cursor = useStore(state => state.cursor);
   const tick = useStore(state => state.atlasTick);
   const glass = useStore(state => state.glass);
+  const cerebellum = useStore(showCerebellum);
+  const auto = useStore(s => s.cerebellum == null);
+  const spread = useStore(s => s.spread);
+  const previous = useRef(null);
+  const hasPeaks = useStore(s => ['studies', 'paper'].includes(s.focus?.type));
+  const zh = useStore(s => s.lang === 'zh');
   const fly = useStore(state => state.fly);
   const lang = useStore(state => state.lang);
   const activeAtlas = useStore(state => state.activeAtlas);
@@ -106,7 +114,19 @@ export default function Brain3D() {
           );
         },
         onGlass: setGlassOn,
-        onCamera: camera => updateCompass(compassRef.current, camera),
+        onCamera: camera => {
+          updateCompass(compassRef.current, camera);
+          const tags = medialRef.current;
+          if (!tags) return;
+          const where = [-1, 1].map(side => new THREE.Vector3(side * 101, 30, -72).project(camera));
+          const overlap = where[0].distanceTo(where[1]) < 0.18;
+          where.forEach((point, i) => {
+            const mark = tags.children[i];
+            mark.hidden = overlap || Math.abs(point.x) > 0.94 || Math.abs(point.y) > 0.93 || Math.abs(point.z) > 1;
+            mark.style.left = (point.x + 1) * 50 + '%';
+            mark.style.top = (1 - point.y) * 50 + '%';
+          });
+        },
         onCameraEnd: camera => {
           setState({camera});
           syncUrlSoon();
@@ -138,9 +158,29 @@ export default function Brain3D() {
     };
   }, [langRef]);
 
+  const allowMedial =
+    !hasPeaks &&
+    !['cerebellum', 'white-matter', 'subcortex'].includes(roi?.atlas?.coverage) &&
+    !/cerebe|vermis|小脑/i.test(roi?.region?.name || '');
+  function toggleMedial() {
+    if (!spread) previous.current = {epoch, camera: sceneRef.current.getCamera()};
+    setHover(null);
+    setTip(null);
+    setView({
+      spread: !spread,
+      fly: null,
+      camera: spread && previous.current?.epoch === epoch ? previous.current.camera : null,
+    });
+  }
+  useEffect(() => {
+    if (spread && !allowMedial) setView({spread: false, camera: null});
+  }, [spread, allowMedial]);
+  useEffect(() => {
+    if (status === 'ready') sceneRef.current.setAnatomy(spread, cerebellum);
+  }, [status, spread, cerebellum, zh]);
   useEffect(() => {
     if (status === 'ready') sceneRef.current?.applyCamera(getState().camera);
-  }, [epoch, status]);
+  }, [epoch, status, spread]);
   useEffect(() => sceneRef.current?.setTheme(theme), [theme, status]);
   useEffect(() => {
     if (status === 'ready') sceneRef.current?.setLayers(layers);
@@ -185,18 +225,20 @@ export default function Brain3D() {
       {status === 'ready' && (
         <>
           <div className="brain-tools">
-            <div className="seg" role="group">
-              {VIEW_BUTTONS.map(([id, letter]) => (
-                <button
-                  key={id}
-                  onClick={() => sceneRef.current?.setView(id)}
-                  title={t(`stage.view.${id}`)}
-                  aria-label={t(`stage.view.${id}`)}
-                >
-                  {letter}
-                </button>
-              ))}
-            </div>
+            {!spread && (
+              <div className="seg" role="group">
+                {VIEW_BUTTONS.map(([id, letter]) => (
+                  <button
+                    key={id}
+                    onClick={() => sceneRef.current?.setView(id)}
+                    title={t(`stage.view.${id}`)}
+                    aria-label={t(`stage.view.${id}`)}
+                  >
+                    {letter}
+                  </button>
+                ))}
+              </div>
+            )}
             <button
               className="icon-btn"
               onClick={() => sceneRef.current?.setView('home')}
@@ -205,27 +247,79 @@ export default function Brain3D() {
             >
               <RotateCcw size={15} strokeWidth={1.8} />
             </button>
-            <button
-              className="icon-btn"
-              aria-pressed={glassOn}
-              onClick={() => setView({glass: !glassOn})}
-              title={t('stage.glass')}
-              aria-label={t('stage.glass')}
-            >
-              <ScanEye size={16} strokeWidth={1.8} />
-            </button>
+            {!spread && (
+              <button
+                className="icon-btn"
+                aria-pressed={glassOn}
+                onClick={() => setView({glass: !glassOn})}
+                title={t('stage.glass')}
+                aria-label={t('stage.glass')}
+              >
+                <ScanEye size={16} strokeWidth={1.8} />
+              </button>
+            )}
             <button className="icon-btn" onClick={save} title={t('bar.screenshot')} aria-label={t('bar.screenshot')}>
               <Camera size={15} strokeWidth={1.8} />
             </button>
           </div>
-          <svg className="brain-compass" viewBox="0 0 56 56" ref={compassRef} aria-hidden="true">
-            {AXES.map(([letter]) => [
-              <line key={`${letter}-line`} x1="28" y1="28" x2="28" y2="28" />,
-              <text key={`${letter}-text`} textAnchor="middle">
-                {letter}
-              </text>,
-            ])}
-          </svg>
+          <div className="surface-controls" role="group" aria-label={zh ? '三维表面' : '3D surfaces'}>
+            {!spread && (
+              <button
+                aria-pressed={cerebellum}
+                aria-label={zh ? '小脑表面' : 'Cerebellum surface'}
+                title={zh ? '切换小脑表面，仅影响三维显示' : 'Toggle the cerebellar surface in 3D only'}
+                onClick={() => setView({cerebellum: !cerebellum})}
+              >
+                {zh ? '小脑' : 'Cerebellum'}
+              </button>
+            )}
+            {!auto && !spread && (
+              <button
+                className="surface-auto"
+                title={zh ? '按图层自动显示小脑' : 'Use visible layers to decide'}
+                aria-label={zh ? '自动显示小脑' : 'Auto cerebellum visibility'}
+                onClick={() => setView({cerebellum: null})}
+              >
+                {zh ? '自动' : 'Auto'}
+              </button>
+            )}
+            {allowMedial && (
+              <button
+                aria-pressed={spread}
+                onClick={toggleMedial}
+                aria-label={spread ? (zh ? '合拢半球' : 'Rejoin hemispheres') : zh ? '展开内侧面' : 'Medial view'}
+                title={
+                  zh
+                    ? '分开皮层看左右内侧面。原始坐标与切片保持不变。'
+                    : 'Show both medial surfaces. Slice coordinates stay unchanged.'
+                }
+              >
+                {spread ? (
+                  <FoldHorizontal aria-hidden="true" size={15} />
+                ) : (
+                  <UnfoldHorizontal aria-hidden="true" size={15} />
+                )}
+                {spread ? (zh ? '合拢半球' : 'Rejoin') : zh ? '展开内侧' : 'Medial view'}
+              </button>
+            )}
+          </div>
+          {spread && (
+            <div className="medial-sides" aria-hidden="true" ref={medialRef}>
+              <b>{zh ? '左' : 'L'}</b>
+              <b>{zh ? '右' : 'R'}</b>
+            </div>
+          )}
+          {spread && <span className="medial-key">{zh ? '内侧面 · 仅皮层' : 'Medial · cortex only'}</span>}
+          {!spread && (
+            <svg className="brain-compass" viewBox="0 0 56 56" ref={compassRef} aria-hidden="true">
+              {AXES.map(([letter]) => [
+                <line key={`${letter}-line`} x1="28" y1="28" x2="28" y2="28" />,
+                <text key={`${letter}-text`} textAnchor="middle">
+                  {letter}
+                </text>,
+              ])}
+            </svg>
+          )}
         </>
       )}
       {tip && (

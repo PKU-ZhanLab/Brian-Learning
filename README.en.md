@@ -1,10 +1,14 @@
-# NeuroAtlas 5.1
+# NeuroAtlas 5.2.0-rc.1
 
 [Open the atlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=en) · [中文](README.md) · [User guide](docs/GUIDE_V5.md) · [Methods and release checks](docs/RELEASE_V5.md)
 
 A bilingual, browser-based brain atlas for neuroscience and medical education. Pick a brain region to read about its anatomy, follow the evidence to a paper, inspect its reported peaks, or compare two atlas definitions on a common grid.
 
 ## Get started
+
+Open **Papers** on a region to filter by function. Search for “face review” or “working memory review”, or open **Learn → Compare papers → Start with a review** to explore twelve guides. Citation counts come from a dated Europe PMC snapshot. The Neurosynth corpus covers 1997–2018.
+
+Use **Medial view** to inspect both cortical surfaces. Picking still uses the original MNI coordinates. The cerebellum is hidden by default for cortical-only atlases. Use **Cerebellum** to override that choice.
 
 Start with **Learn**. Each of the six chapters pairs a guided exploration with a location task and a question. Search the bilingual anatomy dictionary, browse the pathway and network atlases, or compare up to three papers. You can plot eligible Neurosynth peaks together. **My library** collects bookmarks, notes and evidence within a project.
 
@@ -18,7 +22,7 @@ Enable local autosave on your own device to recover an unencrypted draft. A down
 
 ## Data and limits
 
-The library contains 21 atlases with 2,169 labels, 188 anatomy entries (98 matched to an atlas label and 90 for reading only), 115 curated papers, and 14,371 Neurosynth v7 studies with 507,714 coordinates. Default spatial queries use the 12,539 studies reporting MNI or Talairach space. The other 1,832 remain searchable by text. An explicit exploratory option assumes MNI for them. The selected population travels with the link and project.
+The library contains 21 atlases with 2,169 labels, 188 anatomy entries (98 matched to an atlas label and 90 for reading only), 145 curated records, and 14,371 Neurosynth v7 studies with 507,714 coordinates. Default spatial queries use the 12,539 studies reporting MNI or Talairach space. The other 1,832 remain searchable by text. An explicit exploratory option assumes MNI for them. The selected population travels with the link and project.
 
 Same-grid comparisons retain source voxels. Mixed grids default to 1 mm nearest-neighbour labels and voxel-centre spheres. The 2 mm spatial index omits vanished labels. Statistical association cannot identify an individual's anatomy, establish causality or support a clinical diagnosis.
 

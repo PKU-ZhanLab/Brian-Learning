@@ -64,7 +64,7 @@ async function compose(layout, width, showCursor, labels) {
     right: 'Right lateral',
     top: 'Superior',
     bottom: 'Inferior',
-    current: 'Current view',
+    current: s.spread ? 'Medial surfaces · cortex only' : 'Current view',
   };
   if (views[layout]) {
     const pics = renderViews(Math.round(width / (layout === 'current' ? 1 : 2)), views[layout]).map(pic => ({
@@ -123,6 +123,12 @@ async function metadata(s, layout, showCursor) {
   const zh = s.lang === 'zh',
     refs = [],
     lines = ['MNI152NLin6Asym · mm'];
+  if (s.spread && layout === 'current')
+    lines.push(
+      zh
+        ? '左右半球呈内侧展开，仅显示皮层。坐标仍使用原始空间。'
+        : 'Medial view of separated cortices. Coordinates retain their original space.',
+    );
   if (showCursor && ['both', 'slices'].includes(layout))
     lines.push((zh ? '切片坐标 ' : 'Slice position ') + formatPoint(s.cursor) + ' mm');
   if (!['slices'].includes(layout))

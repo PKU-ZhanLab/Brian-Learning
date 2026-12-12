@@ -11,10 +11,11 @@ import {getLoadedAtlas, refLabels} from '../data/registry.js';
 import {REF_SIZE} from '../engine/grid.js';
 import {termMap, termPapers} from '../engine/metaClient.js';
 import Notebook from './Notebook.jsx';
+import {usePaperFilters, PaperFilters, ImpactNote} from './PaperFilters.jsx';
 import PaperItem from './PaperItem.jsx';
 
 const LAYER_ID = 'map:term';
-const PAGE = 20;
+const PAGE = 5;
 
 export default function TermView({term}) {
   const t = useT();
@@ -26,6 +27,7 @@ export default function TermView({term}) {
   const [state, setState] = useState({status: 'loading'});
   const [papers, setPapers] = useState(null);
   const [paperFailure, setPaperFailure] = useState(false);
+  const {sort, setSort, era, setEra} = usePaperFilters();
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [attempt, setAttempt] = useState(0);
@@ -66,8 +68,8 @@ export default function TermView({term}) {
   useEffect(() => {
     let alive = true;
     setPaperFailure(false);
-    termPapers(term, {query: text, limit}).then(
-      result => alive && setPapers(result),
+    termPapers(term, {query: text, limit, sort, era}).then(
+      result => alive && setPapers({...result, sort, era, text}),
       () => {
         if (alive) {
           setPapers(null);
@@ -78,7 +80,7 @@ export default function TermView({term}) {
     return () => {
       alive = false;
     };
-  }, [term, text, limit, attempt]);
+  }, [term, text, limit, sort, era, attempt]);
 
   const layer = layers.find(item => item.id === LAYER_ID);
   const threshold = layer?.threshold ?? state.display?.threshold;
@@ -236,6 +238,18 @@ export default function TermView({term}) {
         {t('term.papers')}
         {papers && <small className="num">{formatCount(papers.total, lang)}</small>}
       </h3>
+      <PaperFilters
+        sort={sort}
+        setSort={v => {
+          setSort(v);
+          setLimit(PAGE);
+        }}
+        era={era}
+        setEra={v => {
+          setEra(v);
+          setLimit(PAGE);
+        }}
+      />
       <div className="papers-tools">
         <input
           className="field"
@@ -256,8 +270,21 @@ export default function TermView({term}) {
       )}
       {papers && (
         <>
+          <ImpactNote date={papers.citationDate} />
+          {(query || era) && (
+            <button
+              className="text-action clear-papers"
+              onClick={() => {
+                setEra('');
+                setQuery('');
+                setLimit(PAGE);
+              }}
+            >
+              {lang === 'zh' ? '清除筛选' : 'Clear filters'}
+            </button>
+          )}
           {!papers.total && <p className="muted">{t('papers.noMatch')}</p>}
-          <ul className="paper-list">
+          <ul className="paper-list" inert={papers.sort !== sort || papers.era !== era || papers.text !== query}>
             {papers.papers.map(paper => (
               <li key={paper.pmid}>
                 <PaperItem paper={paper} />

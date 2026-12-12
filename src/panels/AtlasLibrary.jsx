@@ -1,6 +1,7 @@
 import {useEffect, useRef} from 'react';
 import {Check, Plus, X} from 'lucide-react';
 import {addAtlasLayer, atlasLayerId, removeLayer, setState, useStore} from '../app/store.js';
+import {openLearning} from '../app/learning.js';
 import {atlasName, useT} from '../app/i18n.js';
 
 const KINDS = ['user', 'macro', 'cyto', 'func', 'conn', 'wm', 'lobar'];
@@ -75,7 +76,12 @@ export default function AtlasLibrary() {
 
   return (
     <Dialog title={t('library.title')} onClose={close} wide>
-      <p className="dialog-lead">{t('library.lead')}</p>
+      <p className="dialog-lead">
+        {t('library.lead')}{' '}
+        <button className="text-action" onClick={() => openLearning('papers', 'guide:parcellation')}>
+          {lang === 'zh' ? '比较 FreeSurfer 和 HCP 的分区方法' : 'Compare FreeSurfer and HCP methods'} ↗
+        </button>
+      </p>
       {KINDS.map(kind => {
         const atlases = registry.atlases.filter(atlas => atlas.kind === kind);
         if (!atlases.length) return null;

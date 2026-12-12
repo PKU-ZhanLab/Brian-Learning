@@ -47,5 +47,13 @@ of human functional neuroimaging data. Nat Methods. 2011;8(8):665-670.
 
 ## Curated content
 
-`curated.json.gz` is exported from `data-sources/curated-v4/`, the editorial
-content written for NeuroAtlas 4.x.
+The curated library combines the original NeuroAtlas 4.x collection with
+bilingual editorial summaries and bibliographic records in
+`data-sources/v5/reading.json`. Sources are linked through DOI and PubMed.
+The summaries are based on public abstracts. No new coordinates are implied.
+
+Whole-paper citation counts are a dated snapshot of Europe PMC MED metadata.
+The source archive includes the numeric counts and a DOI crosswalk in
+`data-sources/v5/citations.json`. Counts reflect coverage at the time of retrieval.
+[Europe PMC REST API](https://europepmc.org/RestfulWebService)
+and [citation provenance](https://blog.europepmc.org/2018/02/why-every-researcher-should-care-about-open-citations.html).

@@ -7,7 +7,7 @@ import {overlapWithAtlas} from '../engine/roi.js';
 let promise;
 
 export function loadCurated() {
-  promise ||= fetchJson('v5/curated.json.gz?v=51').then(curated => {
+  promise ||= fetchJson('v5/curated.json.gz?v=reading-145').then(curated => {
     const byAtlasRegion = new Map();
     for (const [id, structure] of Object.entries(curated.structures)) {
       for (const [atlasId, regionId] of structure.atlas) byAtlasRegion.set(`${atlasId}:${regionId}`, id);

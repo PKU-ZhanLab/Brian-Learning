@@ -1,6 +1,17 @@
 // A public URL only describes reproducible inputs. Private files belong to a project.
 //   #c=-38,-22,56 & l=dk~f~85,yeo7~o~100 & a=dk & f=r~dk~23 & v=both & g=1 & p=...
 
+import {functionBit} from '../engine/paperFilters.js';
+function paperSettings({topic = '', sort = 'relevant', era = ''} = {}, term = false) {
+  if (
+    (topic && (!functionBit(topic) || term)) ||
+    !['relevant', 'citations', 'year', 'oldest', ...(term ? [] : ['peaks'])].includes(sort) ||
+    !['', 'early', '2000s', 'late'].includes(era)
+  )
+    return null;
+  if (!topic && !era && sort === 'relevant') return null;
+  return {topic, sort, era};
+}
 const MODE_CODE = {fill: 'f', outline: 'o', both: 'b'};
 const CODE_MODE = {f: 'fill', o: 'outline', b: 'both'};
 
@@ -94,6 +105,8 @@ export function encodeUrl(state, {project = false} = {}) {
   const focus = encodeFocus(state.focus);
   if (focus) params.push(`f=${focus}`);
   if (state.layout !== 'both') params.push(`v=${state.layout}`);
+  if (state.spread) params.push('medial=1');
+  if (state.cerebellum != null) params.push(state.cerebellum ? 'cb=1' : 'cb=0');
   if (state.glass != null) params.push(state.glass ? 'g=1' : 'g=0');
   if (state.convention) params.push('d=' + state.convention);
   if (state.scope === 'explore') params.push('scope=explore');
@@ -107,6 +120,8 @@ export function encodeUrl(state, {project = false} = {}) {
     params.push(`p=${state.pins.map(pin => encodeFocus(pin.type ? pin : {type: 'region', ...pin})).join(',')}`);
   if (state.tab && state.tab !== 'function') params.push(`tab=${state.tab}`);
   if (state.focus?.type === 'compare' && state.pair) params.push('pair=' + state.pair.join(','));
+  const filters = paperSettings(state.paperFilters || {}, state.focus?.type === 'term');
+  if (filters) params.push('papers=' + [filters.topic, filters.sort, filters.era].join('~'));
   if (state.camera) params.push(`cam=${state.camera.join(',')}`);
   return `#${params.join('&')}`;
 }
@@ -150,6 +165,8 @@ export function decodeUrl(hash, {project = false} = {}) {
   const focus = decodeFocus(params.get('f'));
   if (focus) out.focus = focus;
   if (['3d', 'slices', 'both'].includes(params.get('v'))) out.layout = params.get('v');
+  if (params.get('medial') === '1') out.spread = true;
+  if (['0', '1'].includes(params.get('cb'))) out.cerebellum = params.get('cb') === '1';
   out.glass = params.get('g') === '1' ? true : params.get('g') === '0' ? false : null;
   if (['neuro', 'radio'].includes(params.get('d'))) out.convention = params.get('d');
   if (params.get('scope') === 'explore') out.scope = 'explore';
@@ -193,6 +210,11 @@ export function decodeUrl(hash, {project = false} = {}) {
       pair[1] < out.pins?.length
     )
       out.pair = pair;
+  }
+  if (params.has('papers')) {
+    const [topic, sort, era] = params.get('papers').split('~');
+    const settings = paperSettings({topic, sort, era}, focus?.type === 'term');
+    if (settings) out.paperFilters = settings;
   }
   const camera = (params.get('cam') || '').split(',').map(Number);
   if (
