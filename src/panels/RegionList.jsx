@@ -2,6 +2,8 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {focusRegion, setActiveAtlas, setHover, useStore} from '../app/store.js';
 import {atlasName, regionName, translate, useT} from '../app/i18n.js';
 import {NETWORK_NAMES} from '../app/names.js';
+import {conceptRows, filterRows, matchConcepts, labelSide} from '../engine/concepts.js';
+import {openConcept, selectConceptRegion} from '../app/conceptNavigation.js';
 
 export default function RegionList() {
   const t = useT();
@@ -17,22 +19,33 @@ export default function RegionList() {
 
   useEffect(() => setQuery(''), [activeAtlas]);
 
+  const {matches: concepts, exact: matched, hemi} = useMemo(() => matchConcepts(query), [query]);
+  const exact = matched && !atlas?.custom;
+  const concept = exact && concepts.length === 1 ? concepts[0] : null;
+  const linked = useMemo(() => {
+    if (!exact) return null;
+    const rows = concept ? filterRows(conceptRows(registry, concept), activeAtlas, hemi) : [];
+    return new Map(rows.map(row => [row.region.id, row.relation]));
+  }, [concept, exact, registry, activeAtlas, hemi]);
+
   const groups = useMemo(() => {
     if (!atlas) return [];
     const needle = query.trim().toLowerCase();
     const matches = region =>
-      !needle ||
-      region.name.toLowerCase().includes(needle) ||
-      (region.zh || '').includes(needle) ||
-      (region.abbr || '').toLowerCase().includes(needle) ||
-      (region.src || '').toLowerCase().includes(needle) ||
-      String(region.id) === needle;
+      linked
+        ? linked.has(region.id)
+        : !needle ||
+          region.name.toLowerCase().includes(needle) ||
+          (region.zh || '').includes(needle) ||
+          (region.abbr || '').toLowerCase().includes(needle) ||
+          (region.src || '').toLowerCase().includes(needle) ||
+          String(region.id) === needle;
     const byNetwork = atlas.family === 'schaefer';
     const order = [];
     const map = new Map();
     for (const region of atlas.regions) {
       if (!matches(region)) continue;
-      const key = byNetwork ? region.grp : region.hemi;
+      const key = byNetwork ? region.grp : atlas.custom ? region.hemi : labelSide(region);
       if (!map.has(key)) {
         map.set(key, []);
         order.push(key);
@@ -47,7 +60,7 @@ export default function RegionList() {
         : translate(lang, key === 'L' ? 'regions.left' : key === 'R' ? 'regions.right' : 'regions.mid'),
       regions: map.get(key),
     }));
-  }, [atlas, query, lang]);
+  }, [atlas, query, lang, linked]);
 
   const selectedId = focus?.type === 'region' && focus.atlasId === activeAtlas ? focus.regionId : 0;
   useEffect(() => {
@@ -96,9 +109,31 @@ export default function RegionList() {
           aria-label={t('regions.filter', {n: atlas.regions.length})}
           onChange={event => setQuery(event.target.value)}
         />
+        {exact && (
+          <div className="regions-concept">
+            {concepts.map(c => (
+              <button key={c.code} onClick={() => openConcept(c.code, hemi)}>
+                {c[lang]} · {lang === 'zh' ? '跨图谱查看' : 'All atlases'} →
+              </button>
+            ))}
+            {linked.size > 0 && [...linked.values()].some(v => v === 'near' || v === 'joint') && (
+              <small>
+                {lang === 'zh' ? '含定位参照，范围以图谱标签为准。' : 'Includes landmarks. Check atlas boundaries.'}
+              </small>
+            )}
+          </div>
+        )}
       </header>
       <div className="regions-scroll" ref={listRef} onPointerLeave={() => setHover(null)}>
-        {groups.length === 0 && <p className="regions-none">{t('regions.none')}</p>}
+        {groups.length === 0 && (!exact || concept) && (
+          <p className="regions-none">
+            {exact
+              ? lang === 'zh'
+                ? '此图谱下没有对应分区。'
+                : 'No matching parcels in this atlas.'
+              : t('regions.none')}
+          </p>
+        )}
         {groups.map(group => (
           <div key={group.key} className="regions-group">
             <h3>
@@ -111,7 +146,11 @@ export default function RegionList() {
                   <button
                     className={`region-row${hoverId === region.id ? ' is-hover' : ''}`}
                     aria-current={selectedId === region.id ? 'true' : undefined}
-                    onClick={() => focusRegion(atlas.id, region.id)}
+                    onClick={() =>
+                      concept
+                        ? selectConceptRegion(atlas.id, region.id, {code: concept.code, hemi, atlasId: atlas.id})
+                        : focusRegion(atlas.id, region.id)
+                    }
                     onPointerEnter={() => setHover({atlasId: atlas.id, regionId: region.id})}
                     onFocus={() => setHover({atlasId: atlas.id, regionId: region.id})}
                     title={lang === 'zh' && region.zh ? region.name : undefined}
