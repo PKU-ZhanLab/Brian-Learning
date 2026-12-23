@@ -7,6 +7,7 @@
 //   what a single study reports                            study
 //
 // All spatial work happens on the shared 2 mm MNI152 grid (91 x 109 x 91).
+import {cleanQuery} from './searchInput.js';
 import {
   titleRelevance,
   functions,
@@ -189,9 +190,7 @@ function matchText(db) {
 }
 
 function tokens(query) {
-  return String(query || '')
-    .trim()
-    .replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|(?:pmid|doi)\s*:?\s*(?=\d))/i, '')
+  return cleanQuery(String(query || ''))
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean)
@@ -342,10 +341,7 @@ function study(db, {pmid}) {
 }
 
 function search(db, {query, limit = 8}) {
-  let text = String(query || '')
-    .trim()
-    .toLowerCase()
-    .replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|(?:pmid|doi)\s*:?\s*)/, '');
+  let text = cleanQuery(String(query || '')).toLowerCase();
   if (text.length < 2) return {terms: [], papers: []};
   for (const [old, current] of Object.entries(impact.matchedByDoi)) if (String(current.pmid) === text) text = old;
   const termHits = [];

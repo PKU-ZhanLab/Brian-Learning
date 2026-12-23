@@ -1,6 +1,8 @@
 import {useMemo} from 'react';
-import {Download, Layers, Pin, PinOff} from 'lucide-react';
-import {addAtlasLayer, focusSphere, pinKey, togglePin, useStore, setView, setFocus} from '../app/store.js';
+import {ArrowLeft, ArrowLeftRight, Download, Layers, Pin, PinOff} from 'lucide-react';
+import {counterpart, labelSide} from '../engine/concepts.js';
+import {openConcept, selectConceptRegion} from '../app/conceptNavigation.js';
+import {addAtlasLayer, focusRegion, focusSphere, pinKey, togglePin, useStore, setView, setFocus} from '../app/store.js';
 import {useFocusRoi, useMediaQuery} from '../app/hooks.js';
 import {atlasName, formatPoint, formatVolume, regionAltName, regionName, useT} from '../app/i18n.js';
 import {downloadMask} from '../engine/export.js';
@@ -24,6 +26,11 @@ export default function RoiView({children}) {
   const pins = useStore(state => state.pins);
   const layers = useStore(state => state.layers);
   const roi = useFocusRoi();
+  const prior = useStore(s => s.conceptReturn);
+  const other = useMemo(
+    () => (roi?.type === 'region' ? counterpart(roi.atlas, roi.region) : null),
+    [roi?.atlas, roi?.region],
+  );
   const narrow = useMediaQuery('(max-width: 940px)');
   const sheet = useStore(s => s.sheet);
   const showBody = !narrow || sheet === 'inspect';
@@ -44,6 +51,7 @@ export default function RoiView({children}) {
   }
 
   const isRegion = roi.type === 'region';
+  const back = isRegion && prior?.atlasId === roi.atlas.id && prior.regionId === roi.region.id ? prior.selection : null;
   const atlasShown =
     isRegion &&
     layers.some(
@@ -55,6 +63,12 @@ export default function RoiView({children}) {
 
   return (
     <section className="focus">
+      {back && (
+        <button className="concept-back" onClick={() => openConcept(back.code, back.hemi, back.atlasId)}>
+          <ArrowLeft size={14} />
+          {lang === 'zh' ? '返回 ' + back.code + ' 分区' : 'Back to ' + back.code + ' parcels'}
+        </button>
+      )}
       <p className="focus-kind">
         {isRegion ? atlasName(roi.atlas, lang) : t('focus.sphere')}
         {isRegion &&
@@ -105,6 +119,24 @@ export default function RoiView({children}) {
           {pinned ? <PinOff size={14} strokeWidth={1.8} /> : <Pin size={14} strokeWidth={1.8} />}
           {t(pinned ? 'focus.unpin' : 'focus.pin')}
         </button>
+        {other && (
+          <button
+            className="btn"
+            title={regionName(other, lang)}
+            onClick={() =>
+              back ? selectConceptRegion(roi.atlas.id, other.id, back) : focusRegion(roi.atlas.id, other.id)
+            }
+          >
+            <ArrowLeftRight size={14} />
+            {labelSide(other) === 'L'
+              ? lang === 'zh'
+                ? '看左侧'
+                : 'View left'
+              : lang === 'zh'
+                ? '看右侧'
+                : 'View right'}
+          </button>
+        )}
         {isRegion && !atlasShown && (
           <button className="btn" onClick={() => addAtlasLayer(roi.atlas.id)}>
             <Layers size={14} strokeWidth={1.8} />

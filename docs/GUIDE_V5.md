@@ -1,6 +1,14 @@
-# NeuroAtlas 5.4 使用指南
+# NeuroAtlas 5.5 使用指南
 
 [English quick guide](#english-quick-guide)
+
+## 从论文里的脑区缩写开始
+
+1. 在顶栏输入 `PFC`、前额叶或 prefrontal cortex。词条先列常见亚区。选 `dlPFC`，将图谱切到 HCP-MMP，再选左侧。点击 9-46d，查看该标签的空间范围。9-46d 和 46 是两个独立分区。
+2. 点击“看右侧”观察同图谱的同名分区。“返回 dlPFC 分区”恢复刚才的筛选。词条内“复制词条链接”适合发给同事一起选区。若要分享已经选中的公开 ROI，使用顶栏的链接按钮。
+3. `右侧 FFA` 会提供论文原表和解剖参照。梭状回的边界不能代替功能定位结果。`SN` 同时给出黑质和显著性网络。Yeo 和 Schaefer 使用的 SalVentAttn 合并标签不能单独表示显著性网络。
+4. 也可以直接粘贴 PubMed 链接、DOI 或坐标，例如 `MNI (−27, 43, 26)`。如果带轴名，顺序可以变化。未标空间的三元组按 MNI 毫米解释。请先确认原文坐标空间。输入 Talairach 不会触发隐式换算。
+5. 打开研究后，“坐标标注图谱”沿用当前可见图谱。如果有多个可见图谱，可切换查看同一组坐标的不同标签。坐标表直接查询图谱网格，文献检索使用共同的 2 mm 网格，分区边缘的结果可能不同。
 
 ## 开始学习
 
@@ -96,6 +104,8 @@
 从“更多操作”或项目窗口打开“图片与报告”，或从比较结果直接导出图文报告。选择视图、尺寸、图题和背景。PNG 可用透明背景，SVG 内嵌栅格脑图并保留可编辑的文字和图例，离线 HTML 可直接打印为 PDF。活动的 ROI 比较会加入当前网格和配对表。交集只在切片上标紫。3D 不可用时仍可导出三切片。可见本地数据可能出现在图中，分享前请检查。
 
 ## English quick guide
+
+Search for **PFC** and choose **dlPFC → HCP-MMP → Left → 9-46d**. The atlas defines the selected parcel. Use **View right** to inspect its counterpart or **Back to dlPFC parcels** to recover the filters. **Copy link** inside the guide shares only that entry, atlas, side and language. For a selected public ROI, use the toolbar link instead. For **right FFA**, check the paper’s localizer and original tables before using anatomical landmarks. Paste a PubMed URL, DOI or MNI triple in millimetres to jump directly to a paper or point.
 
 Use **Learn** to start a chapter, locate a structure and test your understanding. You can resume missed tasks, reset learning progress and browse 188 bilingual entries. The **Pathways** page distinguishes tractography cores from labelled white matter and functional networks. In **Compare papers**, choose up to three records, inspect comparable fields and optionally map peaks from eligible Neurosynth records. **My library** searches bookmarks and personal records in the project.
 

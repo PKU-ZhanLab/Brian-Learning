@@ -1,3 +1,6 @@
+import {cleanQuery} from './searchInput.js';
+export {cleanQuery};
+
 // Save public identifiers, never a second copy of paper data or HTML.
 export function readingKey(value) {
   return typeof value === 'string' && /^(?:[ce]:[\w-]{1,100}|p:[1-9]\d{0,9})$/.test(value);
@@ -76,9 +79,6 @@ export function findGuides(book, q) {
       ...g.structures.flatMap(k => Object.values(book.structures[k].name)),
     ]),
   );
-}
-export function cleanQuery(q) {
-  return q.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|(?:pmid|doi)\s*:?\s*(?=\d))/i, '');
 }
 export function matchesReading(book, paper, query) {
   const r = book.references[paper.ref];

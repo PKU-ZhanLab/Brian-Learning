@@ -20,23 +20,18 @@ import {atlasName, formatCount, formatPoint, regionAltName, regionName, useT} fr
 import {searchLiterature} from '../engine/metaClient.js';
 import TERM_ZH from '../app/terms.zh.json';
 import {termLabel} from '../app/terms.js';
-
-/** Three numbers in a row, however they are separated, read as x y z in millimetres. */
-export function parseCoordinate(text) {
-  const cleaned = text.replace(/[−–—]/g, '-').replace(/mm/gi, ' ');
-  if (/[a-z一-鿿]/i.test(cleaned.replace(/[xyz]\s*[=:]/gi, ''))) return null;
-  const numbers = cleaned.match(/-?\d+(?:\.\d+)?/g);
-  if (!numbers || numbers.length !== 3) return null;
-  const point = numbers.map(Number);
-  if (Math.abs(point[0]) > 100 || point[1] < -130 || point[1] > 100 || point[2] < -90 || point[2] > 110) return null;
-  return point;
-}
+import {coordinateInput} from '../engine/searchInput.js';
+import {matchConcepts, conceptRows, filterRows} from '../engine/concepts.js';
+import {openConcept, selectConceptRegion} from '../app/conceptNavigation.js';
 
 function searchRegions(registry, layers, query, limit = 9) {
   const needle = query.trim().toLowerCase();
   if (needle.length < 2 && !/[一-鿿]/.test(needle)) return [];
-  const listed = new Set(layers.filter(layer => layer.kind === 'atlas').map(layer => layer.atlasId));
+  const listed = new Set(
+    layers.filter(layer => layer.kind === 'atlas' && layer.visible && layer.opacity > 0).map(layer => layer.atlasId),
+  );
   const hits = [];
+  const wordStart = new RegExp('(^|[\\s_(])' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   for (const atlas of registry.atlases) {
     const bonus = listed.has(atlas.id) ? 30 : atlas.family === 'schaefer' ? -15 : 0;
     for (const region of atlas.regions) {
@@ -48,7 +43,7 @@ function searchRegions(registry, layers, query, limit = 9) {
       else if (abbr && abbr === needle) score = 95;
       else if (name === needle || zh === needle) score = 100;
       else if (name.startsWith(needle) || zh.startsWith(needle)) score = 80;
-      else if (new RegExp(`(^|[\\s_(])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(name)) score = 70;
+      else if (wordStart.test(name)) score = 70;
       else if (name.includes(needle) || zh.includes(needle)) score = 50;
       else if ((region.src || '').toLowerCase().includes(needle)) score = 40;
       if (score) hits.push({atlas, region, score: score + bonus - Math.min(name.length, 60) / 20});
@@ -75,18 +70,21 @@ export default function Search() {
   const layers = useStore(state => state.layers);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const [activeKey, setActiveKey] = useState(null);
+  const [recent, setRecent] = useState([]);
+  const text = cleanQuery(query);
+  const {point, issue} = useMemo(() => coordinateInput(text), [text]);
   const [attempt, setAttempt] = useState(0);
   const [literature, setLiterature] = useState({query: '', terms: [], papers: [], pending: false});
   const narrow = useMediaQuery('(max-width:640px)');
   const tiny = useMediaQuery('(max-width:435px)');
   const inputRef = useRef(null);
   const boxRef = useRef(null);
-  const debounced = useDebounced(query, 180);
+  const debounced = useDebounced(point || issue ? '' : text, 180);
   const [books, saveBooks] = useState(null);
   useEffect(() => {
-    if (!books && query.trim()) loadCurated().then(saveBooks, () => {});
-  }, [query, books]);
+    if (!books && text && !point && !issue) loadCurated().then(saveBooks, () => {});
+  }, [text, books, point, issue]);
 
   useEffect(() => {
     const onKey = event => {
@@ -105,8 +103,8 @@ export default function Search() {
   }, []);
 
   useEffect(() => {
-    const text = debounced.trim();
-    if (text.length < 2 || parseCoordinate(text)) {
+    const text = debounced;
+    if (text.length < 2) {
       setLiterature({query: text, terms: [], papers: [], pending: false});
       return undefined;
     }
@@ -121,10 +119,8 @@ export default function Search() {
   }, [debounced, scope, attempt]);
 
   const results = useMemo(() => {
-    const text = query.trim();
-    if (!text) return [];
+    if (!text || issue) return [];
     const out = [];
-    const point = parseCoordinate(text);
     if (point) {
       out.push({
         kind: 'point',
@@ -136,7 +132,39 @@ export default function Search() {
       });
       return out;
     }
-    for (const hit of searchRegions(registry, layers, text)) {
+    const {matches, exact, hemi} = matchConcepts(text);
+    const conceptOptions = matches.map(concept => ({
+      kind: 'concept',
+      key: 'concept-' + concept.code,
+      group: t('search.concepts'),
+      title: concept.code + ' · ' + concept[lang],
+      alt: lang === 'zh' ? concept.en : '',
+      note: hemi ? t(hemi === 'L' ? 'regions.left' : 'regions.right') : lang === 'zh' ? '看分区' : 'Browse',
+      recent: {code: concept.code, hemi},
+      run: () => openConcept(concept.code, hemi),
+    }));
+    // Keep full-name anatomical lookups one click away. An acronym or a
+    // broad/functional concept always asks the reader to choose a definition.
+    const direct =
+      exact &&
+      matches.length === 1 &&
+      matches[0].kind === 'area' &&
+      [matches[0].en.toLowerCase(), matches[0].zh].includes(text.toLowerCase());
+    if (!direct && exact) out.push(...conceptOptions);
+    const hits = !exact
+      ? searchRegions(registry, layers, text)
+      : matches.length === 1
+        ? filterRows(conceptRows(registry, matches[0]), '', hemi)
+            .filter(row => row.relation === 'named')
+            .slice(0, 6)
+        : [];
+    // Preserve local label lookups even if an imported atlas uses an
+    // abbreviation verbatim. Local labels never enter the public glossary.
+    if (exact) {
+      const local = registry.atlases.filter(atlas => atlas.custom);
+      if (local.length) hits.unshift(...searchRegions({atlases: local}, layers, text));
+    }
+    for (const hit of hits) {
       out.push({
         kind: 'region',
         key: `r${hit.atlas.id}:${hit.region.id}`,
@@ -145,9 +173,13 @@ export default function Search() {
         title: regionName(hit.region, lang),
         alt: regionAltName(hit.region, lang),
         note: hit.atlas.short,
-        run: () => focusRegion(hit.atlas.id, hit.region.id),
+        run: () =>
+          exact && !hit.atlas.custom
+            ? selectConceptRegion(hit.atlas.id, hit.region.id, {code: matches[0].code, hemi, atlasId: ''})
+            : focusRegion(hit.atlas.id, hit.region.id),
       });
     }
+    if (direct || !exact) out.push(...conceptOptions);
     const seenTerms = new Set();
     for (const term of literature.query === text ? literature.terms : []) {
       seenTerms.add(term.term);
@@ -265,13 +297,21 @@ export default function Search() {
       }
     }
     return out;
-  }, [query, registry, layers, lang, literature, t, books]);
+  }, [text, point, issue, registry, layers, lang, literature, t, books]);
 
-  useEffect(() => setActive(0), [query]);
+  // Late literature matches can insert rows above a keyboard selection.
+  const active = Math.max(
+    0,
+    results.findIndex(item => item.key === activeKey),
+  );
+  const pending = !point && !issue && text.length >= 2 && (literature.query !== text || literature.pending);
+  const failed = !pending && !issue && literature.query === text && literature.failed;
 
   const run = item => {
+    if (item.recent)
+      setRecent(previous => [item.recent, ...previous.filter(entry => entry.code !== item.recent.code)].slice(0, 3));
     item.run();
-    if (item.kind !== 'book' && matchMedia('(max-width:940px)').matches)
+    if (!['book', 'concept'].includes(item.kind) && matchMedia('(max-width:940px)').matches)
       setState({sheet: item.kind === 'atlas' ? 'layers' : 'inspect'});
     setOpen(false);
     setQuery('');
@@ -283,10 +323,10 @@ export default function Search() {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setOpen(true);
-      setActive(index => Math.max(0, Math.min(results.length - 1, index + 1)));
+      setActiveKey(results[Math.min(results.length - 1, active + 1)]?.key);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActive(index => Math.max(0, index - 1));
+      setActiveKey(results[Math.max(0, active - 1)]?.key);
     } else if (event.key === 'Enter' && results[active]) {
       event.preventDefault();
       run(results[active]);
@@ -325,6 +365,7 @@ export default function Search() {
         placeholder={t(tiny ? 'search.tiny' : narrow ? 'search.short' : 'search.placeholder')}
         aria-label={t('search.placeholder')}
         onChange={event => {
+          setActiveKey(null);
           setQuery(event.target.value);
           setOpen(document.activeElement === inputRef.current);
         }}
@@ -332,10 +373,54 @@ export default function Search() {
         onKeyDown={onKeyDown}
       />
       <kbd aria-hidden="true">/</kbd>
-      {open && !query.trim() && <p className="search-hint">{t('search.hint')}</p>}
+      {open && !query.trim() && (
+        <div className="search-hint">
+          {recent.length > 0 && (
+            <div>
+              <span>{lang === 'zh' ? '刚看过' : 'Recent'}</span>
+              {recent.map(entry => (
+                <button
+                  key={entry.code}
+                  onMouseDown={e => e.preventDefault()}
+                  onClick={() => run({kind: 'concept', recent: entry, run: () => openConcept(entry.code, entry.hemi)})}
+                >
+                  {entry.hemi && entry.hemi + ' · '}
+                  {entry.code}
+                </button>
+              ))}
+              <button
+                className="clear-recent"
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => {
+                  inputRef.current?.focus();
+                  setRecent([]);
+                }}
+              >
+                {lang === 'zh' ? '清除' : 'Clear'}
+              </button>
+            </div>
+          )}
+          <div>
+            <span>{t('search.hint')}</span>
+            {['PFC', 'FFA', 'DMN', '−24 −4 −20'].map(example => (
+              <button
+                key={example}
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => {
+                  inputRef.current?.focus();
+                  setActiveKey(null);
+                  setQuery(example);
+                }}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {showList && (
         <ul className="search-list" id="search-results" role="listbox" ref={boxRef}>
-          {literature.failed && !literature.pending && (
+          {failed && (
             <li className="search-none">
               {t('toast.lit-failed')}{' '}
               <button
@@ -347,8 +432,8 @@ export default function Search() {
               </button>
             </li>
           )}
-          {results.length === 0 && !literature.pending && !literature.failed && (
-            <li className="search-none">{t('search.none')}</li>
+          {results.length === 0 && !pending && !failed && (
+            <li className="search-none">{t(issue ? 'search.' + issue : 'search.none')}</li>
           )}
           {results.map((item, index) => {
             const header = item.group && item.group !== lastGroup ? item.group : null;
@@ -363,7 +448,7 @@ export default function Search() {
                   onMouseDown={e => e.preventDefault()}
                   aria-selected={index === active}
                   className={`search-item kind-${item.kind}`}
-                  onPointerEnter={() => setActive(index)}
+                  onPointerMove={() => setActiveKey(item.key)}
                   onClick={() => run(item)}
                 >
                   {item.swatch && <i className="swatch" style={{background: `rgb(${item.swatch.join(',')})`}} />}
@@ -376,7 +461,7 @@ export default function Search() {
               </li>
             );
           })}
-          {literature.pending && <li className="search-none">{t('search.loadingPapers')}</li>}
+          {pending && <li className="search-none">{t('search.loadingPapers')}</li>}
         </ul>
       )}
     </div>

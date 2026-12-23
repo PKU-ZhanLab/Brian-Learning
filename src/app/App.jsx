@@ -11,6 +11,8 @@ import LayerPanel, {PinsPanel} from '../panels/LayerPanel.jsx';
 import RegionList from '../panels/RegionList.jsx';
 import Inspector from '../panels/Inspector.jsx';
 import AtlasLibrary, {Dialog} from '../panels/AtlasLibrary.jsx';
+import ConceptBrowser from '../panels/ConceptBrowser.jsx';
+import {restoreConcept} from './conceptNavigation.js';
 import {observeRecovery} from './recovery.js';
 import {Report} from '../panels/Report.jsx';
 import {StudyHub} from '../panels/StudyHub.jsx';
@@ -39,6 +41,7 @@ function boot() {
     .then(async registry => {
       const unavailableView = checkView(getState(), registry);
       setState({...(unavailableView ? viewState({unavailableView}) : {}), registry});
+      restoreConcept(registry);
       const {activeAtlas} = getState();
       await Promise.all(neededAtlases(getState()).map(loadAtlas));
       if (!getState().focus && !unavailableView) {
@@ -233,6 +236,7 @@ export default function App() {
       )}
       {panel === 'report' && <Report />}
       {panel === 'library' && <AtlasLibrary />}
+      {panel === 'concept' && <ConceptBrowser />}
       {panel === 'learn' && <StudyHub />}
       {panel === 'guide' && <Guide />}
       {panel === 'scope' && <ScopeDialog />}

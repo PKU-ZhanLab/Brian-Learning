@@ -5,6 +5,8 @@ import {
   returnFromDetail,
   addLayer,
   focusRegion,
+  pickingAtlas,
+  setActiveAtlas,
   focusTerm,
   removeLayer,
   setCursor,
@@ -28,6 +30,7 @@ export default function PaperView({pmid}) {
   const scope = useStore(s => s.scope);
   const activeAtlas = useStore(state => state.activeAtlas);
   const tick = useStore(state => state.atlasTick);
+  const registry = useStore(s => s.registry);
   const [state, setState] = useState({status: 'loading'});
   const [attempt, setAttempt] = useState(0);
   const [showAll, setShowAll] = useState(false);
@@ -64,40 +67,25 @@ export default function PaperView({pmid}) {
   }, [pmid, attempt]);
 
   const layers = useStore(state => state.layers);
+  const visible = layers.filter(layer => layer.kind === 'atlas' && layer.visible && layer.opacity > 0);
+  const atlasId = pickingAtlas(layers, activeAtlas);
   const located = useMemo(() => {
     if (state.status !== 'ready') return null;
-    // Of the atlases on show, read the peaks with the one that labels the most of them.
-    const visible = layers.filter(l => l.kind === 'atlas' && l.visible && l.opacity > 0).map(l => l.atlasId);
-    const candidates =
-      state.paper.space === 'U' && scope !== 'explore'
-        ? []
-        : visible.includes(activeAtlas)
-          ? [activeAtlas, ...visible]
-          : visible;
-    let best = null;
-    for (const id of new Set(candidates)) {
-      const loaded = getLoadedAtlas(id);
-      if (!loaded) continue;
-      const peaks = [];
-      const counts = new Map();
-      let outside = 0;
-      for (let n = 0; n < state.points.length; n += 3) {
-        const point = [state.points[n], state.points[n + 1], state.points[n + 2]];
-        const regionId = labelAt(loaded, point[0], point[1], point[2]);
-        const region = regionId ? loaded.byId.get(regionId) : null;
-        if (region) counts.set(region, (counts.get(region) || 0) + 1);
-        else outside++;
-        peaks.push({point, region});
-      }
-      if (!best || outside < best.outside)
-        best = {atlas: loaded, peaks, regions: [...counts.entries()].sort((a, b) => b[1] - a[1]), outside};
+    // Switching to whichever atlas labels more peaks would silently
+    // change the parcellation when following a paper from a selected ROI.
+    const atlas = state.paper.space === 'U' && scope !== 'explore' ? null : getLoadedAtlas(atlasId);
+    const peaks = [],
+      counts = new Map();
+    let outside = 0;
+    for (let n = 0; n < state.points.length; n += 3) {
+      const point = [state.points[n], state.points[n + 1], state.points[n + 2]];
+      const region = atlas?.byId.get(labelAt(atlas, ...point));
+      if (region) counts.set(region, (counts.get(region) || 0) + 1);
+      else outside++;
+      peaks.push({point, region});
     }
-    if (best) return best;
-    const peaks = [];
-    for (let n = 0; n < state.points.length; n += 3)
-      peaks.push({point: [state.points[n], state.points[n + 1], state.points[n + 2]], region: null});
-    return {atlas: null, peaks, regions: [], outside: peaks.length};
-  }, [state, activeAtlas, layers, tick]);
+    return {atlas, peaks, regions: [...counts.entries()].sort((a, b) => b[1] - a[1]), outside};
+  }, [state, scope, atlasId, tick]);
   const atlas = located?.atlas;
 
   if (state.status === 'loading') {
@@ -161,9 +149,25 @@ export default function PaperView({pmid}) {
       {records.length > 0 && <ReadingLinks records={records} />}
       <Notebook paper={paper} />
       {!unplaced && (
-        <h3 className="section-title">
-          {atlas ? t('paper.regions') + ' ' + atlasName(atlas, lang) : t('layers.empty')}
-        </h3>
+        <div className="paper-atlas">
+          <h3 className="section-title">{!atlasId ? t('layers.empty') : t('paper.regions')}</h3>
+          {visible.length > 1 ? (
+            <select
+              className="field"
+              value={atlasId}
+              aria-label={t('paper.regions')}
+              onChange={e => setActiveAtlas(e.target.value)}
+            >
+              {visible.map(layer => (
+                <option key={layer.atlasId} value={layer.atlasId}>
+                  {atlasName(registry.byId.get(layer.atlasId), lang)}
+                </option>
+              ))}
+            </select>
+          ) : (
+            atlasId && <span>{atlasName(registry.byId.get(atlasId), lang)}</span>
+          )}
+        </div>
       )}
       {located.regions.length > 0 && (
         <table className="overlap-table" onPointerLeave={() => setHover(null)}>

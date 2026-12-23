@@ -16,6 +16,7 @@ import './styles/app.css';
 import './styles/stage.css';
 import './styles/panels.css';
 import './styles/learning.css';
+import './styles/concepts.css';
 import {getState} from './app/store.js';
 import {firstShells} from './data/firstView.js';
 import App from './app/App.jsx';

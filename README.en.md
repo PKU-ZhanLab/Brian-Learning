@@ -1,4 +1,4 @@
-# NeuroAtlas 5.4
+# NeuroAtlas 5.5
 
 [Open the atlas](https://pku-zhanlab.github.io/Brian-Learning/?lang=en) · [中文](README.md) · [User guide](docs/GUIDE_V5.md) · [Methods and release checks](docs/RELEASE_V5.md)
 
@@ -11,6 +11,10 @@ A bilingual, browser-based brain atlas for neuroscience and medical education. P
 The first view uses losslessly encoded surfaces, three exact planes of the 1 mm template and precomputed regional associations. Moving the cursor loads the full template. Paper searches, term maps and custom masks load the full literature engine on demand. The verified asset cache contains only public files.
 
 ## Get started
+
+**Where is the PFC in this paper?** [Open the prefrontal cortex guide](https://pku-zhanlab.github.io/Brian-Learning/?lang=en&concept=PFC), choose a subdivision, filter by atlas and hemisphere, then inspect a parcel. The 73 bilingual entries distinguish atlas labels, anatomical landmarks, functional localizers and network assignments. Try FFA, M1, ACC or DMN.
+
+Copy a guide link to preserve the language, atlas and side. Switch between paired labels from the region panel. You can also paste a PubMed URL, a DOI or `MNI (−27, 43, 26)` in search.
 
 Choose **ROI parts** to hide obstructing regions one at a time. Use **Explode** to separate the parts. Turn off **Hide by tap** to select a region at its original coordinates. Select a target atlas in the overlap tab to export the full crosswalk.
 

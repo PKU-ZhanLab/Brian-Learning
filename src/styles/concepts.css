@@ -1,0 +1,288 @@
+.focus > .focus-actions {
+  gap: 5px;
+}
+.focus > .focus-actions > .btn {
+  padding-inline: 8px;
+}
+.search-hint > div,
+.concept-related,
+.concept-meta,
+.concept-copy,
+.concept-back,
+.concept-atlas h3,
+.concept-atlas button,
+.concept-sources button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.search-hint > div,
+.concept-related {
+  flex-wrap: wrap;
+}
+.search-hint > div + div {
+  margin-top: 6px;
+}
+.search-hint button,
+.concept-related button {
+  padding: 5px 9px;
+  background: var(--cobalt-wash);
+  color: var(--cobalt);
+  border-radius: var(--radius);
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+.search-hint .clear-recent {
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--t-base);
+}
+.search-hint button:hover,
+.concept-related button:hover {
+  background: var(--cobalt);
+  color: var(--cobalt-ink);
+}
+.kind-concept .search-title {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--cobalt);
+  white-space: normal;
+}
+.kind-concept .search-title em {
+  display: block;
+  margin: 2px 0 0;
+  font-weight: 400;
+}
+.search-item.kind-concept {
+  padding-block: 9px;
+}
+.search-item .search-note {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.regions-concept {
+  display: grid;
+  gap: 4px;
+}
+.regions-concept small {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.regions-concept button,
+.concept-back,
+.concept-copy,
+.concept a,
+.concept-sources button {
+  color: var(--cobalt);
+  font-weight: 600;
+  text-align: left;
+}
+.regions-concept button:hover,
+.concept-back:hover,
+.concept-copy:hover,
+.concept-sources button:hover {
+  text-decoration: underline;
+}
+.concept-back {
+  min-height: 27px;
+  margin-bottom: 3px;
+}
+.concept-meta {
+  justify-content: space-between;
+  margin: -3px 0 8px;
+  color: var(--ink-2);
+  font-size: var(--t-body);
+}
+.concept-meta .concept-back {
+  margin: 0;
+}
+.concept-copy {
+  flex: none;
+  min-height: 30px;
+}
+.concept-guide {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.concept-guide a {
+  white-space: nowrap;
+  font-size: var(--t-base);
+}
+.concept a svg {
+  display: inline-block;
+  vertical-align: -2px;
+}
+.concept-related,
+.concept-sources {
+  margin-top: 12px;
+}
+.concept-related.is-pfc {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.concept-related.is-pfc button {
+  text-align: left;
+  line-height: 1.15;
+}
+.concept-related.is-pfc small {
+  display: block;
+  font-weight: 400;
+  font-size: var(--t-base);
+  margin-top: 3px;
+}
+@media (max-width: 460px) {
+  .concept-related.is-pfc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.concept-sources button {
+  min-height: 34px;
+}
+.concept-filters {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 15px 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.concept-filters select {
+  flex: 1;
+  min-width: 0;
+  max-width: 210px;
+  height: 34px;
+  font-size: var(--t-body);
+}
+.concept-filters [role='group'] {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+  overflow: hidden;
+}
+.concept-filters button {
+  padding: 0 13px;
+  min-height: 32px;
+  font-size: var(--t-body);
+}
+.concept-filters button:focus-visible {
+  outline-offset: -3px;
+}
+.concept-filters button:disabled {
+  opacity: 0.45;
+}
+.concept-filters button[aria-pressed='true'] {
+  background: var(--cobalt);
+  color: var(--cobalt-ink);
+}
+.concept-filters span {
+  margin-left: auto;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.concept-atlas {
+  padding-block: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.concept-atlas h3 {
+  font-size: var(--t-body);
+  gap: 9px;
+  margin-bottom: 4px;
+}
+.concept-atlas h3 span {
+  font-weight: 400;
+  font-size: var(--t-base);
+  color: var(--ink-2);
+}
+.concept-atlas ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 9px;
+}
+.concept-atlas button {
+  width: 100%;
+  height: 100%;
+  min-height: 36px;
+  text-align: left;
+  padding: 5px 8px;
+  font-size: var(--t-body);
+  gap: 9px;
+  border-radius: var(--radius);
+  background: var(--field);
+}
+.concept-atlas button:hover,
+.concept-filters button:not(:disabled):not([aria-pressed='true']):hover {
+  background: var(--cobalt-wash);
+  color: var(--cobalt);
+}
+.concept-atlas button svg {
+  margin-left: auto;
+  flex: none;
+  color: var(--ink-3);
+}
+.concept-more {
+  margin-top: 14px;
+}
+@media (max-width: 640px) {
+  .concept-filters {
+    gap: 6px;
+  }
+  .concept-filters button {
+    padding-inline: 10px;
+    min-height: 38px;
+  }
+  .concept-filters select {
+    height: 40px;
+    font-size: 16px;
+  }
+  .concept-filters span {
+    font-size: var(--t-small);
+  }
+  .concept-related button,
+  .search-hint button {
+    min-height: 35px;
+  }
+  .concept-atlas button {
+    min-height: 44px;
+  }
+  .concept-copy,
+  .concept-back {
+    min-height: 36px;
+  }
+  .concept-atlas ul {
+    gap: 5px;
+  }
+  .search-item {
+    min-height: 40px;
+    align-items: center;
+  }
+}
+@media (max-width: 440px) {
+  .concept-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 12px 0 6px;
+  }
+  .concept-filters span {
+    grid-column: span 2;
+    margin: 0;
+  }
+  .concept-atlas button {
+    padding-inline: 6px;
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .concept-filters button {
+    padding-inline: 6px;
+  }
+  .concept-atlas ul {
+    grid-template-columns: 1fr;
+  }
+}
