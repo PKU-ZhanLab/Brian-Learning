@@ -25,7 +25,7 @@ export function CitationCount({n}) {
           : 'Citations unavailable'
         : lang === 'zh'
           ? '被引 ' + formatCount(n, lang)
-          : formatCount(n, lang) + ' citations'}
+          : formatCount(n, lang) + (n === 1 ? ' citation' : ' citations')}
     </span>
   );
 }

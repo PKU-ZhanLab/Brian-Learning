@@ -30,7 +30,7 @@ const STRINGS = {
   'sources.noOverlay': ["原文位置未投影", "Reported coordinates not projected"],
 
 
-  'papers.matched': ["筛选结果 {n} / {total} 篇", "{n} of {total} studies match"],
+  'papers.matched': ["筛选结果 {n} / {total} 篇", "{n} of {total} studies match", "Showing {n} of {total}"],
   'papers.noMatch': ["没有匹配的论文，请调整筛选条件。", "No matching papers. Try a different filter."],
   'compare.locate': ["在切片定位交集", "Locate intersection in slices"],
   'compare.hide': ["隐藏交集", "Hide intersection"],
@@ -46,7 +46,7 @@ const STRINGS = {
   'focus.localHelp': ["解剖标签、功能网络和细胞构筑的分区标准不同。", "Anatomical, network and cytoarchitectonic labels use different criteria."],
 
   'layers.thresholdValue': ["输入阈值", "Set cutoff"],
-  'here.more': ["{n} 套图谱", "{n} atlases"],
+  'here.more': ["{n} 套图谱", "{n} atlases", "{n} atlas"],
   'here.less': ["收起", "Collapse"],
   'plane.title': ["切片方向", "Slice plane"],
   'stage.map': ["图谱底色已减淡", "Atlas colors dimmed"],
@@ -107,7 +107,7 @@ const STRINGS = {
   'entry.shape': ["原文未指明 MNI 模板版本，不能直接当作这里的图谱标签。", "The paper does not specify the MNI template variant. These results are not atlas label assignments."],
   'entry.results': ["查看固定版", "Published record"],
 
-  'entry.showAll': ["查看其余 {n} 个坐标", "Show {n} more coordinates"],
+  'entry.showAll': ["查看其余 {n} 个坐标", "Show {n} more coordinates", "Show {n} more coordinate"],
   'entry.peaksHidden': ["坐标图层已隐藏", "Peak layer hidden"],
   'entry.autoLookup': ["坐标数据库 · 2 mm", "Coordinate database · 2 mm"],
 
@@ -172,7 +172,7 @@ const STRINGS = {
   'import.provenanceHint': ["例如预处理报告、变换链或数据集版本", "Preprocessing report, transform or dataset version"],
   'import.unknown': ["未知单位", "Unknown units"],
   'import.optional': ["选填", "Optional"],
-  'import.invalid': ["已将 {n} 个非有限值排除并置零。", "Replaced {n} non-finite values with zero."],
+  'import.invalid': ["已将 {n} 个非有限值排除并置零。", "Replaced {n} non-finite values with zero.", "Replaced {n} non-finite value with zero."],
   'import.action': ["添加到工作区", "Add to workspace"],
   'import.too-large': ["超出本地影像容量。每张限 6400 万体素、320 MiB，单个项目限 16 张、512 MiB。", "Local limits are 64 million voxels and 320 MiB per file, 16 images and 512 MiB per project."],
   'import.not-3d': ["请选择单个三维体积。请先从多帧影像中提取所需帧。", "Choose a single 3D volume. Extract the frame of interest from a multi-volume file first."],
@@ -192,10 +192,10 @@ const STRINGS = {
   'share.invalid': ["链接中的图谱或选择无法识别。请检查链接是否完整。", "This link contains an unknown atlas or selection. Check that the URL is complete."],
   'share.start': ["浏览内置图谱", "Explore built-in atlases"],
   'project.open': ["打开项目", "Open project"],
-  'fn.more': ["再显示 {n} 个词", "Show {n} more terms"],
+  'fn.more': ["再显示 {n} 个词", "Show {n} more terms", "Show {n} more term"],
   'fn.freq': ["此处 / 其他", "Here / other"],
   'fn.noTerms': ["当前分类没有符合筛选条件的词。", "No terms meet the criteria in this category."],
-  'fn.noneTerms': ["有 {n} 篇研究报告峰值，未发现满足条件的关联词。", "{n} studies report peaks. No terms meet the criteria."],
+  'fn.noneTerms': ["有 {n} 篇研究报告峰值，未发现满足条件的关联词。", "{n} studies report peaks. No terms meet the criteria.", "{n} study reports peaks. No terms meet the criteria."],
   'term.noFdr': ["没有体素通过 FDR 校正。可手动查看探索性关联图。", "No voxels survive FDR correction. The display threshold is exploratory."],
   'term.threshold': ["显示阈值", "Display threshold"],
   'term.reset': ["恢复 FDR 阈值", "Use FDR cutoff"],
@@ -224,7 +224,7 @@ const STRINGS = {
   'compare.meta': ["来源 JSON", "Source JSON"],
   'compare.overlap': ["空间重叠不代表功能相同。", "Spatial overlap does not imply the same function."],
   'focus.emptyGrid': ["此区域在 2 mm 查询网格中没有体素。保留原始掩膜，可下载或加入比较。", "No voxels survive on the 2 mm query grid. Download or compare the original mask."],
-  'focus.sampling': ["2 mm 查询网格 · {n} 个体素", "2 mm query grid · {n} voxels"],
+  'focus.sampling': ["2 mm 查询网格 · {n} 个体素", "2 mm query grid · {n} voxels", "2 mm query grid · {n} voxel"],
   'focus.source': ["原始网格", "Source grid"],
   'focus.space': ["空间与来源", "Space and source"],
 
@@ -247,7 +247,7 @@ const STRINGS = {
   'search.papers': ['论文', 'Papers'],
   'search.atlases': ['图谱', 'Atlases'],
   'search.none': ['没有匹配的结果。坐标请输入三个数字，例如 −38 −22 56。', 'Nothing matches. For a coordinate, type three numbers, such as −38 −22 56.'],
-  'search.studies': ['{n} 篇研究', '{n} studies'],
+  'search.studies': ['{n} 篇研究', '{n} studies', '{n} study'],
   'search.add': ['加入图层', 'Add as layer'],
   'search.loadingPapers': ['正在载入文献库…', 'Loading the literature…'],
 
@@ -279,9 +279,9 @@ const STRINGS = {
   'layers.use': ['列出此图谱的脑区', 'List this atlas’s regions'],
   'layers.empty': ['还没有图谱图层。添加一个图谱开始。', 'No atlas layers yet. Add an atlas to begin.'],
   'layers.loading': ['载入中', 'Loading'],
-  'layers.points': ['{n} 个坐标', '{n} coordinates'],
+  'layers.points': ['{n} 个坐标', '{n} coordinates', '{n} coordinate'],
 
-  'regions.filter': ['筛选 {n} 个脑区', 'Filter {n} regions'],
+  'regions.filter': ['筛选 {n} 个脑区', 'Filter {n} regions', 'Filter {n} region'],
   'regions.none': ['没有名称匹配的脑区。', 'No region name matches.'],
   'regions.left': ['左半球', 'Left hemisphere'],
   'regions.right': ['右半球', 'Right hemisphere'],
@@ -336,7 +336,7 @@ const STRINGS = {
   'tab.overlap': ['跨图谱', 'Across atlases'],
   'tab.notes': ['笔记与来源', 'Curated notes'],
 
-  'fn.lead': ['有 {n} 篇研究在此 ROI 内报告峰值。下列词在这些研究的摘要中更常出现。', 'In {n} studies with peaks in this ROI, these terms occur more often in the abstracts than in other studies.'],
+  'fn.lead': ['有 {n} 篇研究在此 ROI 内报告峰值。下列词在这些研究的摘要中更常出现。', 'In {n} studies with peaks in this ROI, these terms occur more often in the abstracts than in other studies.', '{n} study reports peaks in this ROI. The terms below occur more often in its abstract than in other studies.'],
   'fn.none': ['此处报告的研究太少，无法估计功能关联。可以改用更大的球形 ROI。', 'Too few studies report this place to estimate functional associations. Try a larger sphere ROI.'],
   'fn.kind.concept': ['认知与感知', 'Cognition and perception'],
   'fn.kind.clinical': ['疾病与人群', 'Disorders and populations'],
@@ -349,9 +349,9 @@ const STRINGS = {
   'fn.showMap': ['在脑上显示这个词的分布', 'Show where this term maps on the brain'],
   'fn.loading': ['正在检索坐标…', 'Matching reported coordinates…'],
 
-  'papers.count': ['{n} 篇研究在此处报告了坐标', '{n} studies report coordinates here'],
+  'papers.count': ['{n} 篇研究在此处报告了坐标', '{n} studies report coordinates here', '{n} study reports coordinates here'],
   'papers.none': ['Neurosynth 中没有研究在此处报告坐标。', 'No study in Neurosynth reports a coordinate here.'],
-  'papers.peaksHere': ['此处 {n} 个坐标', '{n} peaks here'],
+  'papers.peaksHere': ['此处 {n} 个坐标', '{n} peaks here', '{n} peak here'],
   'papers.filter': ['在这些论文中筛选标题或作者', 'Filter these papers by title or author'],
   'papers.more': ['再显示 {n} 篇', 'Show {n} more'],
   'papers.sort.peaks': ['按此处坐标数', 'Most peaks here'],
@@ -378,12 +378,12 @@ const STRINGS = {
   'paper.space.T': ['Talairach 转 MNI，图谱归属为估算', 'Talairach to MNI, approximate atlas labels'],
   'paper.space.U': ['文献库未标注空间，暂按 MNI 估算', 'Coordinate space not stated; treated as MNI'],
   'paper.space.M': ['MNI 坐标，图谱归属为估算', 'MNI coordinates, approximate atlas labels'],
-  'paper.unlabelled': ['{n} 个坐标落在 {atlas} 标签之外', '{n} coordinates fall outside {atlas} labels'],
+  'paper.unlabelled': ['{n} 个坐标落在 {atlas} 标签之外', '{n} coordinates fall outside {atlas} labels', '{n} coordinate falls outside {atlas} labels'],
   'paper.missing': ['文献库中没有 PMID {pmid}。', 'PMID {pmid} is not in the literature database.'],
   'paper.auto': ['坐标由 Neurosynth 从论文表格自动提取，可能有遗漏或误提。', 'Coordinates were extracted automatically from the paper’s tables by Neurosynth and may be incomplete or wrong.'],
 
   'term.title': ['功能词', 'Function term'],
-  'term.studies': ['{n} 篇研究的摘要用到这个词', '{n} study abstracts use this term'],
+  'term.studies': ['{n} 篇研究的摘要用到这个词', '{n} study abstracts use this term', '{n} study abstract uses this term'],
   'term.map': ['暖色表示提及该词的研究更常在这里报告峰值。仅显示正关联。','Warm areas show where studies mentioning this term report peaks more often. Only positive associations are shown.'],
   'term.regions': ['关联最强的脑区（{atlas}）', 'Most associated regions ({atlas})'],
   'term.papers': ['用到这个词的论文', 'Papers using this term'],
@@ -409,7 +409,7 @@ const STRINGS = {
   'library.kind.wm': ['白质', 'White matter'],
   'library.kind.lobar': ['脑叶', 'Lobes'],
   'library.kind.user': ['你导入的影像', 'Your images'],
-  'library.regions': ['{n} 个脑区', '{n} regions'],
+  'library.regions': ['{n} 个脑区', '{n} regions', '{n} region'],
   'library.added': ['已在图层中', 'In your layers'],
   'library.add': ['加入图层', 'Add to layers'],
   'library.remove': ['移出图层', 'Remove'],
@@ -465,7 +465,9 @@ const STRINGS = {
 
 export function translate(lang, key, vars) {
   const entry = STRINGS[key];
-  let text = entry ? entry[lang === 'zh' ? 0 : 1] : key;
+  // Optional third entry is the English singular. Some callers format n first.
+  const singular = lang === 'en' && (vars?.n === 1 || vars?.n === '1');
+  let text = entry ? entry[lang === 'zh' ? 0 : singular && entry[2] ? 2 : 1] : key;
   if (vars) text = text.replace(/\{(\w+)\}/g, (_, name) => (vars[name] ?? ''));
   return text;
 }
