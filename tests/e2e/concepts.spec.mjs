@@ -41,40 +41,73 @@ test('PFC is a concept, then a specific HCP parcel, its other hemisphere and the
   await search.focus();
   await expect(page.locator('.search-hint')).toContainText('Recent');
   await button(page, 'Clear').click();
+  await expect(search).toBeFocused();
+  await expect(page.locator('.search-hint')).not.toContainText('Recent');
+  await search.press('Escape');
+  await search.focus();
   await expect(page.locator('.search-hint')).not.toContainText('Recent');
 });
 
-test('narrow-screen concept links restore only the chosen atlas and side, leaving 4.x links intact', async ({page}) => {
-  await page.setViewportSize({width: 390, height: 844});
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async url => {
-          window.copied = url;
+test.describe('Narrow screens', () => {
+  test.use({viewport: {width: 390, height: 844}});
+  test('narrow-screen concept links restore only the chosen atlas and side, leaving 4.x links intact', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async url => {
+            window.copied = url;
+          },
         },
-      },
-    }),
-  );
-  await page.goto('/?lang=zh&irrelevant=private');
-  await input(page).fill('左侧背外侧前额叶');
-  await first(page).click();
-  const d = dialog(page);
-  await d.getByLabel('筛选图谱').selectOption('hcp');
-  await button(d, '复制词条链接').click();
-  await expect.poll(() => page.evaluate(() => window.copied)).toContain('concept=dlPFC&inAtlas=hcp&hemi=L');
-  const link = await page.evaluate(() => window.copied);
-  expect(link).not.toContain('private');
-  await page.goto(link);
-  await expect(d).toHaveAccessibleName('dlPFC · 背外侧前额叶皮层');
-  await expect(d.locator('.concept-atlas button')).toHaveCount(6);
-  expect(await d.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
-  await button(d, '左9-46d').click();
-  await expect(title(page)).toBeVisible();
-  await expect(title(page)).toHaveText('左9-46d');
-  await expect(page).not.toHaveURL(/concept=|inAtlas=|classic/);
-  await page.goto('/?lang=zh&atlas=dk');
-  await expect(page).toHaveURL(/\/classic\//);
+      }),
+    );
+    await page.goto('/?lang=zh&irrelevant=private');
+    await input(page).click();
+    await expect(input(page)).toBeFocused();
+    await input(page).fill('左侧背外侧前额叶');
+    await expect(input(page)).toHaveValue('左侧背外侧前额叶');
+    await first(page).click();
+    const d = dialog(page);
+    await d.getByLabel('筛选图谱').selectOption('hcp');
+    await button(d, '复制词条链接').click();
+    await expect.poll(() => page.evaluate(() => window.copied)).toContain('concept=dlPFC&inAtlas=hcp&hemi=L');
+    const link = await page.evaluate(() => window.copied);
+    expect(link).not.toContain('private');
+    await page.goto(link);
+    await expect(d).toHaveAccessibleName('dlPFC · 背外侧前额叶皮层');
+    await expect(d.locator('.concept-atlas button')).toHaveCount(6);
+    expect(await d.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    await button(d, '左9-46d').click();
+    await expect(title(page)).toBeVisible();
+    await expect(title(page)).toHaveText('左9-46d');
+    await expect(page).not.toHaveURL(/concept=|inAtlas=|classic/);
+    await page.goto('/?lang=zh&atlas=dk');
+    await expect(page).toHaveURL(/\/classic\//);
+  });
+});
+
+test('peak labels follow the active atlas even when a second atlas covers more points', async ({page}) => {
+  await page.goto('/?lang=en#c=30,50,24&l=dk~f~78,hcp~f~85&a=hcp&f=p~16731517');
+  const labels = page.getByRole('combobox', {name: 'Atlas for peak labels'});
+  const rows = page.locator('.peak-table tr');
+  await expect(rows).toHaveCount(47);
+  await expect(labels).toHaveValue('hcp');
+  await expect(page.locator('.paper-head')).toContainText('Talairach to MNI');
+  await expect(page.locator('.paper-head')).toContainText('outside HCP-MMP');
+  const coords = await rows.locator('button').allTextContents();
+  const original = await rows.locator('.where').allTextContents();
+  expect(original.some(name => name.includes('9-46d'))).toBe(true);
+  await labels.selectOption('dk');
+  await expect(page.locator('.paper-head')).toContainText('outside DK');
+  await expect(page).toHaveURL(/a=dk&f=p~16731517/);
+  expect(await rows.locator('button').allTextContents()).toEqual(coords);
+  expect(await rows.locator('.where').allTextContents()).not.toEqual(original);
+  await page.reload();
+  await expect(labels).toHaveValue('dk');
+  await labels.selectOption('hcp');
+  await expect(rows.locator('.where')).toHaveText(original);
 });
 
 test('atlas filter, network ambiguity and functional localizers stay distinct', async ({page}) => {

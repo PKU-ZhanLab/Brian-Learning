@@ -371,7 +371,7 @@ const STRINGS = {
 
   'paper.peaks': ['报告的坐标', 'Reported coordinates'],
   'paper.peaks.count': ['{n} 个，已标在脑上', '{n}, plotted on the brain'],
-  'paper.regions': ['这些坐标落在', 'These coordinates fall in'],
+  'paper.regions': ['坐标标注图谱', 'Atlas for peak labels'],
   'paper.terms': ['摘要中的功能词', 'Function terms in the abstract'],
   'paper.pubmed': ['PubMed', 'PubMed'],
   'paper.doi': ['原文', 'Full text'],

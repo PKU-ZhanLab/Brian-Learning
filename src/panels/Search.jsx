@@ -388,7 +388,14 @@ export default function Search() {
                   {entry.code}
                 </button>
               ))}
-              <button className="clear-recent" onClick={() => setRecent([])}>
+              <button
+                className="clear-recent"
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => {
+                  inputRef.current?.focus();
+                  setRecent([]);
+                }}
+              >
                 {lang === 'zh' ? '清除' : 'Clear'}
               </button>
             </div>

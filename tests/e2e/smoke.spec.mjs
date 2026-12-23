@@ -44,7 +44,10 @@ test('lists papers for a region and opens one', async ({page}) => {
 test('search finds regions, coordinates and terms', async ({page}) => {
   await page.goto('/');
   const search = searchBox(page);
+  await search.click();
+  await expect(search).toBeFocused();
   await search.fill('hippocampus');
+  await expect(search).toHaveValue('hippocampus');
   await results(page).first().click();
   await expect(inspector(page).locator('.focus-title')).toContainText(/hippocamp/i);
   await expect(page).toHaveURL(/f=r~/);
